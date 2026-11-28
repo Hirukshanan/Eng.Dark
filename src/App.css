@@ -720,3 +720,348 @@
     opacity: 0.45;
   }
 }
+
+/* =========================
+   ABOUT — IDENTITY CHAMBER
+========================= */
+
+.about-page {
+  max-width: 1500px;
+  min-height: 80vh;
+  margin: auto;
+  padding: 65px 5%;
+}
+
+.about-heading {
+  margin-bottom: 45px;
+}
+
+.about-heading h1 {
+  font-size: clamp(36px, 5vw, 65px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.about-heading h1 span {
+  color: var(--purple);
+}
+
+.about-heading p {
+  color: var(--muted);
+  font-size: 16px;
+  margin-top: 12px;
+}
+
+/* Journey layout */
+
+.journey-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 32px;
+  align-items: stretch;
+}
+
+.journey-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.journey-caption {
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+/* Chapter selection buttons */
+
+.journey-button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 20px;
+  text-align: left;
+  background: #141320d9;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  transition: 0.25s ease;
+}
+
+.journey-button:hover {
+  border-color: var(--purple);
+  background: #211a32;
+}
+
+.journey-button.selected {
+  background: linear-gradient(
+    110deg,
+    #302345,
+    #181423
+  );
+
+  border-color: var(--purple);
+  box-shadow: 0 0 25px #b39aff15;
+}
+
+.journey-icon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  color: var(--purple);
+  background: #b39aff12;
+  border-radius: 10px;
+}
+
+.journey-button.selected .journey-icon {
+  color: var(--cyan);
+  background: #59e3ef12;
+}
+
+.journey-button-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.journey-button-text small {
+  color: var(--purple);
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.journey-button-text h3 {
+  font-size: 17px;
+  margin: 5px 0;
+}
+
+.journey-button-text p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.journey-button > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.journey-button.selected > svg {
+  color: var(--cyan);
+}
+
+/* Chapter detail panel */
+
+.journey-detail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 470px;
+  padding: clamp(24px, 4vw, 45px);
+  overflow: hidden;
+  border: 1px solid #49365f;
+  border-radius: 18px;
+
+  background:
+    radial-gradient(
+      ellipse at 90% 0%,
+      #3e275d65,
+      transparent 65%
+    ),
+    #11101bd9;
+
+  animation: chapter-enter 0.35s ease both;
+}
+
+.chapter-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.chapter-header span:last-child {
+  color: var(--cyan);
+}
+
+.chapter-icon {
+  display: grid;
+  place-items: center;
+  width: 90px;
+  height: 90px;
+  margin: 35px 0 28px;
+  border: 1px solid #68518e;
+  border-radius: 20px;
+  background: #b39aff12;
+  color: var(--purple);
+  box-shadow: 0 0 30px #b39aff15;
+}
+
+.chapter-period {
+  display: inline-block;
+  color: var(--cyan);
+  font-family: monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.journey-detail h2 {
+  font-size: clamp(25px, 3vw, 38px);
+  line-height: 1.2;
+  margin-top: 12px;
+}
+
+.chapter-description {
+  font-size: 17px;
+  line-height: 1.7;
+  margin-top: 16px;
+}
+
+.chapter-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--purple),
+    transparent
+  );
+  margin: 25px 0;
+  opacity: 0.4;
+}
+
+.chapter-details {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.chapter-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 30px;
+  color: var(--cyan);
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+@keyframes chapter-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================
+   PROFESSIONAL TIMELINE
+========================= */
+
+.professional-timeline {
+  max-width: 900px;
+  padding-left: 30px;
+  border-left: 1px solid #68518e;
+}
+
+.timeline-entry {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  padding: 25px;
+  margin-bottom: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.timeline-entry::before {
+  content: "";
+  position: absolute;
+  top: 35px;
+  left: -36px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--purple);
+}
+
+.timeline-icon {
+  color: var(--purple);
+  background: #b39aff12;
+  padding: 15px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.timeline-content h2 {
+  font-size: 23px;
+  margin-top: 9px;
+}
+
+.timeline-content p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.8;
+  margin-top: 10px;
+}
+
+/* =========================
+   RESPONSIVE ABOUT PAGE
+========================= */
+
+@media (max-width: 850px) {
+  .journey-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .about-page {
+    padding: 40px 5%;
+  }
+
+  .journey-detail {
+    min-height: 400px;
+  }
+}
+
+@media (max-width: 480px) {
+  .journey-button {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .journey-button-text h3 {
+    font-size: 15px;
+  }
+
+  .journey-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .professional-timeline {
+    padding-left: 18px;
+  }
+
+  .timeline-entry {
+    padding: 18px;
+    flex-direction: column;
+  }
+
+  .timeline-entry::before {
+    left: -24px;
+  }
+}

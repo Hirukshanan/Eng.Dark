@@ -63,7 +63,7 @@ function App() {
             element={<Home mode={mode} />}
           />
 
-          <Route path="/about" element={<About />} />
+          <Route path="/about" element={<About mode={mode} />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/skills" element={<Skills />} />
           <Route path="/awards" element={<Awards />} />
