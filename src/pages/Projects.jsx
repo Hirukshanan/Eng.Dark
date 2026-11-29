@@ -134,7 +134,8 @@ function Projects({ mode }) {
 
           const Icon =
             projectIcons[project.category] || Layers;
-          const cover = project.cover;
+          const cover = project.flagship ? project.cover : null;
+          const artwork = project.cover ?? project.artwork;
 
           return (
             <Link
@@ -158,8 +159,15 @@ function Projects({ mode }) {
                     />
                     {cover.caption && <figcaption>{cover.caption}</figcaption>}
                   </figure>
-                ) : project.artwork ? (
-                  <img {...project.artwork} loading="lazy" decoding="async" />
+                ) : artwork ? (
+                  <img
+                    src={artwork.src}
+                    alt={artwork.alt}
+                    width={artwork.width}
+                    height={artwork.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 ) : (
                   <div className="project-visual-icon">
                     <Icon size={65} strokeWidth={1.3} />
