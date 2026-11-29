@@ -1,6 +1,13 @@
 import rivenCaseStudy, { rivenHero } from "./rivenCaseStudy";
 
 const veyraAssets = "https://raw.githubusercontent.com/Hirukshanan/veil-of-veyra/main";
+const taskflowRepository = "https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker";
+const taskflowDashboard = {
+  src: `${import.meta.env.BASE_URL}projects/taskflow-pro/01-dashboard-desktop.webp`,
+  alt: "TaskFlow Pro demo dashboard showing a connected repository, engineering signals, projects, and open follow-up tasks.",
+  width: 1440,
+  height: 900
+};
 
 function veyraScreenshot(file, title, alt) {
   return { src: `${veyraAssets}/docs/screenshots/${file}`, title, alt };
@@ -111,6 +118,72 @@ const projects = [
       {
         ...veyraScreenshot("seal-details.jpg", "Shrine seal details", "The Root, Tide and Beacon sockets glow green, cyan and gold."),
         wide: true
+      }
+    ]
+  },
+
+  {
+    id: "taskflow-pro",
+    title: "TaskFlow Pro",
+    category: "Engineering Intelligence & DevOps",
+    status: "In Development",
+    featured: true,
+    description:
+      "A collaborative engineering workspace that transforms GitHub repository analysis into actionable engineering insights, project tasks, recommendations and deployment preparation.",
+    overview:
+      "TaskFlow Pro is in active development by a two-member team. The default assistant provides rules-based guidance, with optional Ollama integration. Local Docker builds and Compose health checks passed. My teammate implemented the Jenkins pipeline, and Docker Hub publication remains unverified.",
+    repository: taskflowRepository,
+    auditedRevision: "7e6701d850277d55649865098462070c851cf47a",
+    cover: taskflowDashboard,
+    artwork: taskflowDashboard,
+    technologies: [
+      "Next.js App Router",
+      "Java 25",
+      "Spring Boot",
+      "PostgreSQL",
+      "Flyway",
+      "Docker and Docker Compose",
+      "Jenkins",
+      "JWT Authentication",
+      "GitHub API",
+      "Optional Ollama integration"
+    ],
+    contributions: [
+      {
+        title: "Dockerization",
+        description: "Added backend and frontend Dockerfiles, build-context exclusions, and Next.js standalone configuration.",
+        evidence: "Dockerization commit",
+        url: `${taskflowRepository}/commit/669cbdbc4cb103298aa36821e4929fe22a586566`
+      },
+      {
+        title: "Repository analysis and workspace management",
+        description: "Added GitHub repository analysis and workspace project and task management.",
+        evidence: "PR #6",
+        url: `${taskflowRepository}/pull/6`
+      },
+      {
+        title: "Personal workspace data isolation",
+        description: "Scoped private workspace records to the authenticated user.",
+        evidence: "PR #8",
+        url: `${taskflowRepository}/pull/8`
+      },
+      {
+        title: "Team workspaces",
+        description: "Added shared workspaces, invitations, and membership checks.",
+        evidence: "PR #9",
+        url: `${taskflowRepository}/pull/9`
+      },
+      {
+        title: "Workspace sidebar navigation",
+        description: "Unified the workspace sidebar with tree navigation.",
+        evidence: "PR #10",
+        url: `${taskflowRepository}/pull/10`
+      },
+      {
+        title: "Java and frontend diagnostics",
+        description: "Resolved Java warnings and frontend lint errors.",
+        evidence: "PR #13",
+        url: `${taskflowRepository}/pull/13`
       }
     ]
   },

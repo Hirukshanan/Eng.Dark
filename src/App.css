@@ -1803,6 +1803,10 @@
   padding: 45px clamp(10px, 1.8vw, 26px) 40px;
 }
 
+.project-card:not(.project-card--flagship) .project-visual--cover {
+  height: auto;
+}
+
 .project-cover {
   width: 100%;
   overflow: hidden;

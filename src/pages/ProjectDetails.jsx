@@ -185,6 +185,14 @@ function ProjectDetails({ mode }) {
               </div>
 
               <p>{project.overview || project.description}</p>
+              {project.auditedRevision && (
+                <div className="detail-links">
+                  <a className="case-link" href={`${project.repository}/tree/${project.auditedRevision}`}>
+                    Audited revision <code>{project.auditedRevision.slice(0, 7)}</code>
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                </div>
+              )}
 
             </section>
 
@@ -216,23 +224,41 @@ function ProjectDetails({ mode }) {
 
             </section>
 
-            <section className="detail-panel detail-media">
-
-              <div className="detail-panel-heading">
-                <Images size={22} />
-                <h2>{project.gameplayGallery ? 'Gameplay gallery' : 'Project Screenshots'}</h2>
-              </div>
-
-              {project.gameplayGallery ? (
-                <ProjectGallery images={project.gameplayGallery} />
-              ) : (
-                <div className="media-placeholder">
-                  <Images size={38} strokeWidth={1.2} />
-                  <p>Project media coming soon.</p>
+            {project.contributions ? (
+              <section className="detail-panel detail-media">
+                <div className="detail-panel-heading">
+                  <Code2 size={22} aria-hidden="true" />
+                  <h2>My contributions</h2>
                 </div>
-              )}
+                <ul className="detail-features case-features">
+                  {project.contributions.map(({ title, description, evidence, url }) => (
+                    <li key={title}>
+                      <h3>{title}</h3>
+                      <p>{description}</p>
+                      <a className="case-link" href={url}>
+                        {evidence} <ArrowUpRight size={16} aria-hidden="true" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : (
+              <section className="detail-panel detail-media">
+                <div className="detail-panel-heading">
+                  <Images size={22} />
+                  <h2>{project.gameplayGallery ? 'Gameplay gallery' : 'Project Screenshots'}</h2>
+                </div>
 
-            </section>
+                {project.gameplayGallery ? (
+                  <ProjectGallery images={project.gameplayGallery} />
+                ) : (
+                  <div className="media-placeholder">
+                    <Images size={38} strokeWidth={1.2} />
+                    <p>Project media coming soon.</p>
+                  </div>
+                )}
+              </section>
+            )}
 
           </div>
 
