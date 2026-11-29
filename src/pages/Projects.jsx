@@ -19,7 +19,7 @@ const projectIcons = {
   'Full Stack': Globe,
   'Networking': Network,
   'Mobile & AI': ScanText,
-  'Web Development': ShoppingCart,
+  'Web Development': ShoppingCart
 };
 
 const categories = [
@@ -42,8 +42,6 @@ function Projects({ mode }) {
   return (
     <main className="projects-page">
 
-      {/* Page heading */}
-
       <div className="projects-heading">
 
         <div className="mode-status">
@@ -63,7 +61,7 @@ function Projects({ mode }) {
 
       </div>
 
-      {/* Project overview */}
+      {/* Vault information */}
 
       {isExperience && (
         <div className="vault-status">
@@ -73,6 +71,7 @@ function Projects({ mode }) {
 
             <div>
               <small>PROJECT ARCHIVES</small>
+
               <strong>
                 {String(projects.length).padStart(2, '0')}
               </strong>
@@ -84,6 +83,7 @@ function Projects({ mode }) {
 
             <div>
               <small>FEATURED PROJECTS</small>
+
               <strong>
                 {String(
                   projects.filter(p => p.featured).length
@@ -110,9 +110,7 @@ function Projects({ mode }) {
         {categories.map(item => (
           <button
             key={item}
-            className={
-              category === item ? 'selected' : ''
-            }
+            className={category === item ? 'selected' : ''}
             aria-pressed={category === item}
             onClick={() => setCategory(item)}
           >
@@ -126,7 +124,7 @@ function Projects({ mode }) {
         {filteredProjects.length} projects found
       </div>
 
-      {/* Project cards */}
+      {/* Clickable project cards */}
 
       <section className="projects-grid">
 
@@ -136,19 +134,18 @@ function Projects({ mode }) {
             projectIcons[project.category] || Layers;
 
           return (
-            <article
+            <Link
               key={project.id}
+              to={`/projects/${project.id}`}
               className="project-card"
+              aria-label={`Explore ${project.title}`}
             >
-
-              {/* Project visual */}
 
               <div className="project-visual">
 
                 {isExperience && (
                   <span className="project-archive">
-                    ARCHIVE //
-                    {' '}
+                    ARCHIVE //{' '}
                     {String(
                       projects.indexOf(project) + 1
                     ).padStart(2, '0')}
@@ -174,8 +171,6 @@ function Projects({ mode }) {
 
               </div>
 
-              {/* Project information */}
-
               <div className="project-content">
 
                 <div className="project-category">
@@ -200,20 +195,19 @@ function Projects({ mode }) {
 
                 <div className="project-footer">
 
-                  <span className="project-pending">
-                    Detailed showcase coming soon
+                  <span className="explore-project">
+                    {isExperience
+                      ? 'Access Project Archive'
+                      : 'View Project Details'}
                   </span>
 
-                  <ArrowUpRight
-                    size={20}
-                    aria-hidden="true"
-                  />
+                  <ArrowUpRight size={20} />
 
                 </div>
 
               </div>
 
-            </article>
+            </Link>
           );
         })}
 

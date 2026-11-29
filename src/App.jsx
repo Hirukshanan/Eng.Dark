@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import ProjectDetails from './pages/ProjectDetails';
 
 import {
   HashRouter,
@@ -70,6 +71,10 @@ function App() {
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/darkx" element={<DarkX />} />
           <Route path="/contact" element={<Contact />} />
+          <Route
+            path="/projects/:id"
+            element={<ProjectDetails mode={mode} />}
+          />
 
           <Route
             path="*"
