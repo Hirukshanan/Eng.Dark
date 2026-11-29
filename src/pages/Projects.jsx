@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import {
   Gamepad2,
+  Server,
   Globe,
   Network,
   ScanText,
@@ -15,6 +16,7 @@ import { Link } from 'react-router-dom';
 import projects from '../data/projects';
 
 const projectIcons = {
+  'Software Engineering': Server,
   'Game Development': Gamepad2,
   'Full Stack': Globe,
   'Networking': Network,
@@ -132,16 +134,37 @@ function Projects({ mode }) {
 
           const Icon =
             projectIcons[project.category] || Layers;
+          const cover = project.cover;
 
           return (
             <Link
               key={project.id}
               to={`/projects/${project.id}`}
-              className="project-card"
+              className={project.flagship ? 'project-card project-card--flagship' : 'project-card'}
               aria-label={`Explore ${project.title}`}
             >
 
-              <div className="project-visual">
+              <div className={cover ? 'project-visual project-visual--cover' : 'project-visual'}>
+
+                {cover ? (
+                  <figure className="project-cover">
+                    <img
+                      src={cover.src}
+                      alt={cover.alt}
+                      width={cover.width}
+                      height={cover.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    {cover.caption && <figcaption>{cover.caption}</figcaption>}
+                  </figure>
+                ) : project.artwork ? (
+                  <img {...project.artwork} loading="lazy" decoding="async" />
+                ) : (
+                  <div className="project-visual-icon">
+                    <Icon size={65} strokeWidth={1.3} />
+                  </div>
+                )}
 
                 {isExperience && (
                   <span className="project-archive">
@@ -155,13 +178,9 @@ function Projects({ mode }) {
                 {project.featured && (
                   <span className="featured-project">
                     <Star size={12} />
-                    Featured
+                    {project.flagship ? 'Flagship project' : 'Featured'}
                   </span>
                 )}
-
-                <div className="project-visual-icon">
-                  <Icon size={65} strokeWidth={1.3} />
-                </div>
 
                 {project.status && (
                   <span className="project-status">
@@ -178,6 +197,12 @@ function Projects({ mode }) {
                 </div>
 
                 <h2>{project.title}</h2>
+                {project.subtitle && (
+                  <p className="project-subtitle">{project.subtitle}</p>
+                )}
+                {project.role && project.collaboration && (
+                  <p className="project-subtitle">{project.role} on a {project.collaboration}</p>
+                )}
 
                 <p className="project-description">
                   {project.description}

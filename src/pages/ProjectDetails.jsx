@@ -4,7 +4,9 @@ import { useParams, Link } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Gamepad2,
+  Server,
   Globe,
   Network,
   ScanText,
@@ -18,12 +20,35 @@ import {
 import projects from '../data/projects';
 
 const projectIcons = {
+  'Software Engineering': Server,
   'Game Development': Gamepad2,
   'Full Stack': Globe,
   'Networking': Network,
   'Mobile & AI': ScanText,
   'Web Development': ShoppingCart
 };
+
+function ProjectGallery({ images }) {
+  return (
+    <div className="detail-gallery">
+      {images.map(({ src, title, alt, animated, wide }) => {
+        const image = <img src={src} alt={alt} loading="lazy" decoding="async" />;
+
+        return animated ? (
+          <details key={src} className="detail-shot detail-shot--animated">
+            <summary>{title} (animated)</summary>
+            {image}
+          </details>
+        ) : (
+          <figure key={src} className={wide ? 'detail-shot detail-shot--wide' : 'detail-shot'}>
+            {image}
+            <figcaption>{title}</figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  );
+}
 
 function ProjectDetails({ mode }) {
 
@@ -82,42 +107,47 @@ function ProjectDetails({ mode }) {
 
       </div>
 
-      {/* Project banner */}
-
-      <section className="detail-banner">
-
-        <div className="detail-banner-icon">
-          <Icon size={100} strokeWidth={1} />
-        </div>
-
-        <div className="detail-banner-label">
-          {isExperience
-            ? 'PROJECT MEDIA // ARCHIVE'
-            : 'PROJECT SHOWCASE'}
-        </div>
-
-      </section>
-
-      {/* Project heading */}
-
-      <div className="detail-heading">
-
-        <div className="project-category">
-          {project.category}
-        </div>
-
-        <h1>{project.title}</h1>
-
-        {project.status && (
-          <span className="detail-status">
-            <span className="status-dot" />
-            {project.status}
-          </span>
+      <header className={project.artwork ? 'detail-intro detail-intro--artwork' : 'detail-intro'}>
+        {project.artwork ? (
+          <img
+            className="detail-hero-art"
+            {...project.artwork}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <div className="detail-banner">
+            <div className="detail-banner-icon">
+              <Icon size={100} strokeWidth={1} />
+            </div>
+            <div className="detail-banner-label">
+              {isExperience
+                ? 'PROJECT MEDIA // ARCHIVE'
+                : 'PROJECT SHOWCASE'}
+            </div>
+          </div>
         )}
 
-        <p>{project.description}</p>
-
-      </div>
+        <div className="detail-heading">
+          <div className="project-category">{project.category}</div>
+          <h1>{project.title}</h1>
+          {project.subtitle && (
+            <p className="project-subtitle">{project.subtitle}</p>
+          )}
+          {project.status && (
+            <span className="detail-status">
+              <span className="status-dot" />
+              {project.status}
+            </span>
+          )}
+          <p>{project.description}</p>
+          {project.repository && (
+            <a className="secondary-button detail-repository" href={project.repository}>
+              GitHub repository <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      </header>
 
       {/* Project information */}
 
@@ -130,7 +160,7 @@ function ProjectDetails({ mode }) {
             <h2>Project Overview</h2>
           </div>
 
-          <p>{project.description}</p>
+          <p>{project.overview || project.description}</p>
 
         </section>
 
@@ -141,15 +171,24 @@ function ProjectDetails({ mode }) {
             <h2>Technology Stack</h2>
           </div>
 
-          <div className="detail-technologies">
-
-            {project.technologies.map(technology => (
-              <span key={technology}>
-                {technology}
-              </span>
-            ))}
-
-          </div>
+          {project.specifications ? (
+            <dl className="detail-specifications">
+              {Object.entries(project.specifications).map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <div className="detail-technologies">
+              {project.technologies.map(technology => (
+                <span key={technology}>
+                  {technology}
+                </span>
+              ))}
+            </div>
+          )}
 
         </section>
 
@@ -157,17 +196,39 @@ function ProjectDetails({ mode }) {
 
           <div className="detail-panel-heading">
             <Images size={22} />
-            <h2>Project Screenshots</h2>
+            <h2>{project.gameplayGallery ? 'Gameplay gallery' : 'Project Screenshots'}</h2>
           </div>
 
-          <div className="media-placeholder">
-            <Images size={38} strokeWidth={1.2} />
-            <p>Project media coming soon.</p>
-          </div>
+          {project.gameplayGallery ? (
+            <ProjectGallery images={project.gameplayGallery} />
+          ) : (
+            <div className="media-placeholder">
+              <Images size={38} strokeWidth={1.2} />
+              <p>Project media coming soon.</p>
+            </div>
+          )}
 
         </section>
 
       </div>
+
+      {project.features && (
+        <section className="detail-panel detail-feature-panel">
+          <div className="detail-panel-heading">
+            <Gamepad2 size={22} aria-hidden="true" />
+            <h2>Gameplay features</h2>
+          </div>
+          <ul className="detail-features">
+            {project.features.map(({ title, description }) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </li>
+            ))}
+          </ul>
+          {project.featureGallery && <ProjectGallery images={project.featureGallery} />}
+        </section>
+      )}
 
       {/* Previous and next project */}
 
