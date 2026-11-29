@@ -2446,3 +2446,198 @@
     animation: none;
   }
 }
+
+/* PostgreSQL schema */
+
+.database-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-areas: "map entity" "notes entity";
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.database-map {
+  grid-area: map;
+  min-width: 0;
+}
+
+.database-map .database-instruction {
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.database-diagram {
+  height: 400px;
+}
+
+.database-node {
+  padding-inline: 3px;
+  font-size: clamp(10px, 1.25vw, 14px);
+}
+
+.database-edge--optional {
+  stroke-dasharray: 5 4;
+}
+
+.database-edge--selected {
+  stroke: var(--purple);
+  stroke-width: 2;
+}
+
+.database-arrow--selected {
+  fill: var(--purple);
+}
+
+.experience-mode .database-edge--selected {
+  stroke: var(--cyan);
+  animation: database-highlight 450ms ease-out;
+}
+
+.experience-mode .database-arrow--selected {
+  fill: var(--cyan);
+}
+
+@keyframes database-highlight {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+.database-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 10px;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.database-legend i {
+  display: inline-block;
+  width: 20px;
+  margin-right: 4px;
+  border-top: 2px solid var(--purple);
+  vertical-align: middle;
+}
+
+.database-legend .database-legend-optional {
+  border-top-style: dashed;
+}
+
+.database-entity {
+  grid-area: entity;
+}
+
+.database-columns {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.database-columns th,
+.database-columns td {
+  padding: 6px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.database-columns thead {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.database-columns th[scope="row"] {
+  font-weight: 500;
+}
+
+.database-field-flags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+}
+
+.database-tag,
+.database-required {
+  white-space: nowrap;
+}
+
+.database-tag {
+  padding: 1px 4px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  text-decoration: none;
+}
+
+.database-tag--pk {
+  color: var(--purple);
+}
+
+.database-tag--fk {
+  color: var(--cyan);
+}
+
+.database-tag--null {
+  border-style: dashed;
+}
+
+.database-required {
+  color: var(--muted);
+}
+
+.database-relationships code {
+  display: block;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.database-notes {
+  grid-area: notes;
+  display: grid;
+  gap: 13px;
+}
+
+.database-notes > div {
+  padding: 11px 0 0 12px;
+  border-top: 1px solid var(--border);
+}
+
+.database-notes .case-link {
+  margin-top: 5px;
+}
+
+.database-notes p code {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.database-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 16px;
+}
+
+@media (max-width: 850px) {
+  .database-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "map" "entity" "notes";
+    grid-template-rows: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-mode .database-edge--selected {
+    animation: none;
+  }
+}

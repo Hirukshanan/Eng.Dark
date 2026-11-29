@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import ProjectArchitecture from './ProjectArchitecture';
+import ProjectDatabaseDiagram from './ProjectDatabaseDiagram';
 
 function ScreenshotGallery({ images, caption }) {
   const [selected, setSelected] = useState(0);
@@ -84,7 +85,7 @@ function ScreenshotGallery({ images, caption }) {
 }
 
 export default function ProjectCaseStudy({ project }) {
-  const { gallery, screenshotCaption, features, architecture, contributions, stack, limitations } = project.caseStudy;
+  const { gallery, screenshotCaption, features, architecture, database, contributions, stack, limitations } = project.caseStudy;
 
   return (
     <div className="project-case-study">
@@ -108,6 +109,7 @@ export default function ProjectCaseStudy({ project }) {
       </section>
 
       {architecture && <ProjectArchitecture architecture={architecture} />}
+      {database && <ProjectDatabaseDiagram database={database} />}
 
       <section className="detail-panel" aria-labelledby="case-contributions-heading">
         <h2 id="case-contributions-heading">My contributions</h2>
