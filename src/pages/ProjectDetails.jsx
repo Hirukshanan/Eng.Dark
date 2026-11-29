@@ -166,6 +166,12 @@ function ProjectDetails({ mode }) {
                   Public website <ArrowUpRight size={16} aria-hidden="true" />
                 </a>
               )}
+              {project.auditedRevision && (
+                <a className="case-link" href={`${project.repository}/tree/${project.auditedRevision}`}>
+                  Audited revision <code>{project.auditedRevision.slice(0, 7)}</code>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              )}
             </div>
           )}
         </div>
@@ -185,14 +191,6 @@ function ProjectDetails({ mode }) {
               </div>
 
               <p>{project.overview || project.description}</p>
-              {project.auditedRevision && (
-                <div className="detail-links">
-                  <a className="case-link" href={`${project.repository}/tree/${project.auditedRevision}`}>
-                    Audited revision <code>{project.auditedRevision.slice(0, 7)}</code>
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
-                </div>
-              )}
 
             </section>
 

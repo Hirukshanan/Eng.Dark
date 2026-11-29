@@ -6,12 +6,15 @@ import ProjectSecurityDemo from './ProjectSecurityDemo';
 
 function ScreenshotGallery({ images, caption }) {
   const [selected, setSelected] = useState(0);
+  const groups = [...new Set(images.map(image => image.group).filter(Boolean))];
+  const [group, setGroup] = useState(groups[0]);
   const thumbnails = useRef([]);
-  const { title, description, image } = images[selected];
+  const visibleImages = group ? images.filter(image => image.group === group) : images;
+  const { title, description, image } = visibleImages[selected];
   const portrait = image.height > image.width;
 
   function wrapped(index) {
-    return (index + images.length) % images.length;
+    return (index + visibleImages.length) % visibleImages.length;
   }
 
   function handleThumbnailKey(event, index) {
@@ -19,7 +22,7 @@ function ScreenshotGallery({ images, caption }) {
       ArrowLeft: wrapped(index - 1),
       ArrowRight: wrapped(index + 1),
       Home: 0,
-      End: images.length - 1
+      End: visibleImages.length - 1
     };
     if (!Object.hasOwn(destinations, event.key)) return;
 
@@ -32,6 +35,23 @@ function ScreenshotGallery({ images, caption }) {
   return (
     <section className="detail-panel" aria-labelledby="case-gallery-heading">
       <h2 id="case-gallery-heading">Application showcase</h2>
+      {groups.length > 0 && (
+        <div className="case-gallery-groups" role="group" aria-label="Screenshot groups">
+          {groups.map(label => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={group === label}
+              onClick={() => {
+                setGroup(label);
+                setSelected(0);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <figure className="case-screenshot">
         <div className={portrait ? 'case-gallery-stage case-gallery-stage--portrait' : 'case-gallery-stage'}>
           <img key={image.src} {...image} loading="lazy" decoding="async" />
@@ -45,11 +65,11 @@ function ScreenshotGallery({ images, caption }) {
 
       <div className="case-gallery-toolbar">
         <div className="case-gallery-navigation" role="group" aria-label="Screenshot navigation">
-          <button type="button" onClick={() => setSelected(index => wrapped(index - 1))}>
+          <button type="button" disabled={visibleImages.length < 2} onClick={() => setSelected(index => wrapped(index - 1))}>
             <ArrowLeft size={16} aria-hidden="true" /> Previous
           </button>
-          <span>{selected + 1} of {images.length}</span>
-          <button type="button" onClick={() => setSelected(index => wrapped(index + 1))}>
+          <span>{selected + 1} of {visibleImages.length}</span>
+          <button type="button" disabled={visibleImages.length < 2} onClick={() => setSelected(index => wrapped(index + 1))}>
             Next <ArrowRight size={16} aria-hidden="true" />
           </button>
         </div>
@@ -59,7 +79,7 @@ function ScreenshotGallery({ images, caption }) {
       </div>
 
       <div className="case-gallery-thumbnails" role="group" aria-label="Screenshot thumbnails">
-        {images.map(({ image: preview, title: label }, index) => (
+        {visibleImages.map(({ image: preview, title: label }, index) => (
           <button
             key={preview.src}
             ref={element => { thumbnails.current[index] = element; }}
@@ -85,14 +105,64 @@ function ScreenshotGallery({ images, caption }) {
   );
 }
 
+function EngineeringFlow({ section }) {
+  return (
+    <section className="detail-panel case-engineering-flow" aria-label={section.title}>
+      <h2>{section.title}</h2>
+      <p>{section.intro}</p>
+      {section.flows.map(({ label, steps }) => (
+        <div key={label} className="case-flow-track">
+          <h3>{label}</h3>
+          <ol className="case-flow" aria-label={label}>
+            {steps.map((step, index) => (
+              <li key={step}>
+                {step}
+                {index < steps.length - 1 && <ArrowRight size={15} aria-hidden="true" />}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+      <p>{section.note}</p>
+      {section.links && (
+        <div className="database-sources">
+          {section.links.map(({ label, url }) => (
+            <a key={url} className="case-link" href={url}>
+              {label} <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function ProjectCaseStudy({ project }) {
-  const { gallery, screenshotCaption, features, architecture, database, securityDemo, contributions, stack, limitations } = project.caseStudy;
+  const {
+    gallery, screenshotCaption, features, architecture, database, securityDemo,
+    contributions = project.contributions, contributionTitle, stack, limitations,
+    problem, objectives, engineeringFlows, decisions
+  } = project.caseStudy;
 
   return (
     <div className="project-case-study">
       <section className="detail-panel" aria-labelledby="case-overview-heading">
         <h2 id="case-overview-heading">Project overview</h2>
         <p className="case-overview">{project.overview}</p>
+        {problem && objectives && (
+          <div className="case-project-goals">
+            <div>
+              <h3>Problem statement</h3>
+              <p>{problem}</p>
+            </div>
+            <div>
+              <h3>Objectives</h3>
+              <ul className="case-list">
+                {objectives.map(objective => <li key={objective}>{objective}</li>)}
+              </ul>
+            </div>
+          </div>
+        )}
       </section>
 
       <ScreenshotGallery images={gallery} caption={screenshotCaption} />
@@ -112,16 +182,19 @@ export default function ProjectCaseStudy({ project }) {
       {architecture && <ProjectArchitecture architecture={architecture} />}
       {database && <ProjectDatabaseDiagram database={database} />}
       {securityDemo && <ProjectSecurityDemo demo={securityDemo} />}
+      {engineeringFlows?.map(section => <EngineeringFlow key={section.title} section={section} />)}
 
       <section className="detail-panel" aria-labelledby="case-contributions-heading">
-        <h2 id="case-contributions-heading">My contributions</h2>
+        <h2 id="case-contributions-heading">{contributionTitle ?? 'My contributions'}</h2>
         <div className="case-columns">
-          {contributions.map(({ title, points, evidence, url }) => (
+          {contributions.map(({ title, description, points, evidence, url }) => (
             <article key={title} className="case-contribution">
               <h3>{title}</h3>
-              <ul className="case-list">
-                {points.map(point => <li key={point}>{point}</li>)}
-              </ul>
+              {points ? (
+                <ul className="case-list">
+                  {points.map(point => <li key={point}>{point}</li>)}
+                </ul>
+              ) : <p>{description}</p>}
               <a className="case-link" href={url}>
                 {evidence} <ArrowUpRight size={16} aria-hidden="true" />
               </a>
@@ -143,6 +216,20 @@ export default function ProjectCaseStudy({ project }) {
           ))}
         </dl>
       </section>
+
+      {decisions && (
+        <section className="detail-panel" aria-labelledby="case-decisions-heading">
+          <h2 id="case-decisions-heading">Engineering challenges and decisions</h2>
+          <ul className="detail-features case-features">
+            {decisions.map(({ title, description }) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="detail-panel" aria-labelledby="case-limitations-heading">
         <h2 id="case-limitations-heading">Current limitations</h2>

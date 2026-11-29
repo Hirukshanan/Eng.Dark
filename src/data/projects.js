@@ -1,13 +1,7 @@
 import rivenCaseStudy, { rivenHero } from "./rivenCaseStudy";
+import taskflowCaseStudy, { taskflowDashboard, taskflowRepository, taskflowRevision } from "./taskflowCaseStudy";
 
 const veyraAssets = "https://raw.githubusercontent.com/Hirukshanan/veil-of-veyra/main";
-const taskflowRepository = "https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker";
-const taskflowDashboard = {
-  src: `${import.meta.env.BASE_URL}projects/taskflow-pro/01-dashboard-desktop.webp`,
-  alt: "TaskFlow Pro demo dashboard showing a connected repository, engineering signals, projects, and open follow-up tasks.",
-  width: 1440,
-  height: 900
-};
 
 function veyraScreenshot(file, title, alt) {
   return { src: `${veyraAssets}/docs/screenshots/${file}`, title, alt };
@@ -125,17 +119,18 @@ const projects = [
   {
     id: "taskflow-pro",
     title: "TaskFlow Pro",
-    category: "Engineering Intelligence & DevOps",
+    category: "Engineering Intelligence & DevOps Platform",
     status: "In Development",
     featured: true,
     description:
       "A collaborative engineering workspace that transforms GitHub repository analysis into actionable engineering insights, project tasks, recommendations and deployment preparation.",
     overview:
-      "TaskFlow Pro is in active development by a two-member team. The default assistant provides rules-based guidance, with optional Ollama integration. Local Docker builds and Compose health checks passed. My teammate implemented the Jenkins pipeline, and Docker Hub publication remains unverified.",
+      "TaskFlow Pro is a collaborative engineering workspace that translates GitHub repository analysis into actionable engineering insights, recommendations, project tasks, and deployment guidance. The two-member team is actively developing the project.",
     repository: taskflowRepository,
-    auditedRevision: "7e6701d850277d55649865098462070c851cf47a",
+    auditedRevision: taskflowRevision,
     cover: taskflowDashboard,
     artwork: taskflowDashboard,
+    caseStudy: taskflowCaseStudy,
     technologies: [
       "Next.js App Router",
       "Java 25",
