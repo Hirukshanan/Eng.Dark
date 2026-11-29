@@ -1,3 +1,5 @@
+import rivenCaseStudy, { rivenHero } from "./rivenCaseStudy";
+
 const veyraAssets = "https://raw.githubusercontent.com/Hirukshanan/veil-of-veyra/main";
 
 function veyraScreenshot(file, title, alt) {
@@ -16,7 +18,7 @@ const projects = [
     description:
       "A competitor price monitoring platform designed to help small online retailers monitor competitor product prices and availability.",
     overview:
-      "Development is ongoing. Current work includes product tracking, retailer-specific data isolation, and per-product scheduling settings.",
+      "Riven helps small online retailers monitor competitor prices and availability, identify offers for matching products, and review historical price observations. Development is ongoing on this four-member software engineering project.",
 
     technologies: [
       "Node.js",
@@ -27,24 +29,18 @@ const projects = [
       "Vitest",
       "Playwright"
     ],
-    contributions: [
-      "Backend API development",
-      "PostgreSQL database migrations and relationships",
-      "Better Auth integration and session authentication",
-      "Retailer-specific data isolation",
-      "Product and observation API development",
-      "Per-product scheduling settings, database migration and API implementation.",
-      "Backend integration and automated testing"
-    ],
     featured: true,
     flagship: true,
     repository: "https://github.com/st4rk-7/Riven",
+    website: "https://riven.sbs",
     cover: {
       src: `${import.meta.env.BASE_URL}projects/riven/Riven.png`,
       alt: "White Riven wordmark on a blue background.",
       width: 1833,
       height: 918
-    }
+    },
+    artwork: rivenHero,
+    caseStudy: rivenCaseStudy
   },
 
   {
