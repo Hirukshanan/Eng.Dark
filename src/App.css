@@ -2227,3 +2227,222 @@
     height: min(122vw, 520px);
   }
 }
+
+/* Interactive project architecture */
+
+.architecture-summary {
+  max-width: 76ch;
+}
+
+.architecture-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 14px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.architecture-legend span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.architecture-contribution-dot {
+  display: inline-block;
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--purple);
+}
+
+.architecture-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.5fr) minmax(240px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.architecture-diagram {
+  position: relative;
+  height: 500px;
+  isolation: isolate;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.architecture-group {
+  position: absolute;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: clamp(10px, 1.15vw, 12px);
+  line-height: 1;
+}
+
+.architecture-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.architecture-edge {
+  fill: none;
+  stroke: #77708c;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.architecture-arrow {
+  fill: #77708c;
+}
+
+.architecture-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 27%;
+  height: 52px;
+  padding: 4px 5px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #66547f;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: clamp(11px, 1.4vw, 14px);
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.architecture-node .architecture-contribution-dot {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 5px;
+  height: 5px;
+}
+
+.architecture-node:hover,
+.architecture-node[aria-pressed="true"] {
+  border-color: var(--purple);
+  background: #211a33;
+}
+
+.architecture-node:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.architecture-details {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.architecture-details h3 {
+  margin-bottom: 5px;
+}
+
+.architecture-details p {
+  line-height: 1.6;
+}
+
+.architecture-details h4 {
+  margin: 14px 0 6px;
+  font-size: 14px;
+}
+
+.architecture-details ul {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.architecture-details li {
+  border-top: 1px solid var(--border);
+  padding-top: 7px;
+}
+
+.architecture-details li span,
+.architecture-ownership strong {
+  display: block;
+  color: var(--purple);
+}
+
+.architecture-details .architecture-ownership {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.architecture-footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 16px;
+}
+
+.architecture-footer p {
+  font-size: 13px;
+}
+
+.experience-mode .architecture-node {
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.experience-mode .architecture-node[aria-pressed="true"] {
+  border-color: var(--cyan);
+}
+
+.experience-mode .architecture-edge--related {
+  stroke: var(--cyan);
+  stroke-width: 2;
+  animation: architecture-trace 600ms ease-out;
+}
+
+.experience-mode .architecture-arrow--related {
+  fill: var(--cyan);
+}
+
+@keyframes architecture-trace {
+  from { opacity: 0.4; stroke-dasharray: 4 4; stroke-dashoffset: 16; }
+  to { opacity: 1; stroke-dasharray: 4 4; stroke-dashoffset: 0; }
+}
+
+@media (max-width: 900px) {
+  .architecture-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .architecture-group {
+    padding-inline: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-mode .architecture-node {
+    transition: none;
+  }
+
+  .experience-mode .architecture-edge--related {
+    animation: none;
+  }
+}

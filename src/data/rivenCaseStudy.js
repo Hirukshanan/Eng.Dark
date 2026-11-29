@@ -25,6 +25,90 @@ export const rivenHero = offerComparison.image;
 export default {
   subtitle: "Competitor Price & Stock Monitoring Platform",
   screenshotCaption: "Local Riven demo with synthetic retailer and offer data.",
+  architecture: {
+    source: "https://github.com/st4rk-7/Riven/blob/bebbf10709932d5f37cf1302597f7412a896a506/docs/design.md#2-architecture",
+    summary: "Architectural representation of one application with a modular Node.js backend. This diagram shows documented connections and has no live telemetry.",
+    note: "The product API saves per-product scheduling settings. Automatic per-product collection workers remain incomplete.",
+    initialNode: "api",
+    groups: [
+      { label: "Client layer", left: 0.5, top: 0.5, width: 65.5, height: 18.7 },
+      { label: "External system", left: 67, top: 0.5, width: 32.5, height: 18.7 },
+      { label: "Server layer · Node.js", left: 0.5, top: 22.8, width: 99, height: 57.7 },
+      { label: "Data layer", left: 0.5, top: 82.4, width: 32.5, height: 15.7 }
+    ],
+    nodes: [
+      {
+        id: "web", title: "Web application", label: "React + Vite", x: 150, y: 62,
+        description: "The React and Vite client sends HTTPS JSON requests to Fastify for retailer data and actions. Competitor page requests are handled by the collection components."
+      },
+      {
+        id: "extension", title: "Chrome Extension", label: "Chrome Extension", x: 450, y: 62,
+        description: "The Manifest V3 extension reads a supported Amazon product page the retailer is viewing, extracts offer details in the browser, and submits an offer or collection attempt to the API."
+      },
+      {
+        id: "marketplace", title: "Competitor marketplace", label: "Competitor marketplace", x: 750, y: 62,
+        description: "Supported listing and search pages are external to Riven. The extension can read a supported product page in Chrome, while server collection depends on whether the marketplace accepts server requests."
+      },
+      {
+        id: "auth", title: "Better Auth & sessions", label: "Better Auth", x: 150, y: 166,
+        description: "Better Auth manages sign-in and sessions. Protected backend requests derive retailer identity from the verified session.",
+        contribution: "I integrated Better Auth and session-based authorization for protected routes."
+      },
+      {
+        id: "api", title: "Fastify API", label: "Fastify API", x: 450, y: 166,
+        description: "The Node.js application receives browser and extension requests through Fastify, validates input and dispatches requests to internal route modules."
+      },
+      {
+        id: "discovery", title: "Discovery", label: "Discovery", x: 750, y: 166,
+        description: "Discovery searches supported marketplace pages for candidate offers, calls source parsers, and evaluates candidates with the matching rules."
+      },
+      {
+        id: "products", title: "Product & observation APIs", label: "Product & observation APIs", x: 150, y: 263,
+        description: "These routes manage tracked products, read offer history, accept submitted observations, and save per-product scheduling settings. Retailer data access is scoped to the verified session.",
+        contribution: "I developed product and observation APIs, including scheduling settings, ownership checks, and validation."
+      },
+      {
+        id: "persistence", title: "Observation persistence", label: "Observation persistence", x: 450, y: 263,
+        description: "The shared save path checks matching and writes validated observations for the relevant retailer. Collection also records an attempt, including when an observation cannot be saved."
+      },
+      {
+        id: "crawler", title: "Crawler", label: "Crawler", x: 750, y: 263,
+        description: "The server crawler rechecks known offers where server requests are accepted. It parses supported responses and sends observations through the shared save path."
+      },
+      {
+        id: "matching", title: "Product matching", label: "Product matching", x: 450, y: 360,
+        description: "Matching checks identifiers, conflicting product details, and titles to classify offers as confirmed, unverified, or mismatched."
+      },
+      {
+        id: "parsing", title: "Source parsing", label: "Source parsing", x: 750, y: 360,
+        description: "Source-specific parsers turn marketplace page content into structured offer fields. The extension uses the Amazon parser in the browser, and server collection calls the source parsers on fetched pages."
+      },
+      {
+        id: "database", title: "PostgreSQL", label: "PostgreSQL", x: 150, y: 461,
+        description: "One database stores accounts, products, observations, and attempts. Retailer data operations use retailer-scoped queries, and composite foreign keys protect cross-retailer relationships.",
+        contribution: "I authored PostgreSQL migrations and added database constraints for retailer data isolation."
+      }
+    ],
+    connections: [
+      ["web", "api", "HTTPS JSON requests", "M150 88 V108 H390 V137"],
+      ["extension", "api", "Offer or collection attempt submission", "M450 88 V137"],
+      ["extension", "marketplace", "Reads the product page open in Chrome", "M572 62 H624"],
+      ["api", "auth", "Verifies the session and resolves retailer identity", "M328 166 H276"],
+      ["api", "products", "Dispatches protected product and observation requests", "M382 192 V216 H150 V234"],
+      ["api", "discovery", "Runs product offer discovery on request", "M572 166 H624"],
+      ["auth", "database", "Reads and writes authentication records", "M28 166 H14 V461 H25"],
+      ["products", "database", "Retailer-scoped reads and writes", "M200 289 V432"],
+      ["products", "persistence", "Submits a validated observation for saving", "M272 263 H324"],
+      ["discovery", "marketplace", "Searches for candidate offers", "M750 140 V91"],
+      ["discovery", "parsing", "Parses candidate page content", "M872 178 H883 V353 H876"],
+      ["discovery", "matching", "Evaluates candidate matches", "M628 179 H603 V351 H576"],
+      ["crawler", "marketplace", "Rechecks known listings where server access is supported", "M872 248 H894 V73 H876"],
+      ["crawler", "parsing", "Parses a fetched listing", "M750 289 V331"],
+      ["crawler", "persistence", "Passes an observation through the shared save path", "M628 263 H576"],
+      ["persistence", "matching", "Resolves the match before storing an observation", "M450 289 V331"],
+      ["persistence", "database", "Persists retailer-scoped observations", "M382 289 V307 H300 V395 H250 V432"]
+    ]
+  },
   gallery: [
     screenshot(
       "01-landing-desktop",
