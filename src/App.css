@@ -2641,3 +2641,203 @@
     animation: none;
   }
 }
+
+/* Retailer isolation demonstration */
+
+.security-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+  align-items: start;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.security-form,
+.security-form label,
+.security-output,
+.security-exchange {
+  display: grid;
+  gap: 10px;
+}
+
+.security-form label {
+  gap: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.security-form select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  color-scheme: dark;
+}
+
+.security-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.security-actions .secondary-button {
+  background: var(--surface);
+}
+
+.security-actions .secondary-button:hover {
+  color: var(--cyan);
+}
+
+.security-form :is(select, button):focus-visible,
+.security-exchange pre:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.security-trace {
+  display: none;
+}
+
+.experience-mode .security-trace {
+  display: block;
+}
+
+.security-trace ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+  list-style: none;
+}
+
+.security-trace li {
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.security-trace li[data-state]:not([data-state="Skipped"]) {
+  border-top-color: var(--cyan);
+  animation: security-stage-reveal 300ms ease-out both;
+  animation-delay: calc(var(--security-step) * 75ms);
+}
+
+.security-trace li:is([data-state="Stopped"], [data-state="No match"]) {
+  border-top-color: var(--purple);
+}
+
+.security-trace li span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.security-status {
+  display: inline-block;
+  margin: 2px 0 4px;
+  color: var(--purple);
+}
+
+.security-status[data-success="true"] {
+  color: var(--cyan);
+}
+
+.security-exchange {
+  margin-top: 10px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.security-endpoint {
+  color: var(--cyan);
+}
+
+.security-exchange pre {
+  max-height: 15rem;
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.security-examples {
+  display: none;
+}
+
+.professional-mode .security-examples {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.security-examples div {
+  display: grid;
+  grid-template-columns: minmax(105px, auto) 1fr;
+  gap: 8px;
+}
+
+.security-examples dt {
+  color: var(--purple);
+  font-weight: 600;
+}
+
+.security-examples dd {
+  color: var(--muted);
+}
+
+.security-notes {
+  margin-top: 16px;
+}
+
+.security-notes p + p {
+  margin-top: 5px;
+}
+
+@keyframes security-stage-reveal {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 850px) {
+  .security-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .security-trace ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .security-trace li[data-state]:not([data-state="Skipped"]) {
+    animation: none;
+  }
+
+  .security-actions button {
+    transition: none;
+  }
+
+  .security-actions button:hover {
+    transform: none;
+  }
+}

@@ -1,4 +1,5 @@
 import rivenDatabase from "./rivenDatabase";
+import rivenSecurityDemo from "./rivenSecurityDemo";
 
 const screenshotPath = `${import.meta.env.BASE_URL}projects/riven/`;
 
@@ -28,6 +29,7 @@ export default {
   subtitle: "Competitor Price & Stock Monitoring Platform",
   screenshotCaption: "Local Riven demo with synthetic retailer and offer data.",
   database: rivenDatabase,
+  securityDemo: rivenSecurityDemo,
   architecture: {
     source: "https://github.com/st4rk-7/Riven/blob/bebbf10709932d5f37cf1302597f7412a896a506/docs/design.md#2-architecture",
     summary: "Architectural representation of one application with a modular Node.js backend. This diagram shows documented connections and has no live telemetry.",
