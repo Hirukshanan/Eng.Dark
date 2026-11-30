@@ -1,4 +1,5 @@
 import rivenCaseStudy, { rivenHero } from "./rivenCaseStudy";
+import bidnetCaseStudy, { bidnetCover, bidnetRepository, bidnetRevision } from "./bidnetCaseStudy";
 import fpgaPongCaseStudy, { pongCover, pongMain, pongRepository } from "./fpgaPongCaseStudy";
 import taskflowCaseStudy, { taskflowDashboard, taskflowRepository, taskflowRevision } from "./taskflowCaseStudy";
 import valluvamCaseStudy, { valluvamCover, valluvamRepository, valluvamRevision, valluvamWebsite } from "./valluvamCaseStudy";
@@ -217,17 +218,27 @@ const projects = [
   {
     id: "bidnet",
     title: "BidNet",
-    category: "Networking",
+    subtitle: "Concurrent Bidding with Java Sockets",
+    category: "Networking & Concurrent Programming",
+    role: "Networking and Swing Client Developer",
+    collaboration: "three-member university team",
+    status: "Locally verified auction application",
+    repository: bidnetRepository,
+    auditedRevision: bidnetRevision,
+    artwork: bidnetCover,
+    caseStudy: bidnetCaseStudy,
 
     description:
-      "A real-time distributed auction system developed as a university networking project.",
+      "A real-time Java auction application with concurrent bids, live updates and a Swing desktop client.",
+    overview:
+      "BidNet is a Java-based real-time auction system that accepts concurrent bids, broadcasts live auction state and announces the winner at a server-controlled deadline. Developed as a university Network Programming project, it combines TCP communication, UDP server discovery, multithreading and a Swing desktop interface.",
 
     technologies: [
-      "Java",
-      "TCP",
-      "UDP",
+      "Java 21",
+      "TCP sockets",
+      "UDP discovery",
       "Swing",
-      "Socket Programming"
+      "Virtual threads"
     ],
 
     featured: true

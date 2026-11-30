@@ -185,9 +185,10 @@ function CommunityRecognition({ recognition }) {
 export default function ProjectCaseStudy({ project }) {
   const {
     gallery, screenshotCaption, galleryWebsite, features, architecture, database, securityDemo,
-    contributions = project.contributions, contributionTitle, stack, limitations,
+    contributions = project.contributions, contributionTitle, teamContributions, stack, limitations,
     problem, objectives, engineeringFlows, decisions, plannedArchitecture, verification, InteractiveDemo,
-    stackTitle = 'Technology stack', OverviewExtra, DataModel, recognition, collapseEvidence, securityNotes
+    stackTitle = 'Technology stack', OverviewExtra, DataModel, recognition, collapseEvidence, securityNotes,
+    GalleryExtra, threadArchitecture, ProtocolDetails, demoBeforeStack
   } = project.caseStudy;
 
   return (
@@ -214,8 +215,9 @@ export default function ProjectCaseStudy({ project }) {
 
       {recognition && <CommunityRecognition recognition={recognition} />}
       <ScreenshotGallery images={gallery} caption={screenshotCaption} website={galleryWebsite} />
+      {GalleryExtra && <GalleryExtra images={gallery} />}
 
-      <section className="detail-panel" aria-labelledby="case-features-heading">
+      {features && <section className="detail-panel" aria-labelledby="case-features-heading">
         <h2 id="case-features-heading">Key project features</h2>
         <ul className="detail-features case-features">
           {features.map(({ title, description }) => (
@@ -225,9 +227,10 @@ export default function ProjectCaseStudy({ project }) {
             </li>
           ))}
         </ul>
-      </section>
+      </section>}
 
       {architecture && <ProjectArchitecture architecture={architecture} />}
+      {threadArchitecture && <ProjectArchitecture architecture={threadArchitecture} />}
       {plannedArchitecture && <ProjectArchitecture architecture={plannedArchitecture} />}
       {database && <ProjectDatabaseDiagram database={database} />}
       {securityDemo && <ProjectSecurityDemo demo={securityDemo} />}
@@ -260,8 +263,24 @@ export default function ProjectCaseStudy({ project }) {
             </article>
           ))}
         </div>
+        {teamContributions && (
+          <div className="case-team-contributions">
+            <h3>Team contributions</h3>
+            <ul className="case-list">
+              {teamContributions.map(({ title, description, links }) => (
+                <li key={title}>
+                  <strong>{title}</strong> · {description}
+                  <ul className="case-evidence-links">
+                    {links.map(({ label, url }) => <li key={url}><a className="case-link" href={url}>{label} <ArrowUpRight size={16} aria-hidden="true" /></a></li>)}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
+      {demoBeforeStack && InteractiveDemo && <InteractiveDemo />}
       <section className="detail-panel" aria-labelledby="case-stack-heading">
         <h2 id="case-stack-heading">{stackTitle}</h2>
         <dl className="case-columns case-stack">
@@ -276,7 +295,12 @@ export default function ProjectCaseStudy({ project }) {
         </dl>
       </section>
 
-      {collapseEvidence && InteractiveDemo && <InteractiveDemo />}
+      {!demoBeforeStack && collapseEvidence && InteractiveDemo && <InteractiveDemo />}
+      {ProtocolDetails && (
+        <EvidenceSection id="case-protocol-heading" title="Protocol and auction lifecycle" collapsible={collapseEvidence}>
+          <ProtocolDetails />
+        </EvidenceSection>
+      )}
       {DataModel && (
         <EvidenceSection id="case-model-heading" title="MongoDB document model" collapsible={collapseEvidence}>
           <DataModel />
@@ -304,7 +328,7 @@ export default function ProjectCaseStudy({ project }) {
           </div>
         </EvidenceSection>
       )}
-      {!collapseEvidence && InteractiveDemo && <InteractiveDemo />}
+      {!demoBeforeStack && !collapseEvidence && InteractiveDemo && <InteractiveDemo />}
 
       {decisions && (
         <section className="detail-panel" aria-labelledby="case-decisions-heading">

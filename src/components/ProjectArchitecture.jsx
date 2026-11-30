@@ -7,7 +7,7 @@ const diagramHeight = 500;
 export default function ProjectArchitecture({ architecture }) {
   const id = useId();
   const [selectedId, setSelectedId] = useState(architecture.initialNode);
-  const { groups, nodes, connections, summary, note, source, title = 'System architecture', contributionLabel = 'My backend contribution area', showPlan } = architecture;
+  const { groups, nodes, connections, summary, note, source, title = 'System architecture', contributionLabel = 'My backend contribution area', showPlan, legend } = architecture;
   const nodesById = Object.fromEntries(nodes.map(node => [node.id, node]));
   const selected = nodesById[selectedId];
   const isRelated = ([from, to]) => from === selectedId || to === selectedId;
@@ -18,6 +18,9 @@ export default function ProjectArchitecture({ architecture }) {
       <p className="architecture-summary">{summary}</p>
       <div className="architecture-legend">
         <span>Select a component to see its responsibilities and connections.</span>
+        {legend?.map(({ label, style }) => (
+          <span key={style}><i className={`architecture-legend-line architecture-legend-line--${style}`} aria-hidden="true" /> {label}</span>
+        ))}
         {showPlan ? (
           <span className="architecture-plan-key">Solid node: implemented RTL · dashed nodes and paths: planned integration</span>
         ) : (
@@ -61,14 +64,14 @@ export default function ProjectArchitecture({ architecture }) {
               ))}
             </defs>
             {connections.map(edge => {
-              const [from, to, , path, planned] = edge;
+              const [from, to, , path, planned, style] = edge;
               const kind = isRelated(edge) ? 'related' : 'normal';
 
               return (
                 <path
                   key={`${from}-${to}`}
                   d={path}
-                  className={`architecture-edge architecture-edge--${kind}${planned ? ' architecture-edge--planned' : ''}`}
+                  className={`architecture-edge architecture-edge--${kind}${planned ? ' architecture-edge--planned' : ''}${style ? ` architecture-edge--${style}` : ''}`}
                   markerEnd={`url(#${id}-arrow-${kind})`}
                   vectorEffect="non-scaling-stroke"
                 />
