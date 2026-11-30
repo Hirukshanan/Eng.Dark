@@ -7,18 +7,22 @@ const diagramHeight = 500;
 export default function ProjectArchitecture({ architecture }) {
   const id = useId();
   const [selectedId, setSelectedId] = useState(architecture.initialNode);
-  const { groups, nodes, connections, summary, note, source } = architecture;
+  const { groups, nodes, connections, summary, note, source, title = 'System architecture', contributionLabel = 'My backend contribution area', showPlan } = architecture;
   const nodesById = Object.fromEntries(nodes.map(node => [node.id, node]));
   const selected = nodesById[selectedId];
   const isRelated = ([from, to]) => from === selectedId || to === selectedId;
 
   return (
     <section className="detail-panel project-architecture" aria-labelledby={`${id}-heading`}>
-      <h2 id={`${id}-heading`}>System architecture</h2>
+      <h2 id={`${id}-heading`}>{title}</h2>
       <p className="architecture-summary">{summary}</p>
       <div className="architecture-legend">
         <span>Select a component to see its responsibilities and connections.</span>
-        <span><i className="architecture-contribution-dot" aria-hidden="true" /> My backend contribution area</span>
+        {showPlan ? (
+          <span className="architecture-plan-key">Solid node: implemented RTL · dashed nodes and paths: planned integration</span>
+        ) : (
+          <span><i className="architecture-contribution-dot" aria-hidden="true" /> {contributionLabel}</span>
+        )}
       </div>
 
       <div className="architecture-layout">
@@ -57,14 +61,14 @@ export default function ProjectArchitecture({ architecture }) {
               ))}
             </defs>
             {connections.map(edge => {
-              const [from, to, , path] = edge;
+              const [from, to, , path, planned] = edge;
               const kind = isRelated(edge) ? 'related' : 'normal';
 
               return (
                 <path
                   key={`${from}-${to}`}
                   d={path}
-                  className={`architecture-edge architecture-edge--${kind}`}
+                  className={`architecture-edge architecture-edge--${kind}${planned ? ' architecture-edge--planned' : ''}`}
                   markerEnd={`url(#${id}-arrow-${kind})`}
                   vectorEffect="non-scaling-stroke"
                 />
@@ -75,8 +79,8 @@ export default function ProjectArchitecture({ architecture }) {
             <button
               key={node.id}
               type="button"
-              className="architecture-node"
-              aria-label={node.contribution ? `${node.title}, my backend contribution area` : node.title}
+              className={node.planned ? 'architecture-node architecture-node--planned' : 'architecture-node'}
+              aria-label={node.contribution ? `${node.title}, ${contributionLabel.toLowerCase()}` : node.title}
               aria-pressed={node.id === selectedId}
               aria-controls={`${id}-details`}
               style={{

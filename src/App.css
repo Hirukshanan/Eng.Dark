@@ -2420,6 +2420,14 @@
   fill: #77708c;
 }
 
+.architecture-edge--planned {
+  stroke-dasharray: 5 5;
+}
+
+.architecture-node.architecture-node--planned {
+  border-style: dashed;
+}
+
 .architecture-node {
   position: absolute;
   display: flex;
@@ -2469,6 +2477,117 @@
 
 .architecture-details h3 {
   margin-bottom: 5px;
+}
+
+.pong-lab-interactive {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.professional-mode .pong-lab-interactive {
+  display: none;
+}
+
+.pong-playfield {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.pong-center-line {
+  stroke: var(--border);
+  stroke-dasharray: 10 12;
+}
+
+.pong-paddle {
+  fill: var(--purple);
+}
+
+.pong-ball {
+  fill: var(--cyan);
+}
+
+.pong-controls {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.pong-controls label {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.pong-controls input {
+  accent-color: var(--cyan);
+}
+
+.pong-controls input[type="range"] {
+  display: block;
+  width: 100%;
+}
+
+.pong-controls output {
+  color: var(--cyan);
+}
+
+.pong-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.pong-actions button {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.pong-actions button:enabled:hover {
+  border-color: var(--purple);
+  color: var(--cyan);
+}
+
+.pong-actions button:disabled {
+  opacity: 0.55;
+}
+
+.pong-controls :is(button, input):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.pong-readouts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.pong-readouts dd {
+  color: var(--cyan);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.pong-lab-note {
+  margin-top: 12px;
+}
+
+@media (max-width: 750px) {
+  .pong-lab-interactive {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .architecture-details p {

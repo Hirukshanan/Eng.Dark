@@ -141,7 +141,8 @@ export default function ProjectCaseStudy({ project }) {
   const {
     gallery, screenshotCaption, features, architecture, database, securityDemo,
     contributions = project.contributions, contributionTitle, stack, limitations,
-    problem, objectives, engineeringFlows, decisions
+    problem, objectives, engineeringFlows, decisions, plannedArchitecture, verification, InteractiveDemo,
+    stackTitle = 'Technology stack'
   } = project.caseStudy;
 
   return (
@@ -180,6 +181,7 @@ export default function ProjectCaseStudy({ project }) {
       </section>
 
       {architecture && <ProjectArchitecture architecture={architecture} />}
+      {plannedArchitecture && <ProjectArchitecture architecture={plannedArchitecture} />}
       {database && <ProjectDatabaseDiagram database={database} />}
       {securityDemo && <ProjectSecurityDemo demo={securityDemo} />}
       {engineeringFlows?.map(section => <EngineeringFlow key={section.title} section={section} />)}
@@ -204,7 +206,7 @@ export default function ProjectCaseStudy({ project }) {
       </section>
 
       <section className="detail-panel" aria-labelledby="case-stack-heading">
-        <h2 id="case-stack-heading">Technology stack</h2>
+        <h2 id="case-stack-heading">{stackTitle}</h2>
         <dl className="case-columns case-stack">
           {Object.entries(stack).map(([purpose, tools]) => (
             <div key={purpose}>
@@ -216,6 +218,24 @@ export default function ProjectCaseStudy({ project }) {
           ))}
         </dl>
       </section>
+
+      {verification && (
+        <section className="detail-panel" aria-labelledby="case-verification-heading">
+          <h2 id="case-verification-heading">Simulation verification</h2>
+          <p className="case-overview">{verification.summary}</p>
+          <ul className="case-list">
+            {verification.checks.map(check => <li key={check}>{check}</li>)}
+          </ul>
+          <div className="database-sources">
+            {verification.links.map(({ label, url }) => (
+              <a key={url} className="case-link" href={url}>
+                {label} <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+      {InteractiveDemo && <InteractiveDemo />}
 
       {decisions && (
         <section className="detail-panel" aria-labelledby="case-decisions-heading">

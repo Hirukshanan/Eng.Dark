@@ -1,4 +1,5 @@
 import rivenCaseStudy, { rivenHero } from "./rivenCaseStudy";
+import fpgaPongCaseStudy, { pongCover, pongMain, pongRepository } from "./fpgaPongCaseStudy";
 import taskflowCaseStudy, { taskflowDashboard, taskflowRepository, taskflowRevision } from "./taskflowCaseStudy";
 
 const veyraAssets = "https://raw.githubusercontent.com/Hirukshanan/veil-of-veyra/main";
@@ -256,6 +257,22 @@ const projects = [
     featured: false
   },
 
+  {
+    id: "fpga-pong",
+    title: "FPGA Pong",
+    subtitle: "Frame-Gated Ball Movement & Collision Logic",
+    category: "Digital Systems Engineering",
+    role: "Verilog RTL Developer — Member 3, Ball Engine",
+    collaboration: "4-member team",
+    status: "Early Development",
+    description: "A collaborative university digital systems project targeting classic Pong in Verilog HDL and VGA. Current milestone: ball engine verified in simulation.",
+    overview: "FPGA Pong is a four-member university project targeting a hardware implementation of classic Pong in Verilog HDL with VGA output. The verified milestone is my standalone ball engine and its simulation testbench. Board-level integration remains planned.",
+    repository: pongRepository,
+    auditedRevision: pongMain,
+    artwork: pongCover,
+    technologies: ["Verilog HDL", "Icarus Verilog", "Artix-7 target", "VCD"],
+    caseStudy: fpgaPongCaseStudy
+  },
 ];
 
 export default projects;
