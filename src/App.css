@@ -3576,3 +3576,95 @@
   /* Only the invisible stage clock runs. Packet movement remains disabled. */
   .bidnet-stage-clock { animation: bidnet-stage 150ms linear both !important; }
 }
+
+.bidnet-toolbar .bidnet-experiment-option {
+  border-color: var(--purple);
+}
+
+.bidnet-experiment-settings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 0 0 12px;
+}
+
+.bidnet-experiment-settings label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.82rem;
+}
+
+.bidnet-experiment-settings select {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.bidnet-shared-state {
+  margin-top: 9px;
+  font-size: 0.84rem;
+}
+
+.bidnet-handlers {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.bidnet-handlers ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 7px;
+  padding: 0;
+  list-style: none;
+}
+
+.bidnet-handlers li {
+  display: grid;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.76rem;
+}
+
+.bidnet-handlers li[data-waiting="true"] {
+  border-color: #c39a53;
+  color: #f7cc82;
+}
+
+.bidnet-lab .bidnet-packet-label[data-tone="accepted"],
+.bidnet-lab .bidnet-handlers [data-tone="accepted"] {
+  color: #8aead2;
+}
+
+.bidnet-experiment-result {
+  margin-bottom: 12px;
+}
+
+.bidnet-experiment-result p,
+.bidnet-delivery-note,
+.bidnet-audit-reference {
+  margin-top: 10px;
+}
+
+.bidnet-audit-reference summary {
+  cursor: pointer;
+  color: var(--cyan);
+}
+
+.bidnet-audit-reference p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.bidnet-experiment-settings select:focus-visible,
+.bidnet-audit-reference summary:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}

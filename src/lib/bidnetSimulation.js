@@ -29,6 +29,45 @@ const server = 'Server';
 const lock = { lock: true, label: 'Auction lock held · validating and updating state' };
 const release = { label: 'Auction lock released · preparing delivery' };
 
+const openingAuction = placeDemoBid(initialAuction, 'Opening bidder', '1000.00').auction;
+export const simultaneousAmount = formatCents(openingAuction.minimum);
+export const simultaneousOpeningVersion = openingAuction.version;
+
+function simultaneousScenario(step) {
+  return {
+    ...initialSimulation,
+    step,
+    auction: openingAuction,
+    received: Object.fromEntries(clients.map(client => [client, openingAuction])),
+    status: 'An opening bid set the price at 1000.00. Both clients are ready to bid 1050.00.'
+  };
+}
+
+function simultaneousStages(first) {
+  const second = clients.find(client => client !== first);
+  const { auction: accepted } = placeDemoBid(openingAuction, first, simultaneousAmount);
+  const { auction: unchanged, reason } = placeDemoBid(accepted, second, simultaneousAmount);
+  return [
+    {
+      protocol: 'TCP',
+      packets: clients.map(client => packet(client, server, 'PLACE_BID', { result: simultaneousAmount })),
+      label: `Two PLACE_BID requests · ${simultaneousAmount} each`,
+      requests: true
+    },
+    { label: 'Both handlers contend for the auction lock', contention: true },
+    { lock: true, owner: first, waiting: second, label: `${first} acquires the lock and validates against ${simultaneousAmount}`, commit: accepted },
+    { lock: true, owner: first, waiting: second, tone: 'accepted', label: `${first} accepted · new minimum ${formatCents(accepted.minimum)}` },
+    { waiting: second, label: `${first} releases the auction lock` },
+    { lock: true, owner: second, label: `${second} acquires the lock and validates against ${formatCents(accepted.minimum)}` },
+    { lock: true, owner: second, tone: 'rejected', label: `${second} rejected · ${reason}` },
+    { label: `${second} releases the auction lock · delivery can proceed` },
+    packet(server, first, 'BID_RESULT', { tone: 'accepted', result: 'Accepted', snapshot: accepted }),
+    packet(server, second, 'BID_RESULT', { tone: 'rejected', result: reason, snapshot: unchanged }),
+    packet(server, 'Client A', 'AUCTION_UPDATE', { snapshot: accepted }),
+    packet(server, 'Client B', 'AUCTION_UPDATE', { snapshot: accepted, status: `${first} accepted. ${second} rejected. Both clients synchronized at v${accepted.version}.` })
+  ];
+}
+
 function stagesFor(auction, action) {
   if (action.type === 'discover') {
     return [
@@ -70,7 +109,10 @@ function stagesFor(auction, action) {
 export function simulationReducer(state, action) {
   switch (action.type) {
     case 'reset':
-      return { ...initialSimulation, step: state.step + 1 };
+      return action.simultaneous ? simultaneousScenario(state.step + 1) : { ...initialSimulation, step: state.step + 1 };
+    case 'simultaneous':
+      if (state.stages.length) return state;
+      return { ...simultaneousScenario(state.step + 1), stages: simultaneousStages(action.first) };
     case 'demo':
       return { ...initialSimulation, step: state.step + 1, stages: stagesFor(initialAuction, demo[0]), guided: demo.slice(1) };
     case 'pause':
@@ -84,7 +126,10 @@ export function simulationReducer(state, action) {
       if (stage !== action.stage || state.paused) return state;
       const auction = stage.commit ?? state.auction;
       const delivered = stage.snapshot && clients.includes(stage.to);
-      const history = stage.protocol ? [...state.history.slice(-23), { ...stage, id: state.step }] : state.history;
+      const packets = stage.packets ?? (stage.protocol ? [stage] : []);
+      const history = packets.length
+        ? [...state.history, ...packets.map((item, index) => ({ ...item, id: `${state.step}-${index}` }))].slice(-24)
+        : state.history;
       const [operation, ...nextGuided] = state.guided;
       const next = remaining.length === 0 && operation;
       return {
