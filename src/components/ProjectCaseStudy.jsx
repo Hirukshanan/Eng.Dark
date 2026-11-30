@@ -4,7 +4,7 @@ import ProjectArchitecture from './ProjectArchitecture';
 import ProjectDatabaseDiagram from './ProjectDatabaseDiagram';
 import ProjectSecurityDemo from './ProjectSecurityDemo';
 
-function ScreenshotGallery({ images, caption, website }) {
+function ScreenshotGallery({ images, caption, website, framed }) {
   const [selected, setSelected] = useState(0);
   const groups = [...new Set(images.map(image => image.group).filter(Boolean))];
   const [group, setGroup] = useState(groups[0]);
@@ -32,8 +32,23 @@ function ScreenshotGallery({ images, caption, website }) {
     thumbnails.current[destination].focus();
   }
 
+  const preview = (
+    <>
+      <figure className="case-screenshot">
+        <div className={portrait ? 'case-gallery-stage case-gallery-stage--portrait' : 'case-gallery-stage'}>
+          <img key={image.src} {...image} loading="lazy" decoding="async" />
+        </div>
+        <figcaption aria-live="polite" aria-atomic="true">
+          <h3>{title}</h3>
+          <p>{description}</p>
+        </figcaption>
+      </figure>
+      <p className="case-caption">{caption}</p>
+    </>
+  );
+
   return (
-    <section className="detail-panel" aria-labelledby="case-gallery-heading">
+    <section className={framed ? 'detail-panel case-gallery--framed' : 'detail-panel'} aria-labelledby="case-gallery-heading">
       <h2 id="case-gallery-heading">Application showcase</h2>
       {groups.length > 0 && (
         <div className="case-gallery-groups" role="group" aria-label="Screenshot groups">
@@ -52,16 +67,7 @@ function ScreenshotGallery({ images, caption, website }) {
           ))}
         </div>
       )}
-      <figure className="case-screenshot">
-        <div className={portrait ? 'case-gallery-stage case-gallery-stage--portrait' : 'case-gallery-stage'}>
-          <img key={image.src} {...image} loading="lazy" decoding="async" />
-        </div>
-        <figcaption aria-live="polite" aria-atomic="true">
-          <h3>{title}</h3>
-          <p>{description}</p>
-        </figcaption>
-      </figure>
-      <p className="case-caption">{caption}</p>
+      {!framed && preview}
 
       <div className="case-gallery-toolbar">
         <div className="case-gallery-navigation" role="group" aria-label="Screenshot navigation">
@@ -84,9 +90,9 @@ function ScreenshotGallery({ images, caption, website }) {
       </div>
 
       <div className="case-gallery-thumbnails" role="group" aria-label="Screenshot thumbnails">
-        {visibleImages.map(({ image: preview, title: label }, index) => (
+        {visibleImages.map(({ image: screenshot, title: label }, index) => (
           <button
-            key={preview.src}
+            key={screenshot.src}
             ref={element => { thumbnails.current[index] = element; }}
             type="button"
             aria-label={`Show ${label}`}
@@ -96,16 +102,17 @@ function ScreenshotGallery({ images, caption, website }) {
             tabIndex={selected === index ? 0 : -1}
           >
             <img
-              src={preview.src}
+              src={screenshot.src}
               alt=""
-              width={preview.width}
-              height={preview.height}
+              width={screenshot.width}
+              height={screenshot.height}
               loading="lazy"
               decoding="async"
             />
           </button>
         ))}
       </div>
+      {framed && preview}
     </section>
   );
 }
@@ -210,8 +217,28 @@ export default function ProjectCaseStudy({ project }) {
     contributions = project.contributions, contributionTitle, teamContributions, stack, limitations,
     problem, objectives, engineeringFlows, decisions, plannedArchitecture, verification, InteractiveDemo,
     stackTitle = 'Technology stack', OverviewExtra, DataModel, recognition, collapseEvidence, securityNotes,
-    GalleryExtra, galleryLayout, threadArchitecture, ProtocolDetails, demoBeforeStack
+    GalleryExtra, galleryLayout, threadArchitecture, ProtocolDetails, demoBeforeStack,
+    featuresBeforeGallery, combineEvidence
   } = project.caseStudy;
+
+  const featureHighlights = features && (
+    <section className="detail-panel" aria-labelledby="case-features-heading">
+      <h2 id="case-features-heading">Key project features</h2>
+      <ul className="detail-features case-features">
+        {features.map(({ title, description }) => (
+          <li key={title}>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+  const limitationList = (
+    <ul className="case-list">
+      {limitations.map(limitation => <li key={limitation}>{limitation}</li>)}
+    </ul>
+  );
 
   return (
     <div className="project-case-study">
@@ -236,24 +263,15 @@ export default function ProjectCaseStudy({ project }) {
       </section>
 
       {recognition && <CommunityRecognition recognition={recognition} />}
+      {featuresBeforeGallery && featureHighlights}
       {galleryLayout === 'portrait-pair' ? (
         <PortraitEvidence images={gallery} caption={screenshotCaption} />
       ) : (
-        <ScreenshotGallery images={gallery} caption={screenshotCaption} website={galleryWebsite} />
+        <ScreenshotGallery images={gallery} caption={screenshotCaption} website={galleryWebsite} framed={galleryLayout === 'framed'} />
       )}
       {GalleryExtra && <GalleryExtra images={gallery} />}
 
-      {features && <section className="detail-panel" aria-labelledby="case-features-heading">
-        <h2 id="case-features-heading">Key project features</h2>
-        <ul className="detail-features case-features">
-          {features.map(({ title, description }) => (
-            <li key={title}>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </li>
-          ))}
-        </ul>
-      </section>}
+      {!featuresBeforeGallery && featureHighlights}
 
       {architecture && <ProjectArchitecture architecture={architecture} />}
       {threadArchitecture && <ProjectArchitecture architecture={threadArchitecture} />}
@@ -345,6 +363,12 @@ export default function ProjectCaseStudy({ project }) {
           <ul className="case-list">
             {verification.checks.map(check => <li key={check}>{check}</li>)}
           </ul>
+          {combineEvidence && (
+            <>
+              <h3>Current limitations</h3>
+              {limitationList}
+            </>
+          )}
           <div className="database-sources">
             {verification.links.map(({ label, url }) => (
               <a key={url} className="case-link" href={url}>
@@ -370,11 +394,11 @@ export default function ProjectCaseStudy({ project }) {
         </section>
       )}
 
-      <EvidenceSection id="case-limitations-heading" title="Current limitations" collapsible={collapseEvidence}>
-        <ul className="case-list">
-          {limitations.map(limitation => <li key={limitation}>{limitation}</li>)}
-        </ul>
-      </EvidenceSection>
+      {!combineEvidence && (
+        <EvidenceSection id="case-limitations-heading" title="Current limitations" collapsible={collapseEvidence}>
+          {limitationList}
+        </EvidenceSection>
+      )}
     </div>
   );
 }

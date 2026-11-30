@@ -1,5 +1,6 @@
 import rivenCaseStudy, { rivenHero } from "./rivenCaseStudy";
 import warrioCaseStudy, { warrioCover, warrioRepository, warrioRevision } from "./warrioCaseStudy";
+import pricewiseCaseStudy, { pricewiseCover, pricewiseOverview, pricewiseRepository, pricewiseRevision } from "./pricewiseCaseStudy";
 import bidnetCaseStudy, { bidnetCover, bidnetRepository, bidnetRevision } from "./bidnetCaseStudy";
 import fpgaPongCaseStudy, { pongCover, pongMain, pongRepository } from "./fpgaPongCaseStudy";
 import taskflowCaseStudy, { taskflowDashboard, taskflowRepository, taskflowRevision } from "./taskflowCaseStudy";
@@ -276,13 +277,20 @@ const projects = [
   {
     id: "pricewise",
     title: "PriceWise",
-    category: "Web Development",
+    subtitle: "A Vue Product Comparison Prototype",
+    category: "Frontend Engineering",
+    role: "Solo Frontend Developer",
+    status: "Prototype",
+    repository: pricewiseRepository,
+    auditedRevision: pricewiseRevision,
+    artwork: pricewiseCover,
+    caseStudy: pricewiseCaseStudy,
 
-    description:
-      "A single-page application for product comparison using simulated seller pricing.",
+    description: pricewiseOverview,
+    overview: pricewiseOverview,
 
     technologies: [
-      "Vue.js",
+      "Vue 3",
       "TypeScript",
       "Vite"
     ],

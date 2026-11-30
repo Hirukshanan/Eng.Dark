@@ -2253,6 +2253,43 @@
   box-shadow: inset 0 0 0 1px var(--cyan);
 }
 
+.case-gallery--framed .case-gallery-thumbnails {
+  grid-template-columns: repeat(auto-fit, 68px);
+  margin-bottom: 16px;
+}
+
+.case-gallery--framed .case-gallery-stage {
+  height: auto;
+  padding: 0;
+  overflow: visible;
+  border-color: #66547f;
+  border-radius: 10px;
+}
+
+.case-gallery--framed .case-gallery-stage:not(.case-gallery-stage--portrait)::before {
+  content: "";
+  display: block;
+  height: 26px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 9px 9px 0 0;
+  background:
+    radial-gradient(circle at 13px center, var(--purple) 2px, transparent 3px),
+    radial-gradient(circle at 23px center, #8878aa 2px, transparent 3px),
+    radial-gradient(circle at 33px center, var(--cyan) 2px, transparent 3px),
+    var(--surface);
+}
+
+.case-gallery--framed .case-gallery-stage--portrait {
+  width: min(100%, 402px);
+  margin-inline: auto;
+  padding: 5px;
+  border-radius: 16px;
+}
+
+.case-gallery--framed .case-gallery-stage img {
+  height: auto;
+}
+
 .case-gallery-navigation button:hover,
 .case-gallery-thumbnails button:hover {
   border-color: var(--purple);
