@@ -88,6 +88,7 @@ function ProjectDetails({ mode }) {
   const nextProject = projects[projectIndex + 1];
   const { artwork, caseStudy } = project;
   const subtitle = caseStudy?.subtitle || project.subtitle;
+  const heroCaption = caseStudy?.heroCaption ?? caseStudy?.screenshotCaption;
   const heroImage = artwork && (
     <img
       className="detail-hero-art"
@@ -119,10 +120,10 @@ function ProjectDetails({ mode }) {
       </div>
 
       <header className={artwork ? 'detail-intro detail-intro--artwork' : 'detail-intro'}>
-        {caseStudy?.screenshotCaption && heroImage ? (
+        {heroCaption && heroImage ? (
           <figure className="case-hero">
             {heroImage}
-            <figcaption className="case-caption">{caseStudy.screenshotCaption}</figcaption>
+            <figcaption className="case-caption">{heroCaption}</figcaption>
           </figure>
         ) : heroImage}
         {!artwork && (

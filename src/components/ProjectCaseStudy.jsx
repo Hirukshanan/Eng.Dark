@@ -110,6 +110,28 @@ function ScreenshotGallery({ images, caption, website }) {
   );
 }
 
+function PortraitEvidence({ images, caption }) {
+  return (
+    <section className="detail-panel" aria-labelledby="case-gallery-heading">
+      <h2 id="case-gallery-heading">Application evidence</h2>
+      <p className="case-caption">{caption}</p>
+      <div className="case-portrait-evidence">
+        {images.map(({ image, title, description }) => (
+          <figure className="case-screenshot" key={image.src}>
+            <a className="case-portrait-image" href={image.src} target="_blank" rel="noreferrer" aria-label={`View full-size ${title} (new tab)`}>
+              <img {...image} loading="lazy" decoding="async" />
+            </a>
+            <figcaption>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function EngineeringFlow({ section }) {
   return (
     <section className="detail-panel case-engineering-flow" aria-label={section.title}>
@@ -188,7 +210,7 @@ export default function ProjectCaseStudy({ project }) {
     contributions = project.contributions, contributionTitle, teamContributions, stack, limitations,
     problem, objectives, engineeringFlows, decisions, plannedArchitecture, verification, InteractiveDemo,
     stackTitle = 'Technology stack', OverviewExtra, DataModel, recognition, collapseEvidence, securityNotes,
-    GalleryExtra, threadArchitecture, ProtocolDetails, demoBeforeStack
+    GalleryExtra, galleryLayout, threadArchitecture, ProtocolDetails, demoBeforeStack
   } = project.caseStudy;
 
   return (
@@ -214,7 +236,11 @@ export default function ProjectCaseStudy({ project }) {
       </section>
 
       {recognition && <CommunityRecognition recognition={recognition} />}
-      <ScreenshotGallery images={gallery} caption={screenshotCaption} website={galleryWebsite} />
+      {galleryLayout === 'portrait-pair' ? (
+        <PortraitEvidence images={gallery} caption={screenshotCaption} />
+      ) : (
+        <ScreenshotGallery images={gallery} caption={screenshotCaption} website={galleryWebsite} />
+      )}
       {GalleryExtra && <GalleryExtra images={gallery} />}
 
       {features && <section className="detail-panel" aria-labelledby="case-features-heading">

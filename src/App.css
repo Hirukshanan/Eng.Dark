@@ -3668,3 +3668,142 @@
   outline: 2px solid var(--cyan);
   outline-offset: 3px;
 }
+
+.case-portrait-evidence {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 245px));
+  justify-content: center;
+  align-items: start;
+  gap: clamp(10px, 3vw, 32px);
+  margin-top: 12px;
+}
+
+.case-portrait-evidence figure {
+  margin: 0;
+}
+
+.case-portrait-image {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.case-portrait-image img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 420px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.case-portrait-evidence figcaption {
+  text-align: center;
+}
+
+.case-portrait-image:focus-visible,
+.warrio-ocr-lab :is(textarea, input):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.professional-mode .warrio-ocr-lab {
+  display: none;
+}
+
+.warrio-lab-steps {
+  margin: 12px 0;
+}
+
+.warrio-lab-steps [aria-current="step"] {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.warrio-lab-input {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 14px;
+}
+
+.warrio-receipt,
+.warrio-lab-review {
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.warrio-receipt > div,
+.warrio-lab-review h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cyan);
+  font-weight: 650;
+}
+
+.warrio-receipt p {
+  margin: 9px 0;
+  padding: 5px 8px;
+  border: 1px dashed var(--purple);
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+.warrio-receipt figcaption {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.warrio-ocr-lab :is(textarea, input) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 4px 0 8px;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.warrio-ocr-lab textarea {
+  resize: vertical;
+  font-family: monospace;
+}
+
+.warrio-lab-review {
+  margin-top: 14px;
+  border-inline-start-color: var(--cyan);
+  animation: warrio-review-appear 180ms ease-out both;
+}
+
+@keyframes warrio-review-appear {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+.warrio-lab-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 3px 10px;
+  margin: 10px 0;
+}
+
+.warrio-error {
+  color: #ff889e;
+  font-size: 0.8rem;
+}
+
+.warrio-lab-status:not(:empty) {
+  margin-top: 10px;
+}
+
+@media (max-width: 620px) {
+  .warrio-lab-input { grid-template-columns: minmax(0, 1fr); }
+}

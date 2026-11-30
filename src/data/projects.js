@@ -1,4 +1,5 @@
 import rivenCaseStudy, { rivenHero } from "./rivenCaseStudy";
+import warrioCaseStudy, { warrioCover, warrioRepository, warrioRevision } from "./warrioCaseStudy";
 import bidnetCaseStudy, { bidnetCover, bidnetRepository, bidnetRevision } from "./bidnetCaseStudy";
 import fpgaPongCaseStudy, { pongCover, pongMain, pongRepository } from "./fpgaPongCaseStudy";
 import taskflowCaseStudy, { taskflowDashboard, taskflowRepository, taskflowRevision } from "./taskflowCaseStudy";
@@ -247,11 +248,20 @@ const projects = [
   {
     id: "warrio",
     title: "Warrio",
-    category: "Mobile & AI",
-    status: "Prototype",
+    subtitle: "On-Device OCR & Warranty Management",
+    category: "Mobile Development & OCR",
+    status: "In Development",
+    role: "Android Developer — Receipt Processing, OCR & CI",
+    collaboration: "collaborative Android application",
+    repository: warrioRepository,
+    auditedRevision: warrioRevision,
+    artwork: warrioCover,
+    caseStudy: warrioCaseStudy,
 
     description:
-      "An Android warranty and receipt management application with OCR-based text recognition.",
+      "On-device receipt recognition and editable warranty registration for Android.",
+    overview:
+      "Warrio is an Android application under development for organizing products, receipts and warranty information. It integrates on-device text recognition with a structured product review workflow, allowing users to extract receipt information, correct suggested fields and register warranty records.",
 
     technologies: [
       "Kotlin",
