@@ -145,7 +145,7 @@ function ProjectDetails({ mode }) {
             <p className="project-subtitle">{subtitle}</p>
           )}
           {caseStudy && project.role && (
-            <p className="case-role">{project.role} on a {project.collaboration}</p>
+            <p className="case-role">{project.role}{project.collaboration && ` on a ${project.collaboration}`}</p>
           )}
           {project.status && (
             <span className="detail-status">
@@ -163,7 +163,7 @@ function ProjectDetails({ mode }) {
               )}
               {project.website && (
                 <a className="secondary-button" href={project.website}>
-                  Public website <ArrowUpRight size={16} aria-hidden="true" />
+                  {project.websiteLabel ?? 'Public website'} <ArrowUpRight size={16} aria-hidden="true" />
                 </a>
               )}
               {project.auditedRevision && (

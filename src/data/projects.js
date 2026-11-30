@@ -1,6 +1,7 @@
 import rivenCaseStudy, { rivenHero } from "./rivenCaseStudy";
 import fpgaPongCaseStudy, { pongCover, pongMain, pongRepository } from "./fpgaPongCaseStudy";
 import taskflowCaseStudy, { taskflowDashboard, taskflowRepository, taskflowRevision } from "./taskflowCaseStudy";
+import valluvamCaseStudy, { valluvamCover, valluvamRepository, valluvamRevision, valluvamWebsite } from "./valluvamCaseStudy";
 
 const veyraAssets = "https://raw.githubusercontent.com/Hirukshanan/veil-of-veyra/main";
 
@@ -186,11 +187,22 @@ const projects = [
 
   {
     id: "valluvam",
-    title: "Valluvam",
-    category: "Full Stack",
+    title: "Valluvam — வள்ளுவம்",
+    subtitle: "From Classroom to Community",
+    category: "Full-Stack Development & Community Impact",
+    role: "Solo Full-Stack Developer",
+    status: "Live Website",
+    repository: valluvamRepository,
+    auditedRevision: valluvamRevision,
+    website: valluvamWebsite,
+    websiteLabel: "Visit Live Website",
+    artwork: valluvamCover,
+    caseStudy: valluvamCaseStudy,
 
     description:
-      "A nonprofit website with an administration dashboard for managing website content.",
+      "A bilingual nonprofit website and content management platform built as an individual university project and provided to Valluvam free of charge.",
+    overview:
+      "Valluvam is a bilingual website and administration platform for a local nonprofit. It grew out of my university Web Application Development coursework and gives staff a place to publish activities and manage community enquiries.",
 
     technologies: [
       "MongoDB",

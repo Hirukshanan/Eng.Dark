@@ -4,7 +4,7 @@ import ProjectArchitecture from './ProjectArchitecture';
 import ProjectDatabaseDiagram from './ProjectDatabaseDiagram';
 import ProjectSecurityDemo from './ProjectSecurityDemo';
 
-function ScreenshotGallery({ images, caption }) {
+function ScreenshotGallery({ images, caption, website }) {
   const [selected, setSelected] = useState(0);
   const groups = [...new Set(images.map(image => image.group).filter(Boolean))];
   const [group, setGroup] = useState(groups[0]);
@@ -76,6 +76,11 @@ function ScreenshotGallery({ images, caption }) {
         <a className="case-link" href={image.src} target="_blank" rel="noreferrer">
           Full-size image (new tab) <ArrowUpRight size={16} aria-hidden="true" />
         </a>
+        {website && (
+          <a className="case-link" href={website}>
+            Visit Live Website <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        )}
       </div>
 
       <div className="case-gallery-thumbnails" role="group" aria-label="Screenshot thumbnails">
@@ -137,12 +142,52 @@ function EngineeringFlow({ section }) {
   );
 }
 
+function EvidenceSection({ id, title, collapsible, children }) {
+  if (collapsible) {
+    return (
+      <details className="detail-panel case-evidence-disclosure">
+        <summary>{title}</summary>
+        <div className="case-evidence-body">{children}</div>
+      </details>
+    );
+  }
+
+  return (
+    <section className="detail-panel" aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function CommunityRecognition({ recognition }) {
+  return (
+    <section className="detail-panel case-recognition" aria-labelledby="case-recognition-heading">
+      <div className="case-recognition-story">
+        <h2 id="case-recognition-heading">Community Impact &amp; Recognition</h2>
+        <h3>Engineering with Purpose</h3>
+        <p>{recognition.relationship}</p>
+        <p>{recognition.description}</p>
+      </div>
+      {recognition.image ? (
+        <figure className="case-screenshot">
+          <a className="case-recognition-image" href={recognition.image.src} target="_blank" rel="noreferrer" aria-label="Full-size appreciation image (new tab)">
+            <img {...recognition.image} loading="lazy" decoding="async" />
+            <span className="case-link">Full-size appreciation image (new tab) <ArrowUpRight size={16} aria-hidden="true" /></span>
+          </a>
+          <figcaption className="case-caption">{recognition.organization} · {recognition.type}</figcaption>
+        </figure>
+      ) : <p className="case-caption">Original appreciation image pending.</p>}
+    </section>
+  );
+}
+
 export default function ProjectCaseStudy({ project }) {
   const {
-    gallery, screenshotCaption, features, architecture, database, securityDemo,
+    gallery, screenshotCaption, galleryWebsite, features, architecture, database, securityDemo,
     contributions = project.contributions, contributionTitle, stack, limitations,
     problem, objectives, engineeringFlows, decisions, plannedArchitecture, verification, InteractiveDemo,
-    stackTitle = 'Technology stack'
+    stackTitle = 'Technology stack', OverviewExtra, DataModel, recognition, collapseEvidence, securityNotes
   } = project.caseStudy;
 
   return (
@@ -150,6 +195,7 @@ export default function ProjectCaseStudy({ project }) {
       <section className="detail-panel" aria-labelledby="case-overview-heading">
         <h2 id="case-overview-heading">Project overview</h2>
         <p className="case-overview">{project.overview}</p>
+        {OverviewExtra && <OverviewExtra />}
         {problem && objectives && (
           <div className="case-project-goals">
             <div>
@@ -166,7 +212,8 @@ export default function ProjectCaseStudy({ project }) {
         )}
       </section>
 
-      <ScreenshotGallery images={gallery} caption={screenshotCaption} />
+      {recognition && <CommunityRecognition recognition={recognition} />}
+      <ScreenshotGallery images={gallery} caption={screenshotCaption} website={galleryWebsite} />
 
       <section className="detail-panel" aria-labelledby="case-features-heading">
         <h2 id="case-features-heading">Key project features</h2>
@@ -189,7 +236,7 @@ export default function ProjectCaseStudy({ project }) {
       <section className="detail-panel" aria-labelledby="case-contributions-heading">
         <h2 id="case-contributions-heading">{contributionTitle ?? 'My contributions'}</h2>
         <div className="case-columns">
-          {contributions.map(({ title, description, points, evidence, url }) => (
+          {contributions.map(({ title, description, points, evidence, url, links }) => (
             <article key={title} className="case-contribution">
               <h3>{title}</h3>
               {points ? (
@@ -197,9 +244,19 @@ export default function ProjectCaseStudy({ project }) {
                   {points.map(point => <li key={point}>{point}</li>)}
                 </ul>
               ) : <p>{description}</p>}
-              <a className="case-link" href={url}>
-                {evidence} <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
+              {links ? (
+                <ul className="case-evidence-links">
+                  {links.map(link => (
+                    <li key={link.url}>
+                      <a className="case-link" href={link.url}>{link.label} <ArrowUpRight size={16} aria-hidden="true" /></a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <a className="case-link" href={url}>
+                  {evidence} <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              )}
             </article>
           ))}
         </div>
@@ -219,9 +276,21 @@ export default function ProjectCaseStudy({ project }) {
         </dl>
       </section>
 
+      {collapseEvidence && InteractiveDemo && <InteractiveDemo />}
+      {DataModel && (
+        <EvidenceSection id="case-model-heading" title="MongoDB document model" collapsible={collapseEvidence}>
+          <DataModel />
+        </EvidenceSection>
+      )}
+      {securityNotes && (
+        <EvidenceSection id="case-security-heading" title="Security implementation" collapsible={collapseEvidence}>
+          <ul className="case-list">
+            {securityNotes.map(note => <li key={note}>{note}</li>)}
+          </ul>
+        </EvidenceSection>
+      )}
       {verification && (
-        <section className="detail-panel" aria-labelledby="case-verification-heading">
-          <h2 id="case-verification-heading">Simulation verification</h2>
+        <EvidenceSection id="case-verification-heading" title={verification.title ?? 'Simulation verification'} collapsible={collapseEvidence}>
           <p className="case-overview">{verification.summary}</p>
           <ul className="case-list">
             {verification.checks.map(check => <li key={check}>{check}</li>)}
@@ -233,9 +302,9 @@ export default function ProjectCaseStudy({ project }) {
               </a>
             ))}
           </div>
-        </section>
+        </EvidenceSection>
       )}
-      {InteractiveDemo && <InteractiveDemo />}
+      {!collapseEvidence && InteractiveDemo && <InteractiveDemo />}
 
       {decisions && (
         <section className="detail-panel" aria-labelledby="case-decisions-heading">
@@ -251,12 +320,11 @@ export default function ProjectCaseStudy({ project }) {
         </section>
       )}
 
-      <section className="detail-panel" aria-labelledby="case-limitations-heading">
-        <h2 id="case-limitations-heading">Current limitations</h2>
+      <EvidenceSection id="case-limitations-heading" title="Current limitations" collapsible={collapseEvidence}>
         <ul className="case-list">
           {limitations.map(limitation => <li key={limitation}>{limitation}</li>)}
         </ul>
-      </section>
+      </EvidenceSection>
     </div>
   );
 }
