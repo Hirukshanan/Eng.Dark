@@ -51,6 +51,7 @@ const projects = [
 
   {
     id: "veil-of-veyra",
+    ownership: "solo",
     title: "Veil of Veyra",
     subtitle: "The Curse Awakens — Chapter I",
     category: "Game Development",
@@ -190,7 +191,8 @@ const projects = [
 
   {
     id: "valluvam",
-    title: "Valluvam — வள்ளுவம்",
+    ownership: "solo",
+    title: "Valluvam",
     subtitle: "From Classroom to Community",
     category: "Full-Stack Development & Community Impact",
     role: "Solo Full-Stack Developer",
@@ -276,6 +278,7 @@ const projects = [
 
   {
     id: "pricewise",
+    ownership: "solo",
     title: "PriceWise",
     subtitle: "A Vue Product Comparison Prototype",
     category: "Frontend Engineering",

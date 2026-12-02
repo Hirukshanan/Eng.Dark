@@ -52,6 +52,15 @@ for (const node of snapshot.nodes.filter(node => node.kind === 'skill' || node.k
     }));
   assert.deepEqual(ordered(details.contributions, row => row.contribution.id), ordered(contributions, row => row.contribution.id));
 }
+for (const [id, name] of [['cpp', 'C++'], ['csharp', 'C#']]) {
+  const result = await query('get_skill_details', { id });
+  assert.equal(result.focus.classification, 'Self-reported knowledge');
+  assert.deepEqual(result.projects, []);
+  assert.deepEqual(result.contributions, []);
+  assert((await query('search_skills', { query: name, category: 'languages' })).skills.some(skill => skill.id === id));
+}
+assert((await query('search_skills', { query: 'Riven' })).skills.some(skill => skill.id === 'postgresql'));
+assert((await query('get_skill_graph', { category: 'interests' })).nodes.some(node => node.id === 'cybersecurity' && node.classification === 'Exploring'));
 const docker = await query('get_skill_details', { id: 'docker' });
 assert.deepEqual(docker, await query('get_portfolio_context', { kind: 'skill', id: 'docker' }));
 assert.deepEqual(docker.related, (await query('get_related_skills', { id: 'docker' })).skills);

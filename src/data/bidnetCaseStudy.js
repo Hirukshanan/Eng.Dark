@@ -58,7 +58,10 @@ export default {
     ])
   ],
   teamContributions: [
-    contribution('Ilmam', 'Atomic auction engine and authoritative expiry.', [['pull/10', 'Engine PR #10'], ['pull/13', 'Expiry PR #13']]),
+    {
+      ...contribution('Ilmam', 'Atomic auction engine and authoritative expiry.', [['pull/10', 'Engine PR #10'], ['pull/13', 'Expiry PR #13']]),
+      workTitle: 'Concurrent auction engine'
+    },
     contribution('Risapan', 'Later live console client, LAN verification work, discovery deduplication and startup-error improvements.', [
       ['pull/12', 'Console PR #12'], ['pull/14', 'LAN verification PR #14'], ['pull/16', 'Discovery fixes PR #16']
     ])

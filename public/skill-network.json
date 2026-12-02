@@ -1,11 +1,11 @@
 {
-  "revision": 69320806430587,
+  "revision": 34130800320703,
   "nodes": [
     {
       "id": "languages",
       "kind": "category",
       "name": "Programming languages",
-      "description": "Languages used in project work."
+      "description": "Languages used in projects or self-reported by the portfolio owner."
     },
     {
       "id": "frontend",
@@ -56,6 +56,12 @@
       "description": "Typed knowledge graphs and evidence traversal."
     },
     {
+      "id": "interests",
+      "kind": "category",
+      "name": "Engineering interests",
+      "description": "Areas currently being explored."
+    },
+    {
       "id": "riven",
       "kind": "project",
       "name": "Riven",
@@ -69,6 +75,25 @@
       "kind": "project",
       "name": "Veil of Veyra",
       "description": "A single-player dark fantasy action RPG for Android.",
+      "ownership": "solo",
+      "builtFeatures": [
+        {
+          "title": "Sword combat",
+          "description": "Chain light attacks, spend stamina on heavy strikes or dodges, and unleash Spirit Burst when the Spirit meter fills."
+        },
+        {
+          "title": "Guardian hunts and shrine seals",
+          "description": "Track the guardians in any order, recover their fragments and fit them into the shrine sockets to light the central beacon."
+        },
+        {
+          "title": "Landscape touch controls",
+          "description": "Move with the virtual joystick, swipe to look around, and use dedicated controls for attacks, potions and navigation."
+        },
+        {
+          "title": "Equipment and upgrades",
+          "description": "Spend Tide Shards in the Store and compare, equip and upgrade gear in the Armory. Equipment and quest progress carry through saves."
+        }
+      ],
       "status": "Playable Chapter I",
       "repository": "https://github.com/Hirukshanan/veil-of-veyra",
       "route": "/projects/veil-of-veyra"
@@ -85,8 +110,9 @@
     {
       "id": "valluvam",
       "kind": "project",
-      "name": "Valluvam — வள்ளுவம்",
+      "name": "Valluvam",
       "description": "A bilingual nonprofit website and content management platform built as an individual university project and provided to Valluvam free of charge.",
+      "ownership": "solo",
       "status": "Live Website",
       "repository": "https://github.com/Hirukshanan/Valluvam",
       "route": "/projects/valluvam"
@@ -114,6 +140,7 @@
       "kind": "project",
       "name": "PriceWise",
       "description": "PriceWise is a responsive Vue and TypeScript frontend for browsing a sample product catalog, comparing simulated retailer offers, and saving favourites and price targets locally.",
+      "ownership": "solo",
       "status": "Prototype",
       "repository": "https://github.com/Hirukshanan/PriceWise",
       "route": "/projects/pricewise"
@@ -132,6 +159,7 @@
       "kind": "project",
       "name": "Eng.Dark",
       "description": "Personal engineering portfolio and skill knowledge graph.",
+      "ownership": "solo",
       "status": "Portfolio",
       "repository": "https://github.com/Hirukshanan/Eng.Dark",
       "route": "/skills"
@@ -349,8 +377,8 @@
     {
       "id": "veil-of-veyra-gdscript",
       "kind": "contribution",
-      "name": "Practical project use",
-      "description": "A single-player dark fantasy action RPG for Android.",
+      "name": "GDScript",
+      "description": "Gameplay scripting for the Android RPG.",
       "classification": "Practically applied"
     },
     {
@@ -359,6 +387,20 @@
       "name": "Project showcase",
       "url": "#/projects/veil-of-veyra",
       "evidenceType": "portfolio"
+    },
+    {
+      "id": "cpp",
+      "kind": "skill",
+      "name": "C++",
+      "description": "Self-reported knowledge of C++.",
+      "classification": "Self-reported knowledge"
+    },
+    {
+      "id": "csharp",
+      "kind": "skill",
+      "name": "C#",
+      "description": "Self-reported knowledge of C#.",
+      "classification": "Self-reported knowledge"
     },
     {
       "id": "react",
@@ -517,8 +559,8 @@
     {
       "id": "pricewise-tailwind",
       "kind": "contribution",
-      "name": "Practical project use",
-      "description": "PriceWise is a responsive Vue and TypeScript frontend for browsing a sample product catalog, comparing simulated retailer offers, and saving favourites and price targets locally.",
+      "name": "Tailwind CSS",
+      "description": "Utility styling in the PriceWise frontend.",
       "classification": "Practically applied"
     },
     {
@@ -769,7 +811,7 @@
     {
       "id": "bidnet-virtual-threads",
       "kind": "contribution",
-      "name": "Collaborative project technology",
+      "name": "Java virtual threads",
       "description": "Concurrency mechanism in the collaborative networking stack.",
       "classification": "Team technology"
     },
@@ -784,13 +826,13 @@
       "id": "auction",
       "kind": "skill",
       "name": "Concurrent auction engine",
-      "description": "The team implemented atomic bidding and authoritative expiry.",
+      "description": "A BidNet teammate implemented the atomic auction engine and authoritative expiry.",
       "classification": ""
     },
     {
       "id": "bidnet-team:0",
       "kind": "contribution",
-      "name": "Ilmam",
+      "name": "Concurrent auction engine",
       "description": "Atomic auction engine and authoritative expiry.",
       "classification": "Team technology"
     },
@@ -818,8 +860,8 @@
     {
       "id": "veil-of-veyra-android",
       "kind": "contribution",
-      "name": "Practical project use",
-      "description": "A single-player dark fantasy action RPG for Android.",
+      "name": "Android development",
+      "description": "Chapter I targets Android with a landscape gameplay and interface layout.",
       "classification": "Practically applied"
     },
     {
@@ -881,7 +923,7 @@
     {
       "id": "taskflow-pro-jenkins",
       "kind": "contribution",
-      "name": "Collaborative project technology",
+      "name": "Jenkins",
       "description": "A teammate implemented the TaskFlow Pro pipeline.",
       "classification": "Team technology"
     },
@@ -930,8 +972,8 @@
     {
       "id": "pricewise-vite",
       "kind": "contribution",
-      "name": "Practical project use",
-      "description": "PriceWise is a responsive Vue and TypeScript frontend for browsing a sample product catalog, comparing simulated retailer offers, and saving favourites and price targets locally.",
+      "name": "Vite",
+      "description": "Static build tooling for the Vue application.",
       "classification": "Practically applied"
     },
     {
@@ -1014,8 +1056,8 @@
     {
       "id": "veil-of-veyra-godot",
       "kind": "contribution",
-      "name": "Practical project use",
-      "description": "A single-player dark fantasy action RPG for Android.",
+      "name": "Godot",
+      "description": "Godot engine and GL Compatibility for Chapter I.",
       "classification": "Practically applied"
     },
     {
@@ -1035,8 +1077,8 @@
     {
       "id": "veil-of-veyra-game-systems",
       "kind": "contribution",
-      "name": "Practical project use",
-      "description": "A single-player dark fantasy action RPG for Android.",
+      "name": "Game systems",
+      "description": "Combat, traversal and progression in the Chapter I RPG.",
       "classification": "Practically applied"
     },
     {
@@ -1344,6 +1386,18 @@
       "from": "veil-of-veyra-gdscript",
       "to": "veil-of-veyra-gdscript-evidence-0",
       "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "cpp",
+      "to": "languages",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "csharp",
+      "to": "languages",
+      "kind": "belongs-to",
       "classification": ""
     },
     {
@@ -2590,7 +2644,7 @@
     },
     {
       "from": "cybersecurity",
-      "to": "backend",
+      "to": "interests",
       "kind": "belongs-to",
       "classification": ""
     }

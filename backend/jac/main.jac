@@ -127,7 +127,11 @@ def:pub search_skills(query: str = "", category: str = "") -> dict[str, any] {
     term = query.strip().casefold();
     skills: list[dict[str, any]] = [];
     for skill in [graph ->:Catalogued:->][?:Skill] {
-        if _in_category(skill, category) and (term in skill.data["name"].casefold() or any(term in c.data["name"].casefold() for c in [skill ->:BelongsTo:->][?:SkillCategory])) {
+        if _in_category(skill, category) and (
+            term in skill.data["name"].casefold()
+            or any(term in c.data["name"].casefold() for c in [skill ->:BelongsTo:->][?:SkillCategory])
+            or any(term in p.data["name"].casefold() for p in [skill ->:AppliedIn:->][?:Project])
+        ) {
             skills.append(skill.data);
         }
     }

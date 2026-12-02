@@ -21,7 +21,7 @@ try {
     put({ id, kind: 'category', name, description });
   }
   const engDark = {
-    id: 'eng-dark', title: 'Eng.Dark', description: 'Personal engineering portfolio and skill knowledge graph.',
+    id: 'eng-dark', ownership: 'solo', title: 'Eng.Dark', description: 'Personal engineering portfolio and skill knowledge graph.',
     status: 'Portfolio', repository: 'https://github.com/Hirukshanan/Eng.Dark', route: '/skills',
     contributions: [{
       title: 'Neural Skill Network',
@@ -32,33 +32,36 @@ try {
   for (const project of [...portfolio, engDark]) {
     put({
       id: project.id, kind: 'project', name: project.title, description: project.description,
+      ...(project.ownership === 'solo' ? { ownership: 'solo', ...(project.features && { builtFeatures: project.features }) } : {}),
       status: project.status ?? 'Showcase', repository: project.repository, route: project.route ?? '/projects/' + project.id
     });
   }
   const byId = new Map([...portfolio, engDark].map(project => [project.id, project]));
   for (const [id, name, category, description, ...refs] of skills) {
-    put({ id, kind: 'skill', name, description, classification: refs.length ? '' : 'Exploring' });
+    const declared = refs[0]?.classification;
+    put({ id, kind: 'skill', name, description, classification: declared ?? (refs.length ? '' : 'Exploring') });
     connect(id, category, 'belongs-to');
     let project;
-    for (const ref of refs) {
+    for (const ref of (declared ? [] : refs)) {
       if (byId.has(ref)) {
         project = byId.get(ref);
         continue;
       }
-      const isTeam = String(ref).startsWith('team');
-      const index = typeof ref === 'number' ? ref : ref.startsWith('team:') ? Number(ref.slice(5)) : null;
+      const isTeam = typeof ref === 'string' && ref.startsWith('team');
+      const index = typeof ref === 'number' ? ref : isTeam && ref.includes(':') ? Number(ref.slice(5)) : null;
       const classification = isTeam ? 'Team technology' : index === null ? 'Practically applied' : 'Personally implemented';
       connect(id, project.id, 'applied-in', classification);
       const source = isTeam ? project.caseStudy?.teamContributions : project.caseStudy?.contributions ?? project.contributions;
       const entry = index === null ? {
-        title: isTeam ? 'Collaborative project technology' : 'Practical project use',
-        description: isTeam ? description : project.description,
+        title: name,
+        description: typeof ref === 'object' ? ref.description : description,
         links: [{ label: 'Project showcase', url: '#/projects/' + project.id }]
       } : source[index];
       assert(entry, 'Missing contribution for ' + project.id + ' / ' + ref);
+      assert(!isTeam || index === null || entry.workTitle, 'Missing team work title for ' + project.id + ' / ' + ref);
       const contribution = project.id + '-' + (index === null ? id : ref);
       put({
-        id: contribution, kind: 'contribution', name: entry.title,
+        id: contribution, kind: 'contribution', name: entry.workTitle ?? entry.title,
         description: entry.description ?? entry.points.join(' '), classification
       });
       connect(project.id, contribution, 'has-contribution');

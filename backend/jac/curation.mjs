@@ -1,7 +1,7 @@
 // Each reference selects a published case-study contribution by its index.
 // Team and applied context uses the same showcase's published repository/route.
 export const categories = {
-  languages: ['Programming languages', 'Languages used in project work.'],
+  languages: ['Programming languages', 'Languages used in projects or self-reported by the portfolio owner.'],
   frontend: ['Frontend development', 'Interfaces, application state and responsive layouts.'],
   backend: ['Backend & databases', 'APIs, data models and authorization boundaries.'],
   networking: ['Networking & concurrency', 'Transport, protocol and client/server behavior.'],
@@ -9,7 +9,8 @@ export const categories = {
   devops: ['DevOps & verification', 'Repeatable builds, automation and tests.'],
   digital: ['Digital systems', 'Frame-gated RTL and simulation.'],
   games: ['Game development', 'Gameplay systems and engine development.'],
-  graphs: ['Graph-based programming', 'Typed knowledge graphs and evidence traversal.']
+  graphs: ['Graph-based programming', 'Typed knowledge graphs and evidence traversal.'],
+  interests: ['Engineering interests', 'Areas currently being explored.']
 };
 
 export const skills = [
@@ -17,6 +18,8 @@ export const skills = [
   ['java', 'Java', 'languages', 'Socket services and a desktop auction client.', 'bidnet', 0, 1, 2],
   ['kotlin', 'Kotlin', 'languages', 'Android receipt input, recognition and product review.', 'warrio', 0, 1, 2],
   ['gdscript', 'GDScript', 'languages', 'Gameplay scripting for the Android RPG.', 'veil-of-veyra', 'applied'],
+  ['cpp', 'C++', 'languages', 'Self-reported knowledge of C++.', { classification: 'Self-reported knowledge' }],
+  ['csharp', 'C#', 'languages', 'Self-reported knowledge of C#.', { classification: 'Self-reported knowledge' }],
   ['react', 'React', 'frontend', 'Responsive bilingual public UI and administration surfaces.', 'valluvam', 0, 2],
   ['vue', 'Vue', 'frontend', 'Reusable product cards, catalog views and comparison UI.', 'pricewise', 0, 1, 2],
   ['reactivity', 'Reactive state', 'frontend', 'Shared browser state for navigation, favourites, history and targets.', 'pricewise', 1, 3],
@@ -37,8 +40,8 @@ export const skills = [
   ['protocol', 'Network protocols', 'networking', 'Integrated bid and subscription messages with the team auction engine.', 'bidnet', 1],
   ['swing', 'Java Swing', 'networking', 'Desktop auction client, GUI tests and runnable JAR.', 'bidnet', 2],
   ['virtual-threads', 'Java virtual threads', 'networking', 'Concurrency mechanism in the collaborative networking stack.', 'bidnet', 'team'],
-  ['auction', 'Concurrent auction engine', 'networking', 'The team implemented atomic bidding and authoritative expiry.', 'bidnet', 'team:0'],
-  ['android', 'Android development', 'mobile', 'Receipt workflows in Warrio and landscape Android game work.', 'warrio', 0, 2, 'veil-of-veyra', 'applied'],
+  ['auction', 'Concurrent auction engine', 'networking', 'A BidNet teammate implemented the atomic auction engine and authoritative expiry.', 'bidnet', 'team:0'],
+  ['android', 'Android development', 'mobile', 'Receipt workflows in Warrio and landscape Android game work.', 'warrio', 0, 2, 'veil-of-veyra', { description: 'Chapter I targets Android with a landscape gameplay and interface layout.' }],
   ['compose', 'Jetpack Compose', 'mobile', 'Receipt preview, editable OCR output and product review UI.', 'warrio', 0, 1, 2],
   ['ocr', 'ML Kit OCR', 'mobile', 'On-device recognition, image bounds and editable text output.', 'warrio', 1],
   ['parsing', 'Receipt parsing', 'mobile', 'Label-based suggestions with user review and ambiguity checks.', 'warrio', 2],
@@ -52,5 +55,5 @@ export const skills = [
   ['godot', 'Godot', 'games', 'Godot engine and GL Compatibility for Chapter I.', 'veil-of-veyra', 'applied'],
   ['game-systems', 'Game systems', 'games', 'Combat, traversal and progression in the Chapter I RPG.', 'veil-of-veyra', 'applied'],
   ['jac', 'Jac', 'graphs', 'Typed nodes, relationships and walkers for portfolio evidence.', 'eng-dark', 0],
-  ['cybersecurity', 'Cybersecurity', 'backend', 'An area of interest in the engineering profile.']
+  ['cybersecurity', 'Cybersecurity', 'interests', 'An area of interest in the engineering profile.']
 ];
