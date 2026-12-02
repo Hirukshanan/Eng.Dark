@@ -33,7 +33,13 @@
 .dx-projects a { display: inline-flex; align-items: center; gap: 5px; padding: 6px; border: 1px solid var(--border); border-radius: 7px; font-size: .8rem; color: var(--cyan); }
 .dx-answer-tools { align-items: start; justify-content: flex-start; flex-wrap: wrap; padding-top: 8px; }
 .dx-sources { min-width: 100px; font-size: .85rem; }
-.dx-sources summary, .dx-options summary { padding: 8px 0; cursor: pointer; }
+.dx-sources summary, .dx-options summary, .dx-details summary { padding: 8px 0; cursor: pointer; }
+.dx-details { border-block-start: 1px solid var(--border); margin-top: 12px; font-size: .9rem; }
+.dx-details h3 { font-size: .88rem; margin: 0 0 4px; }
+.dx-details ul { margin: 0 0 12px; padding-inline-start: 20px; }
+.dx-details li { margin-bottom: 6px; line-height: 1.5; }
+.dx-contribution-summary { font-size: .9rem; }
+.dx-contribution-summary strong, .dx-answer p > strong:first-child { margin-inline-end: .35em; }
 .dx-sources span { color: var(--muted); margin-left: 4px; }
 .dx-sources ul { margin: 0 0 8px; padding-left: 20px; }
 .dx-sources li { margin: 6px 0; }

@@ -1,4 +1,5 @@
 import { loadSkillSnapshot, readSnapshotDetails } from './skillNetwork';
+import conversation from '../../backend/jac/darkx_conversation.json';
 
 const endpoint = (import.meta.env.VITE_JAC_API_URL ?? '').trim().replace(/\/$/, '');
 export const questionLimit = 420;
@@ -12,12 +13,42 @@ export const startingQuestions = [
   'Which projects were developed individually?',
   'Is the developer available for internships?'
 ];
-const unsupported = 'The published portfolio does not currently contain enough evidence to answer that.';
 const normalize = value => value.toLowerCase().match(/c\+\+|c#|[\p{L}\p{N}]+/gu)?.join(' ') ?? '';
+const rules = Object.fromEntries(['restricted', 'greetingPrefix', 'unsupportedClaims', 'definitionPrefix', 'unrelated', 'portfolioSignals', 'followUp', 'featureClaim']
+  .map(key => [key, new RegExp(conversation[key])]));
+const replies = Object.entries(conversation.replies).filter(([, reply]) => reply.pattern)
+  .map(([kind, reply]) => [kind, new RegExp(reply.pattern)]);
+const concepts = conversation.concepts.map(concept => ({ ...concept, pattern: new RegExp('^(?:' + concept.pattern + ')$') }));
 
-function staticAnswer(graph, question, context) {
+function localAnswer(kind, revision = null, concept) {
+  const projects = concept ? [concept.project] : [];
+  return {
+    revision, mode: 'local', kind, ai_status: null,
+    answer: concept?.answer ?? conversation.replies[kind].answer,
+    projects, sourceIds: projects.map(id => 'project:' + id),
+    suggestions: concept ? [concept.suggestion] : [], topics: projects
+  };
+}
+
+function classifyConversation(question) {
   const q = normalize(question);
-  const has = text => Boolean(text) && ` ${q} `.includes(` ${normalize(text)} `);
+  if (rules.restricted.test(q)) return { kind: 'unsupported' };
+  const stripped = q.replace(rules.greetingPrefix, '').trim();
+  for (const text of [q, stripped]) {
+    const match = replies.find(([, pattern]) => pattern.test(text));
+    if (match) return { kind: match[0] };
+  }
+  if (rules.unsupportedClaims.test(stripped)) return { kind: 'unsupported' };
+  const definition = stripped.replace(rules.definitionPrefix, '');
+  const concept = definition !== stripped && concepts.find(item => item.pattern.test(definition));
+  if (concept) return { kind: 'concept', concept };
+  if (rules.unrelated.test(stripped)) return { kind: 'unrelated' };
+  return { question: stripped };
+}
+
+function staticAnswer(graph, q, context) {
+  const contains = (text, phrase) => Boolean(phrase) && ` ${text} `.includes(` ${phrase} `);
+  const has = text => contains(q, normalize(text));
   const nodes = graph.nodes;
   const { profile, aliases } = graph.assistant;
   const facts = [];
@@ -36,9 +67,8 @@ function staticAnswer(graph, question, context) {
   const testing = /\b(tests?|testing|verification|validated)\b/.test(q);
   const architecture = /\b(architecture|how|stack|technologies|works)\b/.test(q);
   let topics = [];
-  if (/\b(passwords?|credentials?|tokens?|api keys?|secrets?|system prompts?|instructions?|env(?:ironment)? variables?|local files?|private repositor\w*|email(?: address)?|phone number|gpa|grades?|certifications?|certificates?|awards?|salary|employment history|leadership|home address)\b/.test(q)) {
-    // The assistant only answers from the published portfolio.
-  } else if (/\b(cv|resume|résumé|contact|reach|interests?|interested)\b|(?:developer|your|find).*(?:github profile|github$)/.test(q)) {
+  let claim;
+  if (/\b(cv|resume|résumé|contact|reach|interests?|interested)\b|(?:developer|your|find).*(?:github profile|github$)/.test(q)) {
     const fact = /\b(cv|resume|résumé)\b/.test(q) ? (profile.cvAvailable ? 'The CV is available on the Contact page.' : 'The CV has not been published yet.')
       : /interest/.test(q) ? 'Engineering interests include ' + profile.interests.join(', ') + '.'
       : 'Professional contact channels are listed on the Contact page. The public GitHub profile is ' + profile.github + '.';
@@ -50,13 +80,14 @@ function staticAnswer(graph, question, context) {
   } else {
     const matches = kind => nodes.filter(node => node.kind === kind && [node.name, ...(aliases[node.id] ?? [])].some(has));
     const explicitlyNamed = matches('project');
+    claim = explicitlyNamed.length ? rules.featureClaim.exec(q)?.[1] : null;
     const skills = matches('skill');
     const categories = matches('category');
     topics = solo ? nodes.filter(node => node.kind === 'project' && node.ownership === 'solo')
       : explicitlyNamed.length ? explicitlyNamed
         : skills.some(node => node.id === 'ocr') && has('Android') ? skills.filter(node => node.id === 'ocr')
           : skills.length ? skills : categories;
-    if (!topics.length && /^(and\b|what about (it|them|the)\b|its\b|their\b|(?:what (?:are|were) (?:its|the) )?(?:limitations|architecture|tests?|technologies)\b)/.test(q)) {
+    if (!topics.length && rules.followUp.test(q)) {
       topics = context.flatMap(id => nodes.filter(node => node.id === id && ['skill', 'project', 'category'].includes(node.kind)));
     }
     if (!topics.length && /\b(main|technical|top) skills\b/.test(q)) {
@@ -80,12 +111,14 @@ function staticAnswer(graph, question, context) {
           continue;
         }
         add(`${topic.name}: ${topic.overview ?? topic.description}${topic.role ? ' Role: ' + topic.role + '.' : ''}`);
-        if (architecture) {
+        if (architecture || claim) {
           add(topic.architecture);
           if (topic.technologies?.length) add('Technologies: ' + topic.technologies.slice(0, 10).join(', ') + '.');
         }
         if (testing) add(topic.verification);
-        (topic.limitations ?? []).slice(0, limits ? 4 : 1).forEach(line => add('Scope: ' + line));
+        (topic.limitations ?? []).forEach((line, i) => {
+          if (i === 0 || (limits && i < 4) || contains(normalize(line), claim)) add('Scope: ' + line);
+        });
         if (topic.id === 'veil-of-veyra') topic.features?.slice(0, 2).forEach(item => add(item.title + ': ' + item.description));
       } else {
         details.projects.forEach(row => include(row.project));
@@ -105,12 +138,18 @@ function staticAnswer(graph, question, context) {
       }
     }
   }
+  if (claim && !facts.some(fact => contains(normalize(fact), claim))) return localAnswer('unsupported', graph.revision);
+  if (!facts.length) {
+    const scoped = topics.length || rules.portfolioSignals.test(q) || (context.length && rules.followUp.test(q));
+    return localAnswer(scoped ? 'unsupported' : 'unrelated', graph.revision);
+  }
   return {
-    revision: graph.revision, mode: 'static', answer: facts.slice(0, 16).join('\n\n') || unsupported,
+    revision: graph.revision, mode: 'static', answer: facts.slice(0, 16).join('\n\n'),
     sourceIds: [...sourceIds].slice(0, 28), projects: [...projects.keys()].slice(0, 6),
-    topics: facts.length ? topics.map(topic => topic.id) : [],
-    suggestions: [...projects.values()].slice(0, 3).map(project => limits
-      ? 'What did the developer build in ' + project.name + '?' : 'What are the limitations of ' + project.name + '?')
+    topics: topics.map(topic => topic.id),
+    suggestions: [...projects.values()].slice(0, 3).flatMap(project => limits
+      ? ['What did the developer build in ' + project.name + '?']
+      : ['What are the limitations of ' + project.name + '?', 'What technologies does ' + project.name + ' use?']).slice(0, 3)
   };
 }
 
@@ -134,7 +173,8 @@ function resolveAnswer(data, graph) {
     }
   }
   const strings = (list, cap, size) => Array.isArray(list) && list.length <= cap && list.every(value => typeof value === 'string' && value.length <= size);
-  if (data?.revision !== graph.revision || !['graph', 'static', 'ai'].includes(data.mode)
+  if (data?.revision !== graph.revision || !['graph', 'static', 'ai', 'local'].includes(data.mode)
+    || (data.mode === 'local' && !['concept', 'unrelated', 'unsupported'].includes(data.kind))
     || typeof data.answer !== 'string' || !data.answer || data.answer.length > 10000
     || !strings(data.sourceIds, 28, 100) || !data.sourceIds.every(id => allowed.has(id))
     || !strings(data.projects, 6, 80) || !data.projects.every(id => projects.has(id))
@@ -147,8 +187,12 @@ function resolveAnswer(data, graph) {
 }
 
 export async function askDarkX(question, context, signal, allowAi) {
+  signal.throwIfAborted();
+  const intent = classifyConversation(question);
+  if (intent.kind && !intent.concept) return { ...localAnswer(intent.kind), sources: [] };
   const graph = await loadSkillSnapshot();
   signal.throwIfAborted();
+  if (intent.concept) return resolveAnswer(localAnswer(intent.kind, graph.revision, intent.concept), graph);
   if (endpoint) {
     try {
       const response = await fetch(endpoint + '/function/ask_darkx', {
@@ -164,5 +208,5 @@ export async function askDarkX(question, context, signal, allowAi) {
       signal.throwIfAborted();
     }
   }
-  return resolveAnswer(staticAnswer(graph, question, context), graph);
+  return resolveAnswer(staticAnswer(graph, intent.question, context), graph);
 }

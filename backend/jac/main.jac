@@ -232,6 +232,8 @@ def:pub ask_darkx(question: str, context: list[str] | None = None, allow_ai: boo
     }
     with _dx._request_budget.lease() as allowed {
         if not allowed { return _error("rate_limited"); }
+        (normalized, local) = _dx._conversation(question, graph.revision);
+        if local is not None { return local as dict[str, any]; }
         records = [entry.data for entry in [graph ->:Catalogued:->][?:Record] if not isinstance(entry, Evidence)];
         owners: dict[str, str] = {};
         for p in [graph ->:Catalogued:->][?:Project] {
@@ -239,7 +241,7 @@ def:pub ask_darkx(question: str, context: list[str] | None = None, allow_ai: boo
                 owners[str(row.data["id"])] = str(p.data["id"]);
             }
         }
-        plan = _dx._rank_topics(question, topics, records, darkx_public["aliases"], owners);
+        plan = _dx._rank_topics(normalized, topics, records, darkx_public["aliases"], owners);
         contexts: list[dict[str, any]] = [];
         for topic in (plan["topics"] as list[dict[str, str]]) {
             contexts.append(get_portfolio_context(topic["kind"], topic["id"]));

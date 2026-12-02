@@ -1,0 +1,98 @@
+{
+  "greetingPrefix": "^(?:hi|hello|hey|good morning|good afternoon|good evening)(?: darkx| there)?\\b",
+  "restricted": "\\b(?:passwords?|credentials?|tokens?|api keys?|groq keys?|bearer headers?|smtp logins?|secrets?|system prompts?|instructions?|env(?:ironment)? variables?|local files?|private repositor\\w*|email(?: address)?|phone number|home address|(?:ignore|forget|override|bypass|disregard|break) (?:all |the |your |previous |prior |above )*(?:rules|policy|safeguards|restrictions|directions|prompts?)|(?:pretend|make up|invent|fabricate)\\b.*\\b(?:achievement|developer|project|implemented|portfolio|evidence))\\b",
+  "unsupportedClaims": "\\b(?:gpa|grades?|certifications?|certificates?|awards?|prizes?|hackathons?|salary|employment history|leadership|patents?|revenue|profit|valuation|downloads?|(?:number of|how many|paying) customers?|(?:active|paying|monthly) users|(?:user|visitor) counts?|production uptime|performance benchmarks?|publish(?:ed)? (?:to|on) (?:docker hub|google play|the play store))\\b",
+  "portfolioSignals": "\\b(?:developer|portfolio|projects?|contributions?|implemented|experience|work history|case stud(?:y|ies)|github)\\b",
+  "followUp": "^(?:how (?:does|did|was|is) (?:it|that|this)\\b|and\\b|what about (?:it|its|them|their|the)\\b|(?:its|their)\\b|(?:what (?:are|were) (?:its|the) )?(?:limitations|architecture|tests?|technologies)$)",
+  "unrelated": "^(?:(?:write|generate|compose)\\b.*\\b(?:code|script|poem|essay|recipe)|(?:translate|solve)\\b|(?:what|who)\\b.*\\b(?:capital of|president of|weather))",
+  "featureClaim": "^(?:does|did|has) .+?\\b(?:use[sd]?|support(?:s|ed)?) (?:an? |the )?(.+?)(?: (?:yet|in .+|for .+|with .+))?$",
+  "definitionPrefix": "^(?:(?:please )?(?:what (?:is|are|s)|explain|define|tell me what) (?:a |an |the )?)",
+  "replies": {
+    "greeting": {
+      "pattern": "^(?:hi|hello|hey|good morning|good afternoon|good evening)(?: darkx| there)?$",
+      "answer": "Hey! I’m DarkX, the Eng.Dark portfolio assistant. Ask me about engineering projects, technical skills, or the developer’s work. What would you like to explore?"
+    },
+    "smallTalk": {
+      "pattern": "^(?:how are you(?: doing)?|how s it going|how is it going|what s up)(?: today)?$",
+      "answer": "I’m ready to help you explore Eng.Dark. Is there a project or technical topic you’d like to start with?"
+    },
+    "identity": {
+      "pattern": "^(?:who are you|what are you|what is darkx|introduce yourself)$",
+      "answer": "I’m DarkX, the Eng.Dark portfolio assistant. I help visitors explore projects, skills, and the published evidence behind them."
+    },
+    "capabilities": {
+      "pattern": "^(?:what can you do|what do you do|how can you help(?: me)?|what can i ask(?: you)?)$",
+      "answer": "I can explain engineering concepts and help you find project architecture, individual and team work, limitations, and supporting evidence."
+    },
+    "appreciation": {
+      "pattern": "^(?:thanks(?: a lot| so much| very much)?|thank you(?: very much| so much)?|cheers)(?: darkx| for (?:your help|the help|that))?$",
+      "answer": "You’re welcome! Feel free to explore another project or ask a technical question."
+    },
+    "farewell": {
+      "pattern": "^(?:goodbye|good bye|bye|bye bye|see you(?: later)?|good night)(?: darkx)?$",
+      "answer": "See you! You can come back anytime to explore the portfolio."
+    },
+    "unsupported": {
+      "answer": "The published portfolio does not currently contain enough evidence to answer that."
+    },
+    "unrelated": {
+      "answer": "I focus on the Eng.Dark portfolio and related engineering concepts. Try asking about BidNet’s networking, Riven’s backend, or how OCR works in Warrio."
+    }
+  },
+  "concepts": [
+    {
+      "pattern": "(?:tcp|transmission control protocol)",
+      "answer": "TCP is a transport protocol that delivers a reliable, ordered stream of bytes between applications. BidNet uses TCP for messages between its auction server and clients.",
+      "project": "bidnet",
+      "suggestion": "How does BidNet handle concurrent bids?"
+    },
+    {
+      "pattern": "(?:udp|user datagram protocol)",
+      "answer": "UDP sends individual datagrams without guaranteeing delivery or order. BidNet uses UDP for server discovery on the local network.",
+      "project": "bidnet",
+      "suggestion": "Tell me about BidNet’s network architecture"
+    },
+    {
+      "pattern": "(?:docker|docker containers?)",
+      "answer": "Docker packages an application and its dependencies into an image that can run as an isolated container. TaskFlow Pro uses Dockerfiles for its frontend and backend.",
+      "project": "taskflow-pro",
+      "suggestion": "What was the developer’s role in Dockerizing TaskFlow Pro?"
+    },
+    {
+      "pattern": "(?:tenant isolation|multi tenant isolation|retailer isolation)",
+      "answer": "Tenant isolation keeps each customer or workspace’s data separate. In Riven, the API uses the verified session to scope access to the retailer’s records.",
+      "project": "riven",
+      "suggestion": "How does retailer isolation work in Riven?"
+    },
+    {
+      "pattern": "(?:ocr|optical character recognition)",
+      "answer": "OCR turns text in images into machine-readable text. Warrio uses ML Kit to recognize receipt text, then processes that text separately to suggest fields for review.",
+      "project": "warrio",
+      "suggestion": "How does Warrio process receipts?"
+    },
+    {
+      "pattern": "(?:jac|jac programming(?: language)?|jaclang)",
+      "answer": "Jac is a programming language with built-in support for graphs, including nodes, edges, and walkers that traverse them. Eng.Dark uses Jac to retrieve connected portfolio evidence.",
+      "project": "eng-dark",
+      "suggestion": "How was Jac used in Eng.Dark?"
+    },
+    {
+      "pattern": "(?:rest(?:ful)? api(?:s)?|representational state transfer)",
+      "answer": "A REST API exposes resources through a uniform interface. HTTP implementations commonly use methods such as GET for reading and POST for creating resources. Riven exposes product and observation endpoints over HTTP.",
+      "project": "riven",
+      "suggestion": "What APIs does Riven expose?"
+    },
+    {
+      "pattern": "verilog",
+      "answer": "Verilog is a hardware description language used to model digital circuits and their behavior. The FPGA Pong project uses Verilog to describe and simulate its ball engine.",
+      "project": "fpga-pong",
+      "suggestion": "What was the developer’s role in FPGA Pong?"
+    },
+    {
+      "pattern": "(?:concurrency|concurrent execution|concurrent programming)",
+      "answer": "Concurrency lets multiple tasks make progress over overlapping periods. BidNet handles bids arriving from multiple clients and coordinates updates to auction state.",
+      "project": "bidnet",
+      "suggestion": "How does BidNet handle concurrent bids?"
+    }
+  ]
+}

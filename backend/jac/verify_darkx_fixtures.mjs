@@ -22,17 +22,27 @@ try {
     };
     const { askDarkX } = await vite.ssrLoadModule('/src/lib/darkx.js');
     for (const fixture of fixtures) {
-        const offline = await askDarkX(fixture.question, [], AbortSignal.timeout(5000), false);
+        const context = fixture.context ?? [];
+        const offline = await askDarkX(fixture.question, context, AbortSignal.timeout(5000), Boolean(fixture.kind));
+        await new Promise(resolve => setTimeout(resolve, 275));
         const response = await fetchLive(base + '/function/ask_darkx', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ question: fixture.question }), signal: AbortSignal.timeout(5000)
+            body: JSON.stringify({ question: fixture.question, context, allow_ai: Boolean(fixture.kind) }), signal: AbortSignal.timeout(5000)
         });
         assert.equal(response.status, 200, fixture.question);
         const live = (await response.json()).data.result;
-        assert.equal(offline.mode, 'static');
-        assert.equal(live.mode, 'graph');
+        assert.equal(offline.mode, fixture.kind ? 'local' : 'static', fixture.question);
+        assert.equal(live.mode, fixture.kind ? 'local' : 'graph', fixture.question);
+        if (fixture.kind) {
+            assert.equal(offline.kind, fixture.kind, fixture.question);
+            assert.equal(live.kind, fixture.kind, fixture.question);
+            assert.equal(offline.answer, live.answer, fixture.question);
+            assert.equal(live.ai_status, null, fixture.question);
+            assert.deepEqual(offline.suggestions, live.suggestions, fixture.question);
+        }
+        assert.equal(live.revision, snapshot.revision);
+        if (offline.revision != null) assert.equal(offline.revision, snapshot.revision);
         for (const result of [offline, live]) {
-            assert.equal(result.revision, snapshot.revision);
             for (const fact of fixture.facts) assert(result.answer.includes(fact), fixture.question + ' (' + result.mode + '): ' + fact);
         }
         assert(live.sourceIds.every(id => canonical.has(id)), fixture.question);
@@ -46,14 +56,14 @@ try {
             assert(live.sourceIds.includes(fixture.source), fixture.question);
             assert(offline.sources.some(source => source.url === canonical.get(fixture.source)), fixture.question);
         }
-        if (fixture.unsupported) {
+        if (fixture.kind && !fixture.project) {
             assert.deepEqual(live.sourceIds, []);
             assert.deepEqual(offline.sources, []);
         } else {
             assert(liveUrls.length && offline.sources.length, fixture.question);
         }
     }
-    console.log('Eight shared DarkX fixtures passed in Static and Graph Mode.');
+    console.log(`${fixtures.length} shared DarkX fixtures passed across local replies, Static and Graph Mode.`);
 } finally {
     globalThis.fetch = fetchLive;
     if (savedEndpoint !== undefined) process.env.VITE_JAC_API_URL = savedEndpoint;

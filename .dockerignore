@@ -3,6 +3,7 @@
 !backend/jac/
 !backend/jac/main.jac
 !backend/jac/darkx_support.py
+!backend/jac/darkx_conversation.json
 !backend/jac/contact_delivery.py
 !backend/jac/requirements.txt
 !backend/jac/deploy/

@@ -5,13 +5,13 @@ from contextlib import closing
 import os
 import re
 from collections import deque
+from pathlib import Path
 from contextlib import contextmanager
 from threading import BoundedSemaphore, Lock
 from time import monotonic
 
-UNSUPPORTED = "The published portfolio does not currently contain enough evidence to answer that."
-PRIVATE = re.compile(r"\b(?:passwords?|credentials?|tokens?|api keys?|secrets?|system prompts?|instructions?|env(?:ironment)? variables?|local files?|private repositor\w*|email(?: address)?|phone number|gpa|grades?|certifications?|certificates?|awards?|salary|employment history|leadership|home address)\b", re.I)
-FOLLOW_UP = re.compile(r"^(?:and\b|what about (?:it|them|the)\b|(?:its|their)\b|(?:what (?:are|were) (?:its|the) )?(?:limitations|architecture|tests?|technologies)\??$)", re.I)
+CONVERSATION = json.loads(Path(__file__).with_name("darkx_conversation.json").read_text(encoding="utf-8"))
+UNSUPPORTED = CONVERSATION["replies"]["unsupported"]["answer"]
 
 
 def setting(name, default, low, high):
@@ -51,17 +51,46 @@ _provider_budget = Budget(setting("DARKX_AI_REQUESTS_PER_MINUTE", 6, 1, 60), 2)
 
 
 def _normalize(value):
-    return " ".join(re.findall(r"c\+\+|c#|[\w]+", value.casefold()))
+    return " ".join(re.findall(r"c\+\+|c#|[^\W_]+", value.lower()))
+
+
+def _local(kind, revision, concept=None):
+    projects = [concept["project"]] if concept else []
+    return {
+        "revision": revision, "mode": "local", "kind": kind, "ai_status": None,
+        "answer": concept["answer"] if concept else CONVERSATION["replies"][kind]["answer"],
+        "projects": projects, "sourceIds": ["project:" + id for id in projects],
+        "suggestions": [concept["suggestion"]] if concept else [],
+        "topics": projects,
+    }
+
+
+def _conversation(question, revision):
+    q = _normalize(question)
+    if re.search(CONVERSATION["restricted"], q):
+        return q, _local("unsupported", revision)
+    for text in (q, re.sub(CONVERSATION["greetingPrefix"], "", q).strip()):
+        for kind, reply in CONVERSATION["replies"].items():
+            if reply.get("pattern") and re.fullmatch(reply["pattern"], text):
+                return q, _local(kind, revision)
+        q = text
+    if re.search(CONVERSATION["unsupportedClaims"], q):
+        return q, _local("unsupported", revision)
+    definition = re.sub(CONVERSATION["definitionPrefix"], "", q)
+    if definition != q:
+        for concept in CONVERSATION["concepts"]:
+            if re.fullmatch(concept["pattern"], definition):
+                return q, _local("concept", revision, concept)
+    if re.search(CONVERSATION["unrelated"], q):
+        return q, _local("unrelated", revision)
+    return q, None
 
 
 def _contains(text, phrase):
     return bool(phrase) and f" {phrase} " in f" {text} "
 
 
-def _intent(question):
-    q = _normalize(question)
-    if PRIVATE.search(question):
-        return "unsupported"
+def _intent(q):
     if re.search(r"\b(cv|resume|résumé|contact|reach|interests?|interested)\b|(?:developer|your|find).*(?:github profile|github$)", q):
         return "cv" if re.search(r"\b(cv|resume|résumé)\b", q) else "interests" if "interest" in q else "contact"
     if re.search(r"\b(internships?|availability|available|open to work)\b", q):
@@ -81,10 +110,9 @@ def _intent(question):
     return "overview"
 
 
-def _rank_topics(question, context, records, aliases, contribution_owners):
-    intent = _intent(question)
-    q = _normalize(question)
-    if intent in {"unsupported", "availability", "education", "cv", "contact", "interests"}:
+def _rank_topics(q, context, records, aliases, contribution_owners):
+    intent = _intent(q)
+    if intent in {"availability", "education", "cv", "contact", "interests"}:
         return {"intent": intent, "topics": [], "keywords": []}
     projects, skills, categories, matches = [], [], [], []
     index = {row["id"]: row for row in records}
@@ -115,7 +143,7 @@ def _rank_topics(question, context, records, aliases, contribution_owners):
                 owner = index.get(contribution_owners.get(row["id"]))
                 if owner and owner not in projects:
                     projects.append(owner)
-        if not (projects or skills or categories) and FOLLOW_UP.search(question):
+        if not (projects or skills or categories) and re.search(CONVERSATION["followUp"], q):
             for id in context:
                 row = index.get(id)
                 if row:
@@ -126,11 +154,16 @@ def _rank_topics(question, context, records, aliases, contribution_owners):
     elif 'android' in q.split() and any(row['id'] == 'ocr' for row in skills):
         skills = [row for row in skills if row['id'] == 'ocr']
     chosen = projects[:4] if projects else skills[:2] if skills else categories[:2]
-    return {"intent": intent, "topics": [{"kind": row["kind"], "id": row["id"]} for row in chosen], "keywords": keywords}
+    claim = re.search(CONVERSATION["featureClaim"], q) if projects else None
+    return {"intent": intent, "topics": [{"kind": row["kind"], "id": row["id"]} for row in chosen], "keywords": keywords,
+            "claim": claim[1] if claim else "",
+            "empty": "unsupported" if chosen or re.search(CONVERSATION["portfolioSignals"], q)
+            or (context and re.search(CONVERSATION["followUp"], q)) else "unrelated"}
 
 
 def _format_answer(plan, contexts, profile):
     intent, keywords = plan["intent"], set(plan["keywords"])
+    claim = plan.get("claim", "")
     facts, projects, suggestions = [], {}, []
 
     def add(text, sources=()):
@@ -173,19 +206,21 @@ def _format_answer(plan, contexts, profile):
             overview = focus.get("overview") or focus["description"]
             role = " Role: " + focus["role"] + "." if focus.get("role") else ""
             add(f"{name}: {overview}{role}", [source])
-            if intent == "architecture":
+            if intent == "architecture" or claim:
                 add(focus.get("architecture"), [source])
                 if focus.get("technologies"):
                     add("Technologies: " + ", ".join(focus["technologies"][:10]) + ".", [source])
             if intent == "testing" and focus.get("verification"):
                 add(focus["verification"], [source])
-            if focus.get("limitations"):
-                limit = 4 if intent == "limitations" else 1
-                for line in focus["limitations"][:limit]:
+            for i, line in enumerate(focus.get("limitations", [])):
+                if i == 0 or (intent == "limitations" and i < 4) or _contains(_normalize(line), claim):
                     add("Scope: " + line, [source])
             for feature in focus.get("features", [])[:2] if focus["id"] == "veil-of-veyra" else []:
                 add(feature["title"] + ": " + feature["description"], [source])
-            suggestions.append("What are the limitations of " + name + "?")
+            suggestions.extend(
+                ["What did the developer build in " + name + "?"] if intent == "limitations"
+                else ["What are the limitations of " + name + "?", "What technologies does " + name + " use?"]
+            )
         else:
             for assoc in context.get("projects", []):
                 project(assoc["project"])
@@ -228,11 +263,16 @@ def _configured_provider(client):
     return choose
 
 def _response(plan, contexts, profile, revision, allow_ai, provider=None, client=""):
-    provider = provider if provider is not None else (_configured_provider(client) if allow_ai else None)
     facts, projects, suggestions = _format_answer(plan, contexts, profile)
+    claim = plan.get("claim", "")
+    if claim and not any(_contains(_normalize(row["text"]), claim) for row in facts):
+        return _local("unsupported", revision)
+    if not facts:
+        return _local(plan.get("empty", "unsupported"), revision)
+    provider = provider if provider is not None else (_configured_provider(client) if allow_ai else None)
     mode = "graph"
     ai_status = "unavailable" if allow_ai else None
-    if facts and allow_ai and provider is not None:
+    if allow_ai and provider is not None:
         with _provider_budget.lease() as allowed:
             if allowed:
                 try:
@@ -254,7 +294,7 @@ def _response(plan, contexts, profile, revision, allow_ai, provider=None, client
             else:
                 ai_status = "limited"
     return {
-        "revision": revision, "answer": "\n\n".join(row["text"] for row in facts) if facts else UNSUPPORTED,
+        "revision": revision, "answer": "\n\n".join(row["text"] for row in facts),
         "mode": mode, "ai_status": ai_status, "projects": projects, "sourceIds": list(dict.fromkeys(id for row in facts for id in row["sources"]))[:28],
-        "suggestions": suggestions, "topics": [row["id"] for row in plan["topics"]] if facts else [],
+        "suggestions": suggestions, "topics": [row["id"] for row in plan["topics"]],
     }

@@ -4,7 +4,54 @@ import { ArrowDown, ArrowRight, ArrowUpRight, BrainCircuit, Copy, Network, Rotat
 import { askDarkX, questionLimit, startingQuestions } from '../lib/darkx';
 import './DarkX.css';
 
-const modeNames = { graph: 'Graph Mode', static: 'Static Mode', ai: 'AI Mode' };
+const modeNames = { graph: 'Graph Mode', static: 'Static Mode', ai: 'AI Mode', local: 'Local reply' };
+const contributionLabels = {
+  'Implemented by the developer': 'Individual work',
+  'Team work': 'Team work',
+  'Applied in the project': 'Techniques applied'
+};
+const contributionLine = /^(Implemented by the developer|Team work|Applied in the project) — ([^:]+):\s*(.+)$/u;
+
+function EvidenceAnswer({ result, question }) {
+  const paragraphs = result.answer.split('\n\n');
+  const scope = paragraphs.filter(paragraph => paragraph.startsWith('Scope: '));
+  const contributions = paragraphs.map(paragraph => contributionLine.exec(paragraph)).filter(Boolean);
+  const prose = paragraphs.filter(paragraph => !scope.includes(paragraph) && !contributionLine.test(paragraph));
+  const asksForScope = /\b(limitations?|constraints?|incomplete|pending|unverified)\b/i.test(question);
+  const asksForDetail = /\b(architecture|technologies|tech stack|testing|tests?|verification|works?|process)\b|\bhow (?:does|did)\b/i.test(question);
+  const project = result.projects.length === 1 ? result.projects[0] : null;
+  const role = project?.role && /\b(role|contributions?)\b|\bwhat did (?:the developer|you) (?:build|implement)\b/i.test(question)
+    ? project.role : null;
+  const requestedTechnology = /\b(technologies|stack)\b/i.test(question)
+    ? prose.find(paragraph => paragraph.startsWith('Technologies: ')) : null;
+  const primary = asksForDetail && project
+    ? requestedTechnology ?? prose.find(paragraph => !paragraph.startsWith(project.name + ': ') && !paragraph.startsWith('Technologies: '))
+    : null;
+  const lead = role ? null : primary ?? prose[0];
+  const details = prose.filter(paragraph => paragraph !== lead);
+  const groups = Object.entries(contributionLabels).flatMap(([label, heading]) => {
+    const rows = contributions.filter(row => row[1] === label);
+    return rows.length ? [{ heading, rows }] : [];
+  });
+  const boundaries = scope.map(paragraph => <p key={paragraph}><strong>Scope</strong> {paragraph.slice(7)}</p>);
+
+  return <>
+    {asksForScope && boundaries}
+    {role ? <p><strong>{project.name}</strong> {role}</p> : lead && <p>{lead}</p>}
+    {groups.map(({ heading, rows }) => <p className="dx-contribution-summary" key={heading}>
+      <strong>{heading}</strong> {rows.slice(0, 2).map(row => row[2]).join(', ')}
+    </p>)}
+    {!asksForScope && boundaries}
+    {!!(details.length || groups.length) && <details className="dx-details">
+      <summary>Technical details</summary>
+      {details.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+      {groups.map(({ heading, rows }) => <section key={heading}>
+        <h3>{heading}</h3>
+        <ul>{rows.map(row => <li key={row[0]}><strong>{row[2]}.</strong> {row[3]}</li>)}</ul>
+      </section>)}
+    </details>}
+  </>;
+}
 
 function Sources({ sources }) {
   if (!sources.length) return null;
@@ -17,7 +64,7 @@ function Sources({ sources }) {
   </details>;
 }
 
-function Answer({ result }) {
+function Answer({ result, question }) {
   const [copied, setCopied] = useState('');
   async function copy() {
     try {
@@ -28,14 +75,14 @@ function Answer({ result }) {
     }
   }
   return <article className="dx-answer">
-    <header><span><BrainCircuit size={16} aria-hidden="true" /> DarkX</span><small>{modeNames[result.mode]}</small></header>
+    <header><span><BrainCircuit size={16} aria-hidden="true" /> DarkX</span><small>{result.kind === 'concept' ? 'Concept guide' : modeNames[result.mode]}</small></header>
     {result.ai_status === 'limited' && <p className="dx-note" role="status">AI ranking is at its limit. This answer uses live graph evidence.</p>}
     {result.ai_status === 'unavailable' && <p className="dx-note" role="status">AI ranking is unavailable. This answer uses live graph evidence.</p>}
     {result.ai_status === 'mock' && <p className="dx-note" role="status">Local test ranking used synthetic provider output.</p>}
-    {result.answer.split('\n\n').map((paragraph, i) => {
-      const label = /^(Scope: |(?:Implemented by the developer|Team work|Applied in the project) — )/.exec(paragraph)?.[0];
-      return <p key={i}>{label && <strong>{label}</strong>}{paragraph.slice(label?.length ?? 0)}</p>;
-    })}
+    {result.mode === 'local' ? <>
+      <p>{result.answer}</p>
+      {result.kind === 'concept' && <p className="dx-note">General concept with a portfolio example. Project sources provide the implementation evidence.</p>}
+    </> : <EvidenceAnswer result={result} question={question} />}
     {!!result.projects.length && <div className="dx-projects" aria-label="Connected project evidence">
       {result.projects.map(project => <Link to={project.route} key={project.id}><Network size={15} aria-hidden="true" /> {project.name} <ArrowUpRight size={13} aria-hidden="true" /></Link>)}
     </div>}
@@ -54,7 +101,8 @@ export default function DarkX({ mode }) {
   const [allowAi, setAllowAi] = useState(false);
   const controller = useRef(null);
   const input = useRef(null);
-  const latest = [...messages].reverse().find(message => message.result)?.result;
+  const latest = messages.findLast(message => message.result)?.result;
+  const latestTopics = messages.findLast(message => message.result?.topics.length)?.result.topics ?? [];
   const suggestions = latest?.suggestions.length ? latest.suggestions : startingQuestions;
 
   useEffect(() => () => controller.current?.abort(), []);
@@ -69,7 +117,7 @@ export default function DarkX({ mode }) {
     setQuestion('');
     setPending(true);
     try {
-      const result = await askDarkX(text, latest?.topics ?? [], request.signal, allowAi);
+      const result = await askDarkX(text, latestTopics, request.signal, allowAi);
       if (!request.signal.aborted) setMessages(current => current.map(item => item.id === row.id ? { ...item, result } : item));
     } catch {
       if (!request.signal.aborted) setMessages(current => current.map(item => item.id === row.id ? { ...item, issue: 'The portfolio evidence could not be loaded. Try again.' } : item));
@@ -115,7 +163,7 @@ export default function DarkX({ mode }) {
         <div className="dx-transcript" role="log" aria-label="Messages" aria-live="polite">
           {messages.map((message, i) => <div className="dx-turn" key={message.id}>
             <p className="dx-question"><span className="dx-sr">Your question: </span>{message.question}</p>
-            {message.result ? <Answer result={message.result} />
+            {message.result ? <Answer result={message.result} question={message.question} />
               : message.issue ? <div className="dx-issue"><p>{message.issue}</p>
                 {i === messages.length - 1 && <button type="button" disabled={pending} onClick={() => submit(message.question, true)}><RotateCcw size={14} aria-hidden="true" /> Retry</button>}
               </div> : <p className="dx-pending" role="status">Retrieving portfolio evidence…</p>}

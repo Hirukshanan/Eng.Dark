@@ -10,7 +10,7 @@ RUN python -m pip install --no-cache-dir --only-binary=:all: -r /tmp/requirement
 
 COPY public/skill-network.json /app/public/skill-network.json
 WORKDIR /app/backend/jac
-COPY backend/jac/main.jac backend/jac/darkx_support.py backend/jac/contact_delivery.py ./
+COPY backend/jac/main.jac backend/jac/darkx_support.py backend/jac/darkx_conversation.json backend/jac/contact_delivery.py ./
 COPY backend/jac/deploy/healthcheck.py ./
 
 USER 10001:10001
