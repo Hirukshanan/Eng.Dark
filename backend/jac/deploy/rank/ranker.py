@@ -14,9 +14,9 @@ from datetime import timezone
 from email.utils import parsedate_to_datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import BoundedSemaphore
-from time import time
+from time import monotonic, time
 
-MODEL = "openai/gpt-oss-20b"
+MODEL = "openai/gpt-oss-120b"
 INTENTS = {"overview", "architecture", "limitations", "testing", "skills", "solo",
            "education", "availability", "contact", "interests", "cv"}
 SAFE_FACT = re.compile(r"https?://|www\.|[\w.+-]+@[\w.-]+", re.I)
@@ -131,26 +131,44 @@ def rank(body, key, cap, mock):
         return {"status": "unavailable"}
     if not PROVIDER_SLOT.acquire(blocking=False):
         return {"status": "limited"}
+    metrics = {}
+    started = None
     try:
         if not reserve(client, cap, int(time())):
             return {"status": "limited"}
+        started = monotonic()
         with closing(http.client.HTTPConnection("groq-egress", 8080, timeout=2.5)) as connection:
             connection.request("POST", PATH, payload, {"Authorization": "Bearer " + key,
                                                        "Content-Type": "application/json"})
             response = connection.getresponse()
+            metrics["http_status"] = response.status
             if response.status == 429:
                 cooldown(response.getheader("Retry-After"), int(time()))
                 return {"status": "limited"}
             if response.status != 200:
                 return {"status": "unavailable"}
             raw = response.read(65537)
-        ids = read_ranking(json.loads(raw), selected) if len(raw) <= 65536 else None
+        if len(raw) > 65536:
+            return {"status": "unavailable"}
+        envelope = json.loads(raw)
+        usage = envelope.get("usage", {})
+        if isinstance(usage, dict):
+            for field in ("prompt_tokens", "completion_tokens"):
+                value = usage.get(field)
+                if type(value) is int and 0 <= value <= 1_000_000:
+                    metrics[field] = value
+        ids = read_ranking(envelope, selected)
         if ids:
+            metrics["ranking_validated"] = True
             return {"status": "mock" if mock else "ranked", "ids": ids}
     except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException, sqlite3.Error, RecursionError, AttributeError):
         pass
     finally:
         PROVIDER_SLOT.release()
+        if started is not None and os.getenv("DARKX_VERIFY_METRICS") == "1":
+            print(json.dumps({"event": "darkx_provider_attempt", "synthetic": mock,
+                              "elapsed_ms": round((monotonic() - started) * 1000),
+                              "ranking_validated": False, **metrics}), flush=True)
     return {"status": "unavailable"}
 
 def config():

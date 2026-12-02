@@ -15,8 +15,11 @@ class Mock(BaseHTTPRequestHandler):
             return self.send_error(401)
         context = json.loads(payload["messages"][1]["content"])
         assert set(context) == {"intent", "facts"}
-        assert payload["model"] == "openai/gpt-oss-20b"
+        assert payload["model"] == "openai/gpt-oss-120b"
         assert payload["max_completion_tokens"] == 256 and not payload.get("tools")
+        assert payload["reasoning_effort"] == "low" and payload["include_reasoning"] is False
+        assert payload["response_format"]["type"] == "json_schema"
+        assert payload["response_format"]["json_schema"]["strict"] is False
         assert len(raw) <= 1244 and b"VISITOR_SENTINEL" not in raw
         ids = list(map(int, context["facts"]))[::-1]
         data = json.dumps({"choices": [{"finish_reason": "stop",

@@ -1,4 +1,5 @@
-from contextlib import closing
+from contextlib import closing, redirect_stdout
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -40,6 +41,11 @@ class RankerTests(unittest.TestCase):
         self.assertEqual(list(visible), [0,1])
         self.assertLessEqual(len(data), 1244)
         payload = json.loads(data)
+        self.assertEqual(payload["model"], "openai/gpt-oss-120b")
+        self.assertEqual(payload["reasoning_effort"], "low")
+        self.assertEqual(payload["max_completion_tokens"], 256)
+        self.assertEqual(payload["response_format"]["type"], "json_schema")
+        self.assertIs(payload["response_format"]["json_schema"]["strict"], False)
         self.assertFalse(payload["include_reasoning"])
         self.assertNotIn("tools", payload)
         result = {"choices": [{"finish_reason": "stop", "message": {"content": ""}}],
@@ -69,10 +75,33 @@ class RankerTests(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT resume_at FROM settings").fetchone()[0], 5075)
             self.assertEqual(client.call_count, 3)
 
+    def test_verification_metrics_do_not_emit_payload(self):
+        result = {"choices": [{"finish_reason": "stop", "message": {"content": '{"ids":[1]}'}}],
+                  "usage": {"prompt_tokens": 410, "completion_tokens": 32}}
+        stdout = StringIO()
+        with patch.dict(os.environ, {"DARKX_VERIFY_METRICS": "1"}), redirect_stdout(stdout):
+            with patch("ranker.http.client.HTTPConnection") as client:
+                response = client.return_value.getresponse.return_value
+                response.status = 200
+                response.read.return_value = json.dumps(result).encode()
+                self.assertEqual(ranker.rank(self.body, "synthetic", 5, True),
+                                 {"status": "mock", "ids": [1]})
+        metrics = json.loads(stdout.getvalue())
+        self.assertEqual(set(metrics), {"event", "synthetic", "elapsed_ms", "http_status",
+                                        "ranking_validated", "prompt_tokens", "completion_tokens"})
+        self.assertEqual(metrics["prompt_tokens"], 410)
+        self.assertEqual(metrics["completion_tokens"], 32)
+        self.assertTrue(metrics["ranking_validated"])
+        self.assertTrue(metrics["synthetic"])
+
     def test_disabled_configuration_and_busy(self):
+        with patch.dict(os.environ, {"DARKX_MODEL": "groq/openai/gpt-oss-120b", "DARKX_TEST_PROVIDER": "1"}, clear=True):
+            self.assertEqual(ranker.config(), ("synthetic-test-key", 50, True))
+        with patch.dict(os.environ, {"DARKX_MODEL": "openai/gpt-oss-120b", "DARKX_TEST_PROVIDER": "1"}, clear=True):
+            self.assertFalse(ranker.config()[0])
         with patch.dict(os.environ, {"DARKX_MODEL":"invalid"}, clear=True):
             self.assertFalse(ranker.config()[0])
-        with patch.dict(os.environ, {"DARKX_MODEL":"groq/openai/gpt-oss-20b"}, clear=True), patch.object(Path, "read_text", side_effect=FileNotFoundError):
+        with patch.dict(os.environ, {"DARKX_MODEL":"groq/openai/gpt-oss-120b"}, clear=True), patch.object(Path, "read_text", side_effect=FileNotFoundError):
             self.assertFalse(ranker.config()[0])
         self.assertEqual(ranker.rank(self.body, "", 1, False)["status"], "unavailable")
         with ranker.PROVIDER_SLOT:

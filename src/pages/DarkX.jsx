@@ -32,7 +32,10 @@ function Answer({ result }) {
     {result.ai_status === 'limited' && <p className="dx-note" role="status">AI ranking is at its limit. This answer uses live graph evidence.</p>}
     {result.ai_status === 'unavailable' && <p className="dx-note" role="status">AI ranking is unavailable. This answer uses live graph evidence.</p>}
     {result.ai_status === 'mock' && <p className="dx-note" role="status">Local test ranking used synthetic provider output.</p>}
-    {result.answer.split('\n\n').map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+    {result.answer.split('\n\n').map((paragraph, i) => {
+      const label = /^(Scope: |(?:Implemented by the developer|Team work|Applied in the project) — )/.exec(paragraph)?.[0];
+      return <p key={i}>{label && <strong>{label}</strong>}{paragraph.slice(label?.length ?? 0)}</p>;
+    })}
     {!!result.projects.length && <div className="dx-projects" aria-label="Connected project evidence">
       {result.projects.map(project => <Link to={project.route} key={project.id}><Network size={15} aria-hidden="true" /> {project.name} <ArrowUpRight size={13} aria-hidden="true" /></Link>)}
     </div>}
