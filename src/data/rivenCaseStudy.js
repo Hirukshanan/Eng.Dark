@@ -23,8 +23,6 @@ const offerComparison = screenshot(
   "Desktop offer comparison showing summary prices and four offers marked Confirmed, Unverified, or Mismatch."
 );
 
-export const rivenHero = offerComparison.image;
-
 export default {
   subtitle: "Competitor Price & Stock Monitoring Platform",
   screenshotCaption: "Local Riven demo with synthetic retailer and offer data.",

@@ -1,5 +1,5 @@
 {
-  "revision": 169872426743090,
+  "revision": 172056256259932,
   "nodes": [
     {
       "id": "languages",
@@ -168,7 +168,7 @@
           "description": "Spend Tide Shards in the Store and compare, equip and upgrade gear in the Armory. Equipment and quest progress carry through saves."
         }
       ],
-      "status": "Playable Chapter I",
+      "status": "Playable Chapter I · archived showcase",
       "repository": "https://github.com/Hirukshanan/veil-of-veyra",
       "route": "/projects/veil-of-veyra"
     },

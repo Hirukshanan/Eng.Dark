@@ -1,10 +1,8 @@
+import { valluvamRepository, valluvamRevision, valluvamWebsite } from './projectMetadata';
 import valluvamArchitecture from './valluvamArchitecture';
 import valluvamRecognition from './valluvamRecognition';
 import { ValluvamOverview, ValluvamDatabase, ValluvamPublication } from '../components/ValluvamSections';
 
-export const valluvamRepository = 'https://github.com/Hirukshanan/Valluvam';
-export const valluvamRevision = '5ba4d5cb5c7804a9dd509249cbd27c59ed772e8b';
-export const valluvamWebsite = 'https://valluvam.netlify.app/';
 const auditedSource = `${valluvamRepository}/blob/${valluvamRevision}`;
 const assetBase = `${import.meta.env.BASE_URL}projects/valluvam/`;
 const localDemo = 'Local demo with synthetic data.';
@@ -31,8 +29,6 @@ const gallery = [
   screenshot(admin, '09-admin-login-desktop', 'Admin sign-in', 'Valluvam admin sign-in screen with empty email and password fields.', 'Local capture. The sign-in fields are empty.'),
   screenshot(mobile, '13-home-mobile', 'Mobile homepage', 'The Valluvam homepage hero and nonprofit mission on a narrow mobile screen.', localDemo, 390, 844)
 ];
-
-export const valluvamCover = gallery[0].image;
 
 function contribution(title, description, commits) {
   return { title, description, links: commits.map(([sha, label]) => ({ label, url: `${valluvamRepository}/commit/${sha}` })) };

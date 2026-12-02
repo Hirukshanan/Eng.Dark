@@ -165,7 +165,7 @@ function TechnologyIcon({ skill, category }) {
   const Icon = conceptIcons[skill.id] ?? categoryIcons[category];
   return (
     <span className="skill-tech-icon" aria-hidden="true">
-      {brand ? <span className="skill-brand" style={{ '--skill-logo': `url(${import.meta.env.BASE_URL}skill-icons/${brand}.svg)` }} />
+      {brand ? <span className="skill-brand" style={{ '--skill-logo': `url(${new URL(import.meta.env.BASE_URL + 'skill-icons/' + brand + '.svg', document.baseURI).href})` }} />
         : skill.id === 'csharp' || skill.id === 'jac' ? <b>{skill.name}</b> : <Icon size={19} />}
     </span>
   );

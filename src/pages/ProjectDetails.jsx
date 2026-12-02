@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 
 import projects from '../data/projects';
+import caseStudies from '../data/projectCaseStudies';
+import { usePageMetadata } from '../lib/pageMetadata';
 import ProjectCaseStudy from '../components/ProjectCaseStudy';
 
 const projectIcons = {
@@ -32,8 +34,8 @@ const projectIcons = {
 function ProjectGallery({ images }) {
   return (
     <div className="detail-gallery">
-      {images.map(({ src, title, alt, animated, wide }) => {
-        const image = <img src={src} alt={alt} loading="lazy" decoding="async" />;
+      {images.map(({ src, title, alt, width, height, animated, wide }) => {
+        const image = <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />;
 
         return animated ? (
           <details key={src} className="detail-shot detail-shot--animated">
@@ -62,6 +64,7 @@ function ProjectDetails({ mode }) {
   );
 
   const project = projects[projectIndex];
+  usePageMetadata(project?.title ?? "Project not found", project?.description);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -86,14 +89,15 @@ function ProjectDetails({ mode }) {
 
   const previousProject = projects[projectIndex - 1];
   const nextProject = projects[projectIndex + 1];
-  const { artwork, caseStudy } = project;
+  const { artwork } = project;
+  const caseStudy = caseStudies[id];
   const subtitle = caseStudy?.subtitle || project.subtitle;
   const heroCaption = caseStudy?.heroCaption ?? caseStudy?.screenshotCaption;
   const heroImage = artwork && (
     <img
       className="detail-hero-art"
       {...artwork}
-      loading={caseStudy ? 'eager' : 'lazy'}
+      fetchPriority="high"
       decoding="async"
     />
   );
@@ -178,7 +182,7 @@ function ProjectDetails({ mode }) {
         </div>
       </header>
 
-      {caseStudy ? <ProjectCaseStudy key={id} project={project} /> : (
+      {caseStudy ? <ProjectCaseStudy key={id} project={project} caseStudy={caseStudy} /> : (
         <>
           {/* Project information */}
 

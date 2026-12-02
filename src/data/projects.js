@@ -1,15 +1,31 @@
-import rivenCaseStudy, { rivenHero } from "./rivenCaseStudy";
-import warrioCaseStudy, { warrioCover, warrioRepository, warrioRevision } from "./warrioCaseStudy";
-import pricewiseCaseStudy, { pricewiseCover, pricewiseOverview, pricewiseRepository, pricewiseRevision } from "./pricewiseCaseStudy";
-import bidnetCaseStudy, { bidnetCover, bidnetRepository, bidnetRevision } from "./bidnetCaseStudy";
-import fpgaPongCaseStudy, { pongCover, pongMain, pongRepository } from "./fpgaPongCaseStudy";
-import taskflowCaseStudy, { taskflowDashboard, taskflowRepository, taskflowRevision } from "./taskflowCaseStudy";
-import valluvamCaseStudy, { valluvamCover, valluvamRepository, valluvamRevision, valluvamWebsite } from "./valluvamCaseStudy";
+import {
+  rivenHero,
+  warrioCover,
+  warrioRepository,
+  warrioRevision,
+  pricewiseCover,
+  pricewiseOverview,
+  pricewiseRepository,
+  pricewiseRevision,
+  bidnetCover,
+  bidnetRepository,
+  bidnetRevision,
+  pongCover,
+  pongMain,
+  pongRepository,
+  taskflowDashboard,
+  taskflowRepository,
+  taskflowRevision,
+  valluvamCover,
+  valluvamRepository,
+  valluvamRevision,
+  valluvamWebsite
+} from "./projectMetadata";
 
-const veyraAssets = "https://raw.githubusercontent.com/Hirukshanan/veil-of-veyra/main";
+const veyraAssets = import.meta.env.BASE_URL + "projects/veil-of-veyra/";
 
-function veyraScreenshot(file, title, alt) {
-  return { src: `${veyraAssets}/docs/screenshots/${file}`, title, alt };
+function veyraScreenshot(file, title, alt, width = 1280, height = 720) {
+  return { src: veyraAssets + file, title, alt, width, height };
 }
 
 const projects = [
@@ -45,8 +61,8 @@ const projects = [
       width: 1833,
       height: 918
     },
-    artwork: rivenHero,
-    caseStudy: rivenCaseStudy
+    artwork: rivenHero
+
   },
 
   {
@@ -55,7 +71,7 @@ const projects = [
     title: "Veil of Veyra",
     subtitle: "The Curse Awakens — Chapter I",
     category: "Game Development",
-    status: "Playable Chapter I",
+    status: "Playable Chapter I · archived showcase",
 
     description:
       "A single-player dark fantasy action RPG for Android.",
@@ -69,7 +85,7 @@ const projects = [
     featured: true,
     repository: "https://github.com/Hirukshanan/veil-of-veyra",
     artwork: {
-      src: `${veyraAssets}/assets/ui/brand/homepg_veil_of_veyra.png`,
+      src: veyraAssets + "homepg_veil_of_veyra.webp",
       alt: "Chapter I title screen with a horned dragon clutching a crimson lantern beside the game menu.",
       width: 1672,
       height: 941
@@ -102,21 +118,21 @@ const projects = [
       }
     ],
     gameplayGallery: [
-      veyraScreenshot("chapter-one-exploration.png", "Exploring the island", "Aru explores the Chapter I island with the quest tracker, minimap and touch controls visible."),
+      veyraScreenshot("chapter-one-exploration.webp", "Exploring the island", "Aru explores the Chapter I island with the quest tracker, minimap and touch controls visible."),
       veyraScreenshot("boar-stomp.jpg", "Demon Boar ground stomp", "Dust rises around the Demon Boar as Aru stands outside the orange stomp radius."),
       veyraScreenshot("fox-counter.jpg", "Countering the Demon Fox", "Aru swings his blade as the Demon Fox leaps into its marked landing area."),
       {
-        ...veyraScreenshot("bear-fight.gif", "Cursed Bear fight", "Aru dodges sideways as the Cursed Bear charges across a ruined chamber."),
+        ...veyraScreenshot("bear-fight.gif", "Cursed Bear fight", "Aru dodges sideways as the Cursed Bear charges across a ruined chamber.", 960, 540),
         animated: true
       }
     ],
     featureGallery: [
       veyraScreenshot("field-controls.jpg", "Field controls", "Numbered callouts identify the movement stick, camera area, combat buttons, potion and navigation controls."),
-      veyraScreenshot("tidewarden-shrine.png", "Forgotten Tidewarden Shrine", "Aru approaches the Forgotten Tidewarden Shrine and its illuminated seal sockets."),
-      veyraScreenshot("equipment-store.png", "Equipment Store", "The in-game Store displays equipment and potion options alongside their prices."),
-      veyraScreenshot("chapter-one-armory.png", "Chapter I Armory", "Aru stands on the Armory platform beside his equipped blade, stats and upgrade cost."),
+      veyraScreenshot("tidewarden-shrine.webp", "Forgotten Tidewarden Shrine", "Aru approaches the Forgotten Tidewarden Shrine and its illuminated seal sockets."),
+      veyraScreenshot("equipment-store.webp", "Equipment Store", "The in-game Store displays equipment and potion options alongside their prices."),
+      veyraScreenshot("chapter-one-armory.webp", "Chapter I Armory", "Aru stands on the Armory platform beside his equipped blade, stats and upgrade cost."),
       {
-        ...veyraScreenshot("seal-details.jpg", "Shrine seal details", "The Root, Tide and Beacon sockets glow green, cyan and gold."),
+        ...veyraScreenshot("seal-details.jpg", "Shrine seal details", "The Root, Tide and Beacon sockets glow green, cyan and gold.", 1260, 236),
         wide: true
       }
     ]
@@ -136,7 +152,6 @@ const projects = [
     auditedRevision: taskflowRevision,
     cover: taskflowDashboard,
     artwork: taskflowDashboard,
-    caseStudy: taskflowCaseStudy,
     technologies: [
       "Next.js App Router",
       "Java 25",
@@ -202,7 +217,6 @@ const projects = [
     website: valluvamWebsite,
     websiteLabel: "Visit Live Website",
     artwork: valluvamCover,
-    caseStudy: valluvamCaseStudy,
 
     description:
       "A bilingual nonprofit website and content management platform built as an individual university project and provided to Valluvam free of charge.",
@@ -230,7 +244,6 @@ const projects = [
     repository: bidnetRepository,
     auditedRevision: bidnetRevision,
     artwork: bidnetCover,
-    caseStudy: bidnetCaseStudy,
 
     description:
       "A real-time Java auction application with concurrent bids, live updates and a Swing desktop client.",
@@ -259,7 +272,6 @@ const projects = [
     repository: warrioRepository,
     auditedRevision: warrioRevision,
     artwork: warrioCover,
-    caseStudy: warrioCaseStudy,
 
     description:
       "On-device receipt recognition and editable warranty registration for Android.",
@@ -287,7 +299,6 @@ const projects = [
     repository: pricewiseRepository,
     auditedRevision: pricewiseRevision,
     artwork: pricewiseCover,
-    caseStudy: pricewiseCaseStudy,
 
     description: pricewiseOverview,
     overview: pricewiseOverview,
@@ -314,8 +325,8 @@ const projects = [
     repository: pongRepository,
     auditedRevision: pongMain,
     artwork: pongCover,
-    technologies: ["Verilog HDL", "Icarus Verilog", "Artix-7 target", "VCD"],
-    caseStudy: fpgaPongCaseStudy
+    technologies: ["Verilog HDL", "Icarus Verilog", "Artix-7 target", "VCD"]
+
   },
 ];
 

@@ -1,15 +1,9 @@
+import { warrioRepository, warrioRevision } from './projectMetadata';
 import WarrioOcrLab from '../components/WarrioOcrLab';
 
-export const warrioRepository = 'https://github.com/Hirukshanan/warrio-mobile-app';
-export const warrioRevision = 'b99d8e2433eae65ea9a5184868eeffe89776f80c';
 const reviewRevision = '34f246094314c49276d0de01b0fd722d6de6545b';
 const asset = `${import.meta.env.BASE_URL}projects/warrio/`;
 const main = `${warrioRepository}/blob/${warrioRevision}`;
-
-export const warrioCover = {
-  src: `${asset}cover.png`, width: 1280, height: 720,
-  alt: 'Decorative Eng.Dark Warrio artwork featuring the scan-text symbol.'
-};
 
 const workflow = [
   ['picker', 'Android Photo Picker', 230, 69, 'The wallet launches the system image picker, which returns one image URI. This build does not implement camera capture.'],

@@ -1,0 +1,23 @@
+const cover = (path, alt, width, height) => ({ src: import.meta.env.BASE_URL + "projects/" + path, alt, width, height });
+
+export const rivenHero = cover("riven/04-offer-comparison-and-match-states-desktop.webp", "Desktop offer comparison showing summary prices and four offers marked Confirmed, Unverified, or Mismatch.", 1440, 900);
+export const warrioCover = cover("warrio/cover.png", "Decorative Eng.Dark Warrio artwork featuring the scan-text symbol.", 1280, 720);
+export const warrioRepository = 'https://github.com/Hirukshanan/warrio-mobile-app';
+export const warrioRevision = 'b99d8e2433eae65ea9a5184868eeffe89776f80c';
+export const pricewiseCover = cover("pricewise/catalog-desktop.webp", "PriceWise desktop navigation, category buttons, and a six-column sample product grid.", 1920, 1080);
+export const pricewiseOverview = 'PriceWise is a responsive Vue and TypeScript frontend for browsing a sample product catalog, comparing simulated retailer offers, and saving favourites and price targets locally.';
+export const pricewiseRepository = 'https://github.com/Hirukshanan/PriceWise';
+export const pricewiseRevision = 'c8d18817fbfc1afa6ed8d7c9d511f9b9d9201a6c';
+export const bidnetCover = cover("bidnet/06-competing-bid-client-b.webp", "BidNet Swing client. Client B takes the lead at 1050.00, with a 1102.50 next minimum.", 1186, 845);
+export const bidnetRepository = 'https://github.com/Hirukshanan/BidNet-RealTime-Auction';
+export const bidnetRevision = '84852462e82d1bd2f2aedf7a7f24dcd5fbf2434d';
+export const pongCover = cover("fpga-pong/ball-engine-collision-waveforms.webp", "Recorded Icarus Verilog traces showing top and bottom wall and left and right paddle velocity reversals.", 1300, 724);
+export const pongMain = '34e421a7497908bb029f0d21e70496a63e63b9f9';
+export const pongRepository = 'https://github.com/diludiludilu/fpga-pong';
+export const taskflowDashboard = cover("taskflow-pro/01-dashboard-desktop.webp", "TaskFlow Pro dashboard with repository, project and open-task totals alongside engineering practice signals.", 1440, 900);
+export const taskflowRepository = "https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker";
+export const taskflowRevision = "7e6701d850277d55649865098462070c851cf47a";
+export const valluvamCover = cover("valluvam/01-home-desktop.webp", "Valluvam homepage with its nonprofit mission, hero photograph and navigation.", 1440, 900);
+export const valluvamRepository = 'https://github.com/Hirukshanan/Valluvam';
+export const valluvamRevision = '5ba4d5cb5c7804a9dd509249cbd27c59ed772e8b';
+export const valluvamWebsite = 'https://valluvam.netlify.app/';

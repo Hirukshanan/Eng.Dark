@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
 import {
@@ -11,6 +12,26 @@ import profile from '../data/profile';
 
 function Home({ mode }) {
   const isExperience = mode === 'experience';
+  const portrait = useRef(null);
+
+  useEffect(() => {
+    if (!isExperience) return;
+    const element = portrait.current;
+    let onscreen = true;
+    const update = () => element.classList.toggle('portrait-paused', !onscreen || document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      onscreen = entry.isIntersecting;
+      update();
+    });
+    observer.observe(element);
+    document.addEventListener('visibilitychange', update);
+    update();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', update);
+      element.classList.remove('portrait-paused');
+    };
+  }, [isExperience]);
 
   return (
     <main className="home">
@@ -97,7 +118,7 @@ function Home({ mode }) {
         </div>
 
         {/* Profile picture section */}
-        <div className="hero-visual">
+        <div className="hero-visual" ref={portrait}>
           <div className="portrait-frame">
 
             {isExperience && (
@@ -131,6 +152,8 @@ function Home({ mode }) {
               <img
                 src={`${import.meta.env.BASE_URL}profile.jpg`}
                 alt={profile.name}
+                width={1254}
+                height={1254}
                 className="profile-image"
               />
             </div>

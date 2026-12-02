@@ -1,6 +1,4 @@
-export const pricewiseRepository = 'https://github.com/Hirukshanan/PriceWise';
-export const pricewiseRevision = 'c8d18817fbfc1afa6ed8d7c9d511f9b9d9201a6c';
-export const pricewiseOverview = 'PriceWise is a responsive Vue and TypeScript frontend for browsing a sample product catalog, comparing simulated retailer offers, and saving favourites and price targets locally.';
+import { pricewiseRepository, pricewiseRevision } from './projectMetadata';
 
 const asset = `${import.meta.env.BASE_URL}projects/pricewise/`;
 const source = `${pricewiseRepository}/tree/${pricewiseRevision}/src`;
@@ -30,7 +28,6 @@ const settings = 'Authentication & Settings';
 const responsive = 'Responsive Experience';
 
 const catalog = screenshot(discovery, 'catalog-desktop', 'Desktop catalog', 'The homepage shows the sample catalog with search and category controls.', 'PriceWise desktop navigation, category buttons, and a six-column sample product grid.');
-export const pricewiseCover = catalog.image;
 
 export default {
   featuresBeforeGallery: true,

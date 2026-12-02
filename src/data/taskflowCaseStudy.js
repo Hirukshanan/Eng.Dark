@@ -1,14 +1,7 @@
-export const taskflowRepository = "https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker";
-export const taskflowRevision = "7e6701d850277d55649865098462070c851cf47a";
+import { taskflowDashboard, taskflowRepository, taskflowRevision } from './projectMetadata';
+
 const source = `${taskflowRepository}/blob/${taskflowRevision}`;
 const screenshotPath = `${import.meta.env.BASE_URL}projects/taskflow-pro/`;
-
-export const taskflowDashboard = {
-  src: `${screenshotPath}01-dashboard-desktop.webp`,
-  alt: "TaskFlow Pro dashboard with repository, project and open-task totals alongside engineering practice signals.",
-  width: 1440,
-  height: 900
-};
 
 function shot(group, file, title, description, alt) {
   const mobile = group === "Mobile experience";

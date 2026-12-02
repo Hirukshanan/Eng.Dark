@@ -13,6 +13,11 @@ function NeuralField() {
     let width = 0;
     let height = 0;
     let animationId = 0;
+    let lastDraw = 0;
+    let visible = true;
+    const frameInterval = 1000 / 24;
+    const distanceLimit = 125;
+    const opacitySteps = 8;
     let particles = [];
 
     const pointer = {
@@ -28,12 +33,15 @@ function NeuralField() {
     // Responsive canvas and particle density
 
     function resize() {
-      width = frame.clientWidth;
-      height = frame.clientHeight;
+      const nextWidth = frame.clientWidth;
+      const nextHeight = frame.clientHeight;
+      if (nextWidth === width && nextHeight === height) return;
+      width = nextWidth;
+      height = nextHeight;
 
       const dpr = Math.min(
         window.devicePixelRatio || 1,
-        2
+        width <= 600 ? 1.25 : 1.5
       );
 
       canvas.width = Math.round(width * dpr);
@@ -44,7 +52,7 @@ function NeuralField() {
       const particleCount = Math.min(
         180,
         Math.max(
-          45,
+          width <= 600 ? 25 : 45,
           Math.floor((width * height) / 9500)
         )
       );
@@ -60,18 +68,18 @@ function NeuralField() {
         })
       );
 
-      draw(false);
+      draw();
     }
 
     // Render particles
 
-    function draw(animate = true) {
+    function draw(step = 0) {
       ctx.clearRect(0, 0, width, height);
 
       particles.forEach(p => {
-        if (animate) {
-          p.x += p.vx;
-          p.y += p.vy;
+        if (step) {
+          p.x += p.vx * step;
+          p.y += p.vy * step;
 
           if (p.x < 0 || p.x > width) {
             p.vx *= -1;
@@ -87,35 +95,28 @@ function NeuralField() {
 
       // Connections between particles
 
-      const connectionDistance = 125;
-
+      const paths = Array.from({ length: opacitySteps }, () => new Path2D());
       for (let i = 0; i < particles.length; i++) {
+        const a = particles[i];
         for (let j = i + 1; j < particles.length; j++) {
-
-          const a = particles[i];
           const b = particles[j];
-
-          const distance = Math.hypot(
-            a.x - b.x,
-            a.y - b.y
-          );
-
-          if (distance < connectionDistance) {
-            ctx.beginPath();
-
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-
-            ctx.strokeStyle =
-              `rgba(179,154,255,${
-                0.45 * (1 - distance / connectionDistance)
-              })`;
-
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const distanceSquared = dx * dx + dy * dy;
+          if (distanceSquared >= distanceLimit * distanceLimit) continue;
+          const strength = 1 - Math.sqrt(distanceSquared) / distanceLimit;
+          const path = paths[Math.min(paths.length - 1, Math.floor(strength * paths.length))];
+          path.moveTo(a.x, a.y);
+          path.lineTo(b.x, b.y);
         }
       }
+      ctx.strokeStyle = '#b39aff';
+      ctx.lineWidth = 0.8;
+      paths.forEach((path, index) => {
+        ctx.globalAlpha = 0.45 * (index + 0.5) / paths.length;
+        ctx.stroke(path);
+      });
+      ctx.globalAlpha = 1;
 
       // Mouse-responsive neural connections
 
@@ -170,21 +171,28 @@ function NeuralField() {
 
     // Animation loop
 
-    function animate() {
-      draw(true);
+    function animate(now) {
+      const elapsed = now - lastDraw;
+      if (elapsed >= frameInterval - 1) {
+        // Scale movement to 60 Hz units and discard time spent paused.
+        draw(lastDraw ? Math.min(elapsed, 60) / (1000 / 60) : 0);
+        lastDraw = now;
+      }
       animationId = requestAnimationFrame(animate);
     }
 
     function syncAnimation() {
       cancelAnimationFrame(animationId);
+      lastDraw = 0;
 
       if (
+        visible &&
         !document.hidden &&
         !reducedMotion.matches
       ) {
         animationId = requestAnimationFrame(animate);
-      } else {
-        draw(false);
+      } else if (!document.hidden && visible) {
+        draw();
       }
     }
 
@@ -196,10 +204,9 @@ function NeuralField() {
         reducedMotion.matches
       ) return;
 
-      const rect = canvas.getBoundingClientRect();
-
-      pointer.x = event.clientX - rect.left;
-      pointer.y = event.clientY - rect.top;
+      // The canvas fills the fixed viewport.
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
       pointer.active = true;
     }
 
@@ -237,6 +244,12 @@ function NeuralField() {
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(frame);
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      if (visible === entry.isIntersecting) return;
+      visible = entry.isIntersecting;
+      syncAnimation();
+    });
+    visibilityObserver.observe(frame);
 
     document.addEventListener(
       'visibilitychange',
@@ -256,6 +269,7 @@ function NeuralField() {
     return () => {
       cancelAnimationFrame(animationId);
       resizeObserver.disconnect();
+      visibilityObserver.disconnect();
 
       window.removeEventListener(
         'pointermove',

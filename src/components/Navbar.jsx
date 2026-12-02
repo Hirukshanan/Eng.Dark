@@ -1,3 +1,4 @@
+import { publicSections } from '../data/visibility';
 import ModeSwitch from './ModeSwitch';
 import { NavLink } from 'react-router-dom';
 
@@ -17,11 +18,13 @@ const navItems = [
   { name: 'About', icon: UserRound },
   { name: 'Projects', icon: FolderCode },
   { name: 'Skills', icon: Network },
-  { name: 'Awards', icon: Trophy },
-  { name: 'Gallery', icon: Images },
+  { name: 'Awards', icon: Trophy, enabled: publicSections.awards },
+  { name: 'Gallery', icon: Images, enabled: publicSections.gallery },
   { name: 'DarkX', icon: BrainCircuit },
   { name: 'Contact', icon: Mail }
 ];
+
+const visibleItems = navItems.filter(item => item.enabled !== false);
 
 function Navbar({ mode, setMode }) {
   return (
@@ -31,8 +34,8 @@ function Navbar({ mode, setMode }) {
         Eng.<span>Dark</span>
       </NavLink>
 
-      <nav className="nav-links">
-        {navItems.map(({ name, icon: Icon }) => (
+      <nav className="nav-links" aria-label="Main navigation" style={{ "--nav-columns": visibleItems.length, "--nav-mobile-columns": Math.ceil(visibleItems.length / 2) }}>
+        {visibleItems.map(({ name, icon: Icon }) => (
           <NavLink
             key={name}
             to={`/${name.toLowerCase()}`}

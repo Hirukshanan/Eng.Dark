@@ -1,7 +1,6 @@
+import { pongCover, pongMain, pongRepository } from './projectMetadata';
 import BallEngineLab from '../components/BallEngineLab';
 
-export const pongRepository = 'https://github.com/diludiludilu/fpga-pong';
-export const pongMain = '34e421a7497908bb029f0d21e70496a63e63b9f9';
 const engineRevision = '9d308b735922d39262441852c4a18f970f2514f4';
 const rtl = `${pongRepository}/blob/${engineRevision}/rtl/ball_engine.v`;
 const asset = `${import.meta.env.BASE_URL}projects/fpga-pong/`;
@@ -9,12 +8,6 @@ const asset = `${import.meta.env.BASE_URL}projects/fpga-pong/`;
 function waveform(name, alt, height) {
   return { src: `${asset}${name}.webp`, alt, width: 1300, height };
 }
-
-export const pongCover = waveform(
-  'ball-engine-collision-waveforms',
-  'Recorded Icarus Verilog traces showing top and bottom wall and left and right paddle velocity reversals.',
-  724
-);
 
 export default {
   screenshotCaption: 'Recorded RTL simulation evidence from Icarus Verilog. No physical FPGA or VGA output is shown.',

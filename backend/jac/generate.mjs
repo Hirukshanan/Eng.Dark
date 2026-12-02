@@ -6,7 +6,9 @@ import { categories, skills } from './curation.mjs';
 
 const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
 try {
-  const { default: portfolio } = await server.ssrLoadModule('/src/data/projects.js');
+  const { default: projects } = await server.ssrLoadModule('/src/data/projects.js');
+  const { default: caseStudies } = await server.ssrLoadModule('/src/data/projectCaseStudies.js');
+  const portfolio = projects.map(project => ({ ...project, caseStudy: caseStudies[project.id] }));
   const { default: profile } = await server.ssrLoadModule('/src/data/profile.js');
   const nodes = new Map();
   const edges = new Map();

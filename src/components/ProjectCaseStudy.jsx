@@ -211,7 +211,7 @@ function CommunityRecognition({ recognition }) {
   );
 }
 
-export default function ProjectCaseStudy({ project }) {
+export default function ProjectCaseStudy({ project, caseStudy }) {
   const {
     gallery, screenshotCaption, galleryWebsite, features, architecture, database, securityDemo,
     contributions = project.contributions, contributionTitle, teamContributions, stack, limitations,
@@ -219,7 +219,7 @@ export default function ProjectCaseStudy({ project }) {
     stackTitle = 'Technology stack', OverviewExtra, DataModel, recognition, collapseEvidence, securityNotes,
     GalleryExtra, galleryLayout, threadArchitecture, ProtocolDetails, demoBeforeStack,
     featuresBeforeGallery, combineEvidence
-  } = project.caseStudy;
+  } = caseStudy;
 
   const featureHighlights = features && (
     <section className="detail-panel" aria-labelledby="case-features-heading">

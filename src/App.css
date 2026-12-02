@@ -165,7 +165,7 @@
   .nav-links {
     order: 3;
     display: grid;
-    grid-template-columns: repeat(8, 1fr);
+    grid-template-columns: repeat(var(--nav-columns, 6), 1fr);
     width: 100%;
   }
 
@@ -181,7 +181,7 @@
 
 @media (max-width: 600px) {
   .nav-links {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(var(--nav-mobile-columns, 3), 1fr);
   }
 
   .home {
@@ -1940,6 +1940,7 @@
 .detail-shot img {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
   object-fit: contain;
 }
@@ -3843,4 +3844,31 @@
 
 @media (max-width: 620px) {
   .warrio-lab-input { grid-template-columns: minmax(0, 1fr); }
+}
+
+.portfolio > .skip-link {
+  position: absolute;
+  z-index: 5;
+  top: .75rem;
+  left: .75rem;
+  padding: .6rem .9rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--purple);
+  border-radius: .5rem;
+  transform: translateY(calc(-100% - 1rem));
+}
+
+.portfolio > .skip-link:focus {
+  transform: none;
+}
+
+.route-message {
+  width: min(100% - 2rem, 70rem);
+  margin: 4rem auto;
+}
+
+.experience-mode .portrait-paused .portrait-ring::after,
+.portrait-paused .scan-line {
+  animation-play-state: paused;
 }

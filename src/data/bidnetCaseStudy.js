@@ -1,9 +1,8 @@
+import { bidnetRepository, bidnetRevision } from './projectMetadata';
 import BidNetAuctionLab from '../components/BidNetAuctionLab';
 import { BidNetOverview, BidNetComparison, BidNetProtocol } from '../components/BidNetSections';
 import { bidnetNetwork, bidnetThreads } from './bidnetArchitecture';
 
-export const bidnetRepository = 'https://github.com/Hirukshanan/BidNet-RealTime-Auction';
-export const bidnetRevision = '84852462e82d1bd2f2aedf7a7f24dcd5fbf2434d';
 const assetBase = `${import.meta.env.BASE_URL}projects/bidnet/`;
 
 function screenshot(group, file, title, description, comparison) {
@@ -27,8 +26,6 @@ const gallery = [
   screenshot(result, '07-final-result-observer-client-a', 'Final result on Client A', 'The observing client sees the closed state and the 1050.00 final price.'),
   screenshot(result, '09-disconnected-client-a', 'Client disconnected', 'Client A returns to offline while the other client remains connected.')
 ];
-
-export const bidnetCover = gallery.find(item => item.title === 'Competing bid accepted').image;
 
 function contribution(title, description, evidence) {
   return { title, description, links: evidence.map(([path, label]) => ({ label, url: `${bidnetRepository}/${path}` })) };
