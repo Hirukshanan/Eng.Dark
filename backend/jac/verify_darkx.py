@@ -14,7 +14,7 @@ class DarkXTests(unittest.TestCase):
         def accepted(intent, facts):
             self.assertEqual(intent, "overview")
             self.assertEqual(len(facts), 2)
-            return [1, 0]
+            return {"status": "ranked", "ids": [1, 0]}
         result = _response(plan, data, {}, 1, True, accepted)
         self.assertEqual(result["mode"], "ai")
         self.assertTrue(result["answer"].startswith("Scope: Prototype."))

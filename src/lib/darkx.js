@@ -153,7 +153,7 @@ export async function askDarkX(question, context, signal, allowAi) {
     try {
       const response = await fetch(endpoint + '/function/ask_darkx', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(allowAi ? 18000 : 4500)]),
+        signal: AbortSignal.any([signal, AbortSignal.timeout(allowAi ? 5500 : 4500)]),
         body: JSON.stringify({ question, context, allow_ai: allowAi })
       });
       if (!response.ok) throw new Error('Jac unavailable');

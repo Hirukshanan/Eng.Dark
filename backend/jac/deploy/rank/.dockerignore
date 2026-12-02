@@ -1,0 +1,4 @@
+*
+!Dockerfile
+!ranker.py
+!mock_provider.py

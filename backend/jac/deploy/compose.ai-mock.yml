@@ -1,0 +1,19 @@
+# Test only. Removes the real secret and the gateway's external network.
+services:
+  ranker:
+    environment:
+      DARKX_TEST_PROVIDER: "1"
+    secrets: !reset []
+  groq-egress:
+    networks: !override [provider]
+    volumes: !override
+      - ./rank/mock-egress.conf:/opt/darkx/egress.conf:ro
+  provider-mock:
+    build: ./rank
+    command: ["python", "-I", "mock_provider.py"]
+    networks: [provider]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 48m
+    pids_limit: 16

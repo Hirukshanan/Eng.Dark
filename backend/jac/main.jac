@@ -225,7 +225,7 @@ def:pub get_portfolio_context(kind: str, id: str) -> dict[str, any] {
     }
 }
 
-def:pub ask_darkx(question: str, context: list[str] | None = None, allow_ai: bool = False) -> dict[str, any] {
+def:pub ask_darkx(question: str, context: list[str] | None = None, allow_ai: bool = False, client: str = "") -> dict[str, any] {
     topics = context if context is not None else [];
     if len(question) > 420 or not question.strip() or len(topics) > 4 or any(not _valid(id) for id in topics) {
         return _error("invalid_question");
@@ -244,7 +244,7 @@ def:pub ask_darkx(question: str, context: list[str] | None = None, allow_ai: boo
         for topic in (plan["topics"] as list[dict[str, str]]) {
             contexts.append(get_portfolio_context(topic["kind"], topic["id"]));
         }
-        return _dx._response(plan, contexts, darkx_public["profile"], graph.revision, allow_ai) as dict[str, any];
+        return _dx._response(plan, contexts, darkx_public["profile"], graph.revision, allow_ai, client=client) as dict[str, any];
     }
     return _error("unavailable");
 }

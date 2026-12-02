@@ -69,6 +69,7 @@ await post('get_skill_details', {}, 400);
 await post('get_skill_details', { id: 'ocr', unused: true }, 400);
 await post('get_related_skills', { id: 'not-a-skill' });
 await post('ask_darkx', { question: 'Riven', context: [42] }, 400);
+await post('ask_darkx', { question: 'Riven', allow_ai: true, client: '192.0.2.10' }, 400);
 await post('ask_darkx', { question: 'x'.repeat(421) }, 400);
 await post('search_skills', { query: 'x'.repeat(5000) }, 413);
 await post('send_contact_message', { message: 'x'.repeat(25000) }, 413);

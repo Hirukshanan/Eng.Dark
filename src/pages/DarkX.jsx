@@ -29,6 +29,9 @@ function Answer({ result }) {
   }
   return <article className="dx-answer">
     <header><span><BrainCircuit size={16} aria-hidden="true" /> DarkX</span><small>{modeNames[result.mode]}</small></header>
+    {result.ai_status === 'limited' && <p className="dx-note" role="status">AI ranking is at its limit. This answer uses live graph evidence.</p>}
+    {result.ai_status === 'unavailable' && <p className="dx-note" role="status">AI ranking is unavailable. This answer uses live graph evidence.</p>}
+    {result.ai_status === 'mock' && <p className="dx-note" role="status">Local test ranking used synthetic provider output.</p>}
     {result.answer.split('\n\n').map((paragraph, i) => <p key={i}>{paragraph}</p>)}
     {!!result.projects.length && <div className="dx-projects" aria-label="Connected project evidence">
       {result.projects.map(project => <Link to={project.route} key={project.id}><Network size={15} aria-hidden="true" /> {project.name} <ArrowUpRight size={13} aria-hidden="true" /></Link>)}
@@ -136,9 +139,8 @@ export default function DarkX({ mode }) {
               : <button type="submit" disabled={!question.trim()}><Send size={16} aria-hidden="true" /> Send</button>}
           </div>
           <details className="dx-options"><summary>Privacy and AI options</summary>
-            <p>Messages stay in this page session. Live requests send your question to the portfolio backend.</p>
-            <label><input type="checkbox" checked={allowAi} onChange={event => setAllowAi(event.target.checked)} /> Allow optional AI-assisted ordering</label>
-            <p>If a provider is configured, it may process selected public portfolio facts and the inferred question category. Your message and conversation are excluded from that provider request.</p>
+            <p>GroqCloud can reorder selected public portfolio facts based on an inferred topic. Your question text and chat history stay out of the provider request. Graph Mode is available without consent. Groq may retain inference logs for up to 30 days for reliability and abuse monitoring, subject to its data controls and legal requirements. <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noreferrer">Groq data handling</a></p>
+            <label><input type="checkbox" checked={allowAi} onChange={event => setAllowAi(event.target.checked)} /> Allow GroqCloud to rank public evidence for this visit</label>
           </details>
         </form>
       </section>

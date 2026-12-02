@@ -1,5 +1,7 @@
 """Pure response formatting, deterministic matching and local request budgets for DarkX."""
-from importlib import import_module
+import http.client
+import json
+from contextlib import closing
 import os
 import re
 from collections import deque
@@ -210,39 +212,49 @@ def _format_answer(plan, contexts, profile):
     return facts[:16], list(projects)[:6], list(dict.fromkeys(suggestions))[:3]
 
 
-def _configured_provider():
-    model = os.environ.get("DARKX_MODEL", "").strip()
-    if os.environ.get("DARKX_LLM_ENABLED") != "1" or not model or model.startswith("local:") or model == "mockllm":
+def _configured_provider(client):
+    if os.environ.get("DARKX_LLM_ENABLED") != "1" or not client:
         return None
+
     def choose(intent, facts):
-        os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
-        adapter = import_module("darkx_model")
-        return adapter.choose_facts(model, intent, [row["text"] for row in facts],
-                                    setting("DARKX_MAX_OUTPUT_TOKENS", 100, 40, 300),
-                                    setting("DARKX_MODEL_TIMEOUT_SECONDS", 8, 2, 15))
+        payload = json.dumps({"intent": intent, "facts": [row["text"] for row in facts], "client": client})
+        with closing(http.client.HTTPConnection("ranker", 8090, timeout=3.0)) as conn:
+            conn.request("POST", "/rank", payload, {"Content-Type": "application/json"})
+            response = conn.getresponse()
+            if response.status != 200:
+                return {"status": "unavailable"}
+            return json.loads(response.read(1024))
+
     return choose
 
-
-def _response(plan, contexts, profile, revision, allow_ai, provider=None):
-    provider = provider if provider is not None else (_configured_provider() if allow_ai else None)
+def _response(plan, contexts, profile, revision, allow_ai, provider=None, client=""):
+    provider = provider if provider is not None else (_configured_provider(client) if allow_ai else None)
     facts, projects, suggestions = _format_answer(plan, contexts, profile)
     mode = "graph"
+    ai_status = "unavailable" if allow_ai else None
     if facts and allow_ai and provider is not None:
         with _provider_budget.lease() as allowed:
             if allowed:
                 try:
                     # No visitor question, conversation or URL is passed to the provider.
-                    ids = provider(plan["intent"], facts)
-                    if (isinstance(ids, list) and 1 <= len(ids) <= min(10, len(facts))
+                    ranking = provider(plan["intent"], facts)
+                    status = ranking.get("status") if isinstance(ranking, dict) else "mock"
+                    ids = ranking.get("ids") if isinstance(ranking, dict) else ranking
+                    if status == "limited":
+                        ai_status = "limited"
+                    if (status in {"ranked", "mock"} and isinstance(ids, list) and 1 <= len(ids) <= min(10, len(facts))
                             and all(type(i) is int and 0 <= i < len(facts) for i in ids)
                             and len(set(ids)) == len(ids)):
                         # Preserve every retrieved boundary/attribution regardless of the model's selection.
                         facts = [facts[i] for i in [*ids, *(j for j in range(len(facts)) if j not in ids)]]
-                        mode = "ai"
+                        mode = "ai" if status == "ranked" else "graph"
+                        ai_status = None if status == "ranked" else "mock"
                 except Exception:
                     pass
+            else:
+                ai_status = "limited"
     return {
         "revision": revision, "answer": "\n\n".join(row["text"] for row in facts) if facts else UNSUPPORTED,
-        "mode": mode, "projects": projects, "sourceIds": list(dict.fromkeys(id for row in facts for id in row["sources"]))[:28],
+        "mode": mode, "ai_status": ai_status, "projects": projects, "sourceIds": list(dict.fromkeys(id for row in facts for id in row["sources"]))[:28],
         "suggestions": suggestions, "topics": [row["id"] for row in plan["topics"]] if facts else [],
     }

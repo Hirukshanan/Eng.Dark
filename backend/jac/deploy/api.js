@@ -88,6 +88,7 @@ async function serve(r) {
     }
     if (!valid(body, schemas[operation])) return json(r, 400, { error: 'invalid_request' });
 
+    if (operation === "ask_darkx" && body.allow_ai === true) body.client = r.variables.remote_addr;
     try {
         const result = await readJac(r, operation, body);
         if (result) return json(r, 200, { ok: true, data: { result } });
