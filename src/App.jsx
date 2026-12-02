@@ -70,7 +70,7 @@ function App() {
           <Route path="/skills" element={<Suspense fallback={<main className="home"><p>Loading skills…</p></main>}><Skills mode={mode} /></Suspense>} />
           <Route path="/awards" element={<Awards />} />
           <Route path="/gallery" element={<Gallery />} />
-          <Route path="/darkx" element={<DarkX />} />
+          <Route path="/darkx" element={<DarkX mode={mode} />} />
           <Route path="/contact" element={<Contact />} />
           <Route
             path="/projects/:id"

@@ -1,9 +1,148 @@
-function DarkX() {
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowDown, ArrowRight, ArrowUpRight, BrainCircuit, Copy, Network, RotateCcw, Send, Square, Trash2 } from 'lucide-react';
+import { askDarkX, questionLimit, startingQuestions } from '../lib/darkx';
+import './DarkX.css';
+
+const modeNames = { graph: 'Graph Mode', static: 'Static Mode', ai: 'AI Mode' };
+
+function Sources({ sources }) {
+  if (!sources.length) return null;
+  return <details className="dx-sources">
+    <summary>Sources <span>{sources.length}</span></summary>
+    <ul>{sources.map(source => <li key={source.url}>
+      {source.url.startsWith('#/') ? <Link to={source.url.slice(1)}>{source.label}</Link>
+        : <a href={source.url} target="_blank" rel="noreferrer">{source.label} <ArrowUpRight size={13} aria-hidden="true" /></a>}
+    </li>)}</ul>
+  </details>;
+}
+
+function Answer({ result }) {
+  const [copied, setCopied] = useState('');
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(result.answer);
+      setCopied('Copied');
+    } catch {
+      setCopied('Copy unavailable. Select the answer text to copy it.');
+    }
+  }
+  return <article className="dx-answer">
+    <header><span><BrainCircuit size={16} aria-hidden="true" /> DarkX</span><small>{modeNames[result.mode]}</small></header>
+    {result.answer.split('\n\n').map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+    {!!result.projects.length && <div className="dx-projects" aria-label="Connected project evidence">
+      {result.projects.map(project => <Link to={project.route} key={project.id}><Network size={15} aria-hidden="true" /> {project.name} <ArrowUpRight size={13} aria-hidden="true" /></Link>)}
+    </div>}
+    <div className="dx-answer-tools">
+      <Sources sources={result.sources} />
+      <button type="button" onClick={copy}><Copy size={14} aria-hidden="true" /> Copy answer</button>
+    </div>
+    {copied && <span className="dx-note" role="status">{copied}</span>}
+  </article>;
+}
+
+export default function DarkX({ mode }) {
+  const [question, setQuestion] = useState('');
+  const [messages, setMessages] = useState([]);
+  const [pending, setPending] = useState(false);
+  const [allowAi, setAllowAi] = useState(false);
+  const controller = useRef(null);
+  const input = useRef(null);
+  const latest = [...messages].reverse().find(message => message.result)?.result;
+  const suggestions = latest?.suggestions.length ? latest.suggestions : startingQuestions;
+
+  useEffect(() => () => controller.current?.abort(), []);
+
+  async function submit(value, retry = false) {
+    const text = value.trim();
+    if (controller.current || !text || text.length > questionLimit) return;
+    const request = new AbortController();
+    controller.current = request;
+    const row = { question: text, id: crypto.randomUUID() };
+    setMessages(current => [...(retry ? current.slice(0, -1) : current).slice(-19), row]);
+    setQuestion('');
+    setPending(true);
+    try {
+      const result = await askDarkX(text, latest?.topics ?? [], request.signal, allowAi);
+      if (!request.signal.aborted) setMessages(current => current.map(item => item.id === row.id ? { ...item, result } : item));
+    } catch {
+      if (!request.signal.aborted) setMessages(current => current.map(item => item.id === row.id ? { ...item, issue: 'The portfolio evidence could not be loaded. Try again.' } : item));
+    } finally {
+      if (controller.current === request) {
+        controller.current = null;
+        setPending(false);
+      }
+    }
+  }
+
+  function stop() {
+    controller.current?.abort();
+    controller.current = null;
+    setPending(false);
+    setMessages(current => current.map(item => item.result || item.issue ? item : { ...item, issue: 'Request stopped.' }));
+    input.current?.focus();
+  }
+
+  function clear() {
+    stop();
+    setMessages([]);
+    setQuestion('');
+  }
+
   return (
-    <main className="home">
-      <h1>DarkX</h1>
+    <main className={`dx-page${mode === 'experience' ? ' dx-page--experience' : ''}`}>
+      <header className="dx-header">
+        <div className="dx-core" aria-hidden="true"><BrainCircuit size={34} strokeWidth={1.5} /></div>
+        <div><span className="dx-kicker">Portfolio knowledge assistant</span><h1>DarkX</h1>
+          <p>Explore engineering work, technical skills and the evidence behind them.</p></div>
+      </header>
+
+      <section className="dx-console" aria-label="DarkX conversation">
+        <header className="dx-toolbar">
+          <p className="dx-mode"><span aria-hidden="true" />{latest ? modeNames[latest.mode] : 'Ready to search'}</p>
+          <button type="button" onClick={clear} disabled={!messages.length}><Trash2 size={15} aria-hidden="true" /> Clear conversation</button>
+        </header>
+        {!messages.length && <div className="dx-welcome">
+          <h2>Ask about the portfolio</h2>
+          <p>Answers draw on the published project showcases and skills network.</p>
+        </div>}
+        <div className="dx-transcript" role="log" aria-label="Messages" aria-live="polite">
+          {messages.map((message, i) => <div className="dx-turn" key={message.id}>
+            <p className="dx-question"><span className="dx-sr">Your question: </span>{message.question}</p>
+            {message.result ? <Answer result={message.result} />
+              : message.issue ? <div className="dx-issue"><p>{message.issue}</p>
+                {i === messages.length - 1 && <button type="button" disabled={pending} onClick={() => submit(message.question, true)}><RotateCcw size={14} aria-hidden="true" /> Retry</button>}
+              </div> : <p className="dx-pending" role="status">Retrieving portfolio evidence…</p>}
+          </div>)}
+        </div>
+        {!pending && <div className="dx-suggestions" aria-label="Suggested questions">
+          {suggestions.map(suggestion => <button type="button" key={suggestion} onClick={() => { submit(suggestion); input.current?.focus(); }}>
+            <span>{suggestion}</span><ArrowRight size={15} aria-hidden="true" />
+          </button>)}
+        </div>}
+        <form className="dx-form" onSubmit={event => { event.preventDefault(); submit(question); }}>
+          <label htmlFor="darkx-question">Your question</label>
+          <div className="dx-composer">
+            <textarea id="darkx-question" ref={input} value={question} rows={2} maxLength={questionLimit}
+              placeholder="Ask about a project, skill or piece of evidence"
+              onChange={event => setQuestion(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  submit(question);
+                }
+              }} />
+            {pending ? <button type="button" onClick={stop}><Square size={16} aria-hidden="true" /> Stop</button>
+              : <button type="submit" disabled={!question.trim()}><Send size={16} aria-hidden="true" /> Send</button>}
+          </div>
+          <details className="dx-options"><summary>Privacy and AI options</summary>
+            <p>Messages stay in this page session. Live requests send your question to the portfolio backend.</p>
+            <label><input type="checkbox" checked={allowAi} onChange={event => setAllowAi(event.target.checked)} /> Allow optional AI-assisted ordering</label>
+            <p>If a provider is configured, it may process selected public portfolio facts and the inferred question category. Your message and conversation are excluded from that provider request.</p>
+          </details>
+        </form>
+      </section>
+      <a className="dx-jump" href="#darkx-question" onClick={event => { event.preventDefault(); input.current?.focus(); }}><ArrowDown size={14} aria-hidden="true" /> Go to question input</a>
     </main>
   );
 }
-
-export default DarkX;

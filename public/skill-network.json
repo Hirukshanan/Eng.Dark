@@ -1,5 +1,5 @@
 {
-  "revision": 34130800320703,
+  "revision": 263357530703319,
   "nodes": [
     {
       "id": "languages",
@@ -66,6 +66,53 @@
       "kind": "project",
       "name": "Riven",
       "description": "A competitor price monitoring platform designed to help small online retailers monitor competitor product prices and availability.",
+      "overview": "Riven helps small online retailers monitor competitor prices and availability, identify offers for matching products, and review historical price observations. Development is ongoing on this four-member software engineering project.",
+      "role": "Backend Developer",
+      "technologies": [
+        "React",
+        "Vite",
+        "TypeScript",
+        "Node.js",
+        "Fastify",
+        "Better Auth",
+        "PostgreSQL",
+        "Chrome Extension",
+        "Manifest V3",
+        "Vitest",
+        "Playwright",
+        "Docker",
+        "Caddy",
+        "GitHub Actions"
+      ],
+      "architecture": "Architectural representation of one application with a modular Node.js backend. This diagram shows documented connections and has no live telemetry.",
+      "verification": "",
+      "limitations": [
+        "The API saves per-product scheduling settings. Automatic per-product background collection workers are still incomplete.",
+        "Shared cross-retailer listing readings, eBay collection, automated alerts, billing, and public registration remain pending.",
+        "The screenshots show seeded demo observations. Live marketplace collection requires separate verification."
+      ],
+      "features": [
+        {
+          "title": "Authentication and private workspaces",
+          "description": "Retailers sign in through team-provisioned accounts and access their own product and offer data."
+        },
+        {
+          "title": "Searchable product catalog",
+          "description": "Retailers can search their products, manage listings, and enter their own prices for comparison."
+        },
+        {
+          "title": "Offer discovery and match review",
+          "description": "Discover candidate offers and review them as confirmed, unverified, or mismatched. Lowest and average comparisons use confirmed matches only."
+        },
+        {
+          "title": "Price history and stock states",
+          "description": "Review historical observations for each offer. The interface shows unavailable prices and unknown stock explicitly and leaves chart gaps when a price is missing."
+        },
+        {
+          "title": "Amazon collection through Chrome",
+          "description": "The Manifest V3 extension can submit observation data from supported Amazon product pages a retailer visits. Available fields depend on the page and its current state."
+        }
+      ],
       "status": "In Development",
       "repository": "https://github.com/st4rk-7/Riven",
       "route": "/projects/riven"
@@ -94,6 +141,33 @@
           "description": "Spend Tide Shards in the Store and compare, equip and upgrade gear in the Armory. Equipment and quest progress carry through saves."
         }
       ],
+      "overview": "Guide Aru across a cursed island, track the guardians to recover three seal fragments, and restore the Forgotten Tidewarden Shrine. The trail leads through Ancient Grove and into the eastern cave for the Cursed Bear encounter.",
+      "technologies": [
+        "Godot 4.7.2",
+        "GDScript",
+        "Android"
+      ],
+      "architecture": "",
+      "verification": "",
+      "limitations": [],
+      "features": [
+        {
+          "title": "Sword combat",
+          "description": "Chain light attacks, spend stamina on heavy strikes or dodges, and unleash Spirit Burst when the Spirit meter fills."
+        },
+        {
+          "title": "Guardian hunts and shrine seals",
+          "description": "Track the guardians in any order, recover their fragments and fit them into the shrine sockets to light the central beacon."
+        },
+        {
+          "title": "Landscape touch controls",
+          "description": "Move with the virtual joystick, swipe to look around, and use dedicated controls for attacks, potions and navigation."
+        },
+        {
+          "title": "Equipment and upgrades",
+          "description": "Spend Tide Shards in the Store and compare, equip and upgrade gear in the Armory. Equipment and quest progress carry through saves."
+        }
+      ],
       "status": "Playable Chapter I",
       "repository": "https://github.com/Hirukshanan/veil-of-veyra",
       "route": "/projects/veil-of-veyra"
@@ -103,6 +177,62 @@
       "kind": "project",
       "name": "TaskFlow Pro",
       "description": "A collaborative engineering workspace that transforms GitHub repository analysis into actionable engineering insights, project tasks, recommendations and deployment preparation.",
+      "overview": "TaskFlow Pro is a collaborative engineering workspace that translates GitHub repository analysis into actionable engineering insights, recommendations, project tasks, and deployment guidance. The two-member team is actively developing the project.",
+      "technologies": [
+        "Next.js",
+        "React",
+        "Java 25",
+        "Spring Boot",
+        "PostgreSQL",
+        "Flyway migrations",
+        "JWT authentication",
+        "Spring Data JPA for accounts",
+        "JdbcTemplate for workspace data",
+        "GitHub metadata and source evidence",
+        "Optional Ollama",
+        "Docker",
+        "Docker Compose",
+        "Jenkins",
+        "Next.js App Router",
+        "Flyway",
+        "Docker and Docker Compose",
+        "JWT Authentication",
+        "GitHub API",
+        "Optional Ollama integration"
+      ],
+      "architecture": "A Next.js frontend uses one modular Spring Boot backend and a shared PostgreSQL database. This diagram represents application dependencies and request paths.",
+      "verification": "",
+      "limitations": [
+        "Implemented scope includes workspace and task management, team collaboration, repository analysis, and Dockerization.",
+        "Real Ollama responses, automated release execution, an end-to-end Jenkins run, Docker Hub publication, and actual deployment remain unverified.",
+        "Coverage measurement, CVE scanning, and cloud provisioning are outside the verified implementation. Deployment advisory and generated configurations support planning and static review."
+      ],
+      "features": [
+        {
+          "title": "Personal and team workspaces",
+          "description": "Keep personal records private, share projects within teams, and accept invitations in the app."
+        },
+        {
+          "title": "Projects and task boards",
+          "description": "Organize repository follow-ups by project, assign tasks within the workspace, and track their status."
+        },
+        {
+          "title": "Repository reports and engineering evidence",
+          "description": "Save GitHub analysis and review detected practices, dependency samples, code-health signals, and available GitHub activity."
+        },
+        {
+          "title": "Prioritized recommendations and guides",
+          "description": "Use repository evidence to generate an engineering roadmap with saved implementation guides and manually tracked steps."
+        },
+        {
+          "title": "Delivery configuration drafts",
+          "description": "Generate and statically check workflows and module Dockerfiles. Save deployment advisories for review."
+        },
+        {
+          "title": "Saved assistant conversations",
+          "description": "The captured assistant uses rules-based guidance. Optional Ollama integration exists, and real model responses remain unverified."
+        }
+      ],
       "status": "In Development",
       "repository": "https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker",
       "route": "/projects/taskflow-pro"
@@ -113,6 +243,47 @@
       "name": "Valluvam",
       "description": "A bilingual nonprofit website and content management platform built as an individual university project and provided to Valluvam free of charge.",
       "ownership": "solo",
+      "overview": "Valluvam is a bilingual website and administration platform for a local nonprofit. It grew out of my university Web Application Development coursework and gives staff a place to publish activities and manage community enquiries.",
+      "role": "Solo Full-Stack Developer",
+      "technologies": [
+        "React 19",
+        "Vite",
+        "React Router",
+        "Tailwind CSS",
+        "Node.js",
+        "Express.js",
+        "REST API",
+        "MongoDB",
+        "Mongoose",
+        "JWT",
+        "bcrypt",
+        "Helmet",
+        "Rate limiting",
+        "Input validation",
+        "Cloudinary",
+        "Cloudflare Turnstile",
+        "Netlify",
+        "Netlify Functions",
+        "React"
+      ],
+      "architecture": "A MERN full-stack application with one modular REST backend.",
+      "verification": "The committed suite passed 35 of 35 API checks using an isolated local MongoDB database and a Turnstile test double.",
+      "limitations": [
+        "The audited CORS callback accepts origins beyond its allowlist. Enforcing the intended origin policy is a potential hardening step.",
+        "The client stores Bearer tokens in local storage. Session storage and token exposure merit review as part of future hardening.",
+        "Live Cloudinary uploads and live Turnstile verification were outside the local audit.",
+        "Support is informational. The audited implementation has no online payment processing."
+      ],
+      "features": [
+        {
+          "title": "Public website",
+          "description": "Home, About and Our Work introduce the nonprofit. Visitors can browse events and albums, volunteer, explore support options or send an enquiry. The responsive interface supports English and Tamil, and staff-authored content stays in its original language."
+        },
+        {
+          "title": "Administration and publishing",
+          "description": "The protected dashboard shows counts and recent activity. Staff manage event drafts and publication, album covers and photos, team profiles, support options and settings. Applications and messages have dedicated review screens."
+        }
+      ],
       "status": "Live Website",
       "repository": "https://github.com/Hirukshanan/Valluvam",
       "route": "/projects/valluvam"
@@ -122,6 +293,31 @@
       "kind": "project",
       "name": "BidNet",
       "description": "A real-time Java auction application with concurrent bids, live updates and a Swing desktop client.",
+      "overview": "BidNet is a Java-based real-time auction system that accepts concurrent bids, broadcasts live auction state and announces the winner at a server-controlled deadline. Developed as a university Network Programming project, it combines TCP communication, UDP server discovery, multithreading and a Swing desktop interface.",
+      "role": "Networking and Swing Client Developer",
+      "technologies": [
+        "Java 21",
+        "Java Swing",
+        "TCP sockets",
+        "UDP sockets",
+        "Java virtual threads",
+        "Jackson",
+        "Maven",
+        "JUnit 5",
+        "GitHub Actions",
+        "UDP discovery",
+        "Swing",
+        "Virtual threads"
+      ],
+      "architecture": "A central Java server coordinates the auction. TCP carries the live session and UDP helps Swing clients find the server.",
+      "verification": "Offline Maven verify passed 53 tests with zero failures, errors or skips and built a runnable JAR. Shading emitted duplicate metadata warnings.",
+      "limitations": [
+        "Three-computer LAN verification remains pending. No production deployment has been verified.",
+        "Auction state lives in memory and resets on restart. The clients have no auction creation interface or item catalog.",
+        "TCP traffic is plaintext. There are no authenticated accounts. Bidder identities are connection-bound, and reconnecting requires joining again.",
+        "The protocol has no application-level heartbeat. A silently lost network path depends on OS detection and subsequent socket activity."
+      ],
+      "features": [],
       "status": "Locally verified auction application",
       "repository": "https://github.com/Hirukshanan/BidNet-RealTime-Auction",
       "route": "/projects/bidnet"
@@ -131,6 +327,30 @@
       "kind": "project",
       "name": "Warrio",
       "description": "On-device receipt recognition and editable warranty registration for Android.",
+      "overview": "Warrio is an Android application under development for organizing products, receipts and warranty information. It integrates on-device text recognition with a structured product review workflow, allowing users to extract receipt information, correct suggested fields and register warranty records.",
+      "role": "Android Developer — Receipt Processing, OCR & CI",
+      "technologies": [
+        "Kotlin",
+        "Jetpack Compose",
+        "Material 3",
+        "Navigation Compose",
+        "AndroidX ViewModel",
+        "Google ML Kit Text Recognition",
+        "Android Photo Picker",
+        "Gradle",
+        "JUnit 4",
+        "GitHub Actions",
+        "ML Kit",
+        "OCR"
+      ],
+      "architecture": "Recognition reads Latin-script text. Parsing suggests labelled fields. The user reviews the suggestions before registering a session record.",
+      "verification": "The audited main revision passed 44 unit tests and the receipt-review revision passed 37. Both debug APK builds succeeded. Android lint was blocked by a missing offline dependency.",
+      "limitations": [
+        "The Android UI is in active development. Authentication uses a local fake repository and the audited wallet stores records for the current session only.",
+        "Audited main has no in-app camera capture, durable storage, search, filtering, expiry tracking or scheduled reminders.",
+        "Claims are local prototype records. Physical-device behavior and OCR accuracy metrics remain unverified."
+      ],
+      "features": [],
       "status": "In Development",
       "repository": "https://github.com/Hirukshanan/warrio-mobile-app",
       "route": "/projects/warrio"
@@ -141,6 +361,47 @@
       "name": "PriceWise",
       "description": "PriceWise is a responsive Vue and TypeScript frontend for browsing a sample product catalog, comparing simulated retailer offers, and saving favourites and price targets locally.",
       "ownership": "solo",
+      "overview": "PriceWise is a responsive Vue and TypeScript frontend for browsing a sample product catalog, comparing simulated retailer offers, and saving favourites and price targets locally.",
+      "role": "Solo Frontend Developer",
+      "technologies": [
+        "Vue 3.5 Composition API",
+        "TypeScript 5.9",
+        "Vue Router 4",
+        "Vite 7",
+        "Tailwind CSS 4",
+        "Fetch API",
+        "DummyJSON Products API",
+        "Browser localStorage",
+        "Vue 3",
+        "TypeScript",
+        "Vite"
+      ],
+      "architecture": "PriceWise is a client-side Vue single-page application with a static Vite build. Views fetch the DummyJSON sample catalog directly.",
+      "verification": "The PriceWise production build, TypeScript type-check and git diff --check passed. The repository defines no lint or automated test script.",
+      "limitations": [
+        "Retailer offers are simulated. Price Watch evaluates targets on load. Background price tracking and notification delivery are outside the implemented workflow.",
+        "Demo authentication stores credentials in browser storage and is unsuitable for production. The app has no project-owned backend or database.",
+        "Some store buttons and footer links are placeholders. A public deployment remains unverified.",
+        "A catalog network failure can appear as an empty search. Product detail fetch-error handling is incomplete."
+      ],
+      "features": [
+        {
+          "title": "Catalog and discovery",
+          "description": "Browse a responsive grid, search product titles without regard to case, and filter by category."
+        },
+        {
+          "title": "Product details and comparison",
+          "description": "Inspect a product and compare five simulated retailer offers. Recommendations use rating and shipping."
+        },
+        {
+          "title": "Saved products and price targets",
+          "description": "Save favourites, revisit recent comparisons, and edit local price targets. Price Watch checks those targets against sample data when the view loads."
+        },
+        {
+          "title": "Demo account and settings",
+          "description": "Register or sign in locally to access saved items and profile controls. Theme and notification preferences stay in the browser. The prototype does not deliver notifications."
+        }
+      ],
       "status": "Prototype",
       "repository": "https://github.com/Hirukshanan/PriceWise",
       "route": "/projects/pricewise"
@@ -150,6 +411,47 @@
       "kind": "project",
       "name": "FPGA Pong",
       "description": "A collaborative university digital systems project targeting classic Pong in Verilog HDL and VGA. Current milestone: ball engine verified in simulation.",
+      "overview": "FPGA Pong is a four-member university project targeting a hardware implementation of classic Pong in Verilog HDL with VGA output. The verified milestone is my standalone ball engine and its simulation testbench. Board-level integration remains planned.",
+      "role": "Verilog RTL Developer — Member 3, Ball Engine",
+      "technologies": [
+        "Digilent Nexys A7",
+        "Artix-7",
+        "50T or 100T variant unconfirmed",
+        "100 MHz system clock",
+        "640 × 480 VGA",
+        "Verilog HDL",
+        "Vivado 2026.1 documented",
+        "Icarus Verilog",
+        "VCD waveform format",
+        "Artix-7 target",
+        "VCD"
+      ],
+      "architecture": "The ball_engine module is implemented and verified in RTL simulation at the pinned feature revision.",
+      "verification": "The unchanged committed testbench passed in Icarus Verilog. Compiler and simulator both exited 0. The test ended at 10,570 ns of simulated time. The gallery comes from the recorded VCD.",
+      "limitations": [
+        "PR #6 remains open at the audited revision. Review and merge into main are pending.",
+        "RTL side-exit detection, point awarding, score outputs and the post-score serve reset remain pending.",
+        "Top-level integration, VGA timing and rendering, paddle input integration and the game-state FSM remain planned.",
+        "Synthesis, timing closure and physical FPGA deployment remain unverified."
+      ],
+      "features": [
+        {
+          "title": "Frame-gated, signed RTL",
+          "description": "Signed 11-bit coordinates and velocities update on a rising 100 MHz clock edge when frame_tick and game_active are high. Active-high synchronous reset takes priority and restores the initial position and velocity."
+        },
+        {
+          "title": "Ball geometry",
+          "description": "The ball is 8 × 8 pixels. Its initial top-left position is (316, 236) and its initial velocity is (+4, +3) pixels per enabled update. The Y limits are 0 and 472."
+        },
+        {
+          "title": "Paddle overlap",
+          "description": "The default paddles are 8 × 64 pixels at X = 24 and 608. The ball checks the inward faces at X = 32 and 600 using strict vertical overlap after Y is bounded. Edge-only contact is a miss."
+        },
+        {
+          "title": "Four-member team",
+          "description": "Member 1 owns top-level integration and board constraints. Member 2 owns VGA timing and rendering. Member 4 owns button conditioning, paddles and the game-state controller. My role is Member 3, ball engine."
+        }
+      ],
       "status": "Early Development",
       "repository": "https://github.com/diludiludilu/fpga-pong",
       "route": "/projects/fpga-pong"
@@ -160,6 +462,12 @@
       "name": "Eng.Dark",
       "description": "Personal engineering portfolio and skill knowledge graph.",
       "ownership": "solo",
+      "overview": "Personal engineering portfolio and skill knowledge graph.",
+      "technologies": [],
+      "architecture": "",
+      "verification": "",
+      "limitations": [],
+      "features": [],
       "status": "Portfolio",
       "repository": "https://github.com/Hirukshanan/Eng.Dark",
       "route": "/skills"
@@ -2648,5 +2956,91 @@
       "kind": "belongs-to",
       "classification": ""
     }
-  ]
+  ],
+  "assistant": {
+    "profile": {
+      "role": "Computer Engineering Undergraduate",
+      "university": "University of Ruhuna",
+      "degree": "BSc in Computer Engineering",
+      "openToWork": true
+    },
+    "aliases": {
+      "riven": [
+        "retailer isolation"
+      ],
+      "veil-of-veyra": [
+        "veyra",
+        "chapter i"
+      ],
+      "taskflow-pro": [
+        "taskflow",
+        "task flow"
+      ],
+      "fpga-pong": [
+        "pong",
+        "ball engine"
+      ],
+      "eng-dark": [
+        "engdark",
+        "portfolio graph"
+      ],
+      "backend": [
+        "server side",
+        "backend experience",
+        "backend development"
+      ],
+      "mobile": [
+        "mobile development",
+        "mobile experience"
+      ],
+      "networking": [
+        "networking experience",
+        "concurrency"
+      ],
+      "frontend": [
+        "frontend experience",
+        "frontend development"
+      ],
+      "docker": [
+        "docker",
+        "dockerfiles",
+        "containerization",
+        "containers"
+      ],
+      "ocr": [
+        "ocr",
+        "receipt scanning",
+        "text recognition"
+      ],
+      "auction": [
+        "competing bids",
+        "concurrent bids",
+        "concurrent bidding",
+        "atomic bidding"
+      ],
+      "auth": [
+        "sign in",
+        "login",
+        "session authentication"
+      ],
+      "isolation": [
+        "tenant isolation",
+        "data scoping"
+      ],
+      "verilog": [
+        "rtl"
+      ],
+      "postgresql": [
+        "postgres"
+      ],
+      "vue": [
+        "vue js",
+        "vuejs"
+      ],
+      "ci": [
+        "ci cd",
+        "automated testing"
+      ]
+    }
+  }
 }

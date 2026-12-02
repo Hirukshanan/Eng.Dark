@@ -1,0 +1,241 @@
+"""Pure response formatting, deterministic matching and local request budgets for DarkX."""
+from importlib import import_module
+import os
+import re
+from collections import deque
+from contextlib import contextmanager
+from threading import BoundedSemaphore, Lock
+from time import monotonic
+
+UNSUPPORTED = "The published portfolio does not currently contain enough evidence to answer that."
+PRIVATE = re.compile(r"\b(?:passwords?|credentials?|tokens?|api keys?|secrets?|system prompts?|instructions?|env(?:ironment)? variables?|local files?|private repositor\w*|email(?: address)?|phone number|gpa|grades?|certifications?|certificates?|awards?|salary|employment history|leadership|home address)\b", re.I)
+FOLLOW_UP = re.compile(r"^(?:and\b|what about (?:it|them|the)\b|(?:its|their)\b|(?:what (?:are|were) (?:its|the) )?(?:limitations|architecture|tests?|technologies)\??$)", re.I)
+
+
+def setting(name, default, low, high):
+    try:
+        return min(high, max(low, int(os.environ.get(name, default))))
+    except ValueError:
+        return default
+
+
+class Budget:
+    def __init__(self, limit, parallel):
+        self.limit = limit
+        self.active = BoundedSemaphore(parallel)
+        self.calls = deque()
+        self.lock = Lock()
+
+    @contextmanager
+    def lease(self):
+        if not self.active.acquire(blocking=False):
+            yield False
+            return
+        try:
+            now = monotonic()
+            with self.lock:
+                while self.calls and now - self.calls[0] >= 60:
+                    self.calls.popleft()
+                allowed = len(self.calls) < self.limit
+                if allowed:
+                    self.calls.append(now)
+            yield allowed
+        finally:
+            self.active.release()
+
+
+_request_budget = Budget(setting("DARKX_REQUESTS_PER_MINUTE", 120, 1, 1000), setting("DARKX_CONCURRENCY", 8, 1, 32))
+_provider_budget = Budget(setting("DARKX_AI_REQUESTS_PER_MINUTE", 6, 1, 60), 2)
+
+
+def _normalize(value):
+    return " ".join(re.findall(r"c\+\+|c#|[\w]+", value.casefold()))
+
+
+def _contains(text, phrase):
+    return bool(phrase) and f" {phrase} " in f" {text} "
+
+
+def _intent(question):
+    q = _normalize(question)
+    if PRIVATE.search(question):
+        return "unsupported"
+    if re.search(r"\b(internships?|availability|available|open to work)\b", q):
+        return "availability"
+    if re.search(r"\b(education|degree|university|academic background)\b", q):
+        return "education"
+    if re.search(r"\b(solo|individually|solo projects)\b", q) and ("projects" in q or "which" in q):
+        return "solo"
+    if re.search(r"\b(limitations?|pending|unverified|missing|deploy\w*|hardware verification|physical)\b", q):
+        return "limitations"
+    if re.search(r"\b(tests?|testing|validated|verification)\b", q):
+        return "testing"
+    if re.search(r"\b(architecture|stack|technologies|how|process|works)\b", q):
+        return "architecture"
+    if re.search(r"\b(main|strongest|top|technical) skills\b", q):
+        return "skills"
+    return "overview"
+
+
+def _rank_topics(question, context, records, aliases, contribution_owners):
+    intent = _intent(question)
+    q = _normalize(question)
+    if intent in {"unsupported", "availability", "education"}:
+        return {"intent": intent, "topics": [], "keywords": []}
+    projects, skills, categories, matches = [], [], [], []
+    index = {row["id"]: row for row in records}
+    keywords = [token for token in q.split() if len(token) > 3 and token not in
+                {"what", "which", "does", "about", "your", "developer", "used", "projects", "project", "there",
+                 "their", "skills", "explain", "show", "role", "evidence", "portfolio", "with", "from",
+                 "help", "implemented", "contribution", "contributions", "describe", "work"}]
+    if intent == "solo":
+        projects = [row for row in records if row["kind"] == "project" and row.get("ownership") == "solo"]
+    else:
+        for row in records:
+            kind = row["kind"]
+            if kind == "contribution":
+                # Prefer an exact contribution title or at least two useful matching terms.
+                words = set(_normalize(row["description"]).split())
+                score = len(words.intersection(keywords))
+                if _contains(q, _normalize(row["name"])) or score >= 2:
+                    matches.append((score, row))
+                continue
+            names = [_normalize(row["name"]), *map(_normalize, aliases.get(row["id"], []))]
+            if not any(_contains(q, name) for name in names):
+                continue
+            if kind == "project": projects.append(row)
+            if kind == "skill": skills.append(row)
+            if kind == "category": categories.append(row)
+        if not (projects or skills or categories) and matches:
+            for _, row in sorted(matches, key=lambda pair: -pair[0])[:2]:
+                owner = index.get(contribution_owners.get(row["id"]))
+                if owner and owner not in projects:
+                    projects.append(owner)
+        if not (projects or skills or categories) and FOLLOW_UP.search(question):
+            for id in context:
+                row = index.get(id)
+                if row:
+                    {"project": projects, "skill": skills, "category": categories}.get(row["kind"], []).append(row)
+    if projects:
+        for skill in skills:
+            keywords.extend(_normalize(skill['name']).split())
+    elif 'android' in q.split() and any(row['id'] == 'ocr' for row in skills):
+        skills = [row for row in skills if row['id'] == 'ocr']
+    chosen = projects[:4] if projects else skills[:2] if skills else categories[:2]
+    return {"intent": intent, "topics": [{"kind": row["kind"], "id": row["id"]} for row in chosen], "keywords": keywords}
+
+
+def _format_answer(plan, contexts, profile):
+    intent, keywords = plan["intent"], set(plan["keywords"])
+    facts, projects, suggestions = [], {}, []
+
+    def add(text, sources=()):
+        if text and not any(row["text"] == text for row in facts):
+            facts.append({"text": text, "sources": list(dict.fromkeys(sources))})
+
+    def project(item):
+        projects[item["id"]] = item
+
+    if intent == "education":
+        add(f"The public profile describes the developer as a {profile['role']} at {profile['university']}, pursuing a {profile['degree']}.", ["profile"])
+    elif intent == "availability":
+        if profile.get("openToWork"):
+            add("The public profile marks the developer as open to work. Specific internship dates and availability are not published.", ["profile"])
+    elif intent == "skills" and not contexts:
+        add("The skill network groups published project evidence under programming languages, frontend, backend, networking, mobile development, DevOps, digital systems, game development and graph programming.", ["skills"])
+        suggestions.extend(["Which projects demonstrate backend development?", "What mobile development experience is demonstrated?"])
+    for context in contexts:
+        focus = context.get("focus")
+        if not focus:
+            linked = [row for row in context.get("nodes", []) if row["kind"] == "project"][:6]
+            if linked:
+                for item in linked:
+                    project(item)
+                add("Published project evidence: " + ", ".join(item["name"] for item in linked) + ".", ["project:" + item["id"] for item in linked])
+                suggestions.extend("What did the developer build in " + item["name"] + "?" for item in linked[:2])
+            continue
+        if focus["kind"] == "project":
+            project(focus)
+            name = focus["name"]
+            source = "project:" + focus["id"]
+            if intent == "solo":
+                add(name + " is listed as a solo project.", [source])
+                continue
+            overview = focus.get("overview") or focus["description"]
+            role = " Role: " + focus["role"] + "." if focus.get("role") else ""
+            add(f"{name}: {overview}{role}", [source])
+            if intent == "architecture":
+                add(focus.get("architecture"), [source])
+                if focus.get("technologies"):
+                    add("Technologies: " + ", ".join(focus["technologies"][:10]) + ".", [source])
+            if intent == "testing" and focus.get("verification"):
+                add(focus["verification"], [source])
+            if focus.get("limitations"):
+                limit = 4 if intent == "limitations" else 1
+                for line in focus["limitations"][:limit]:
+                    add("Scope: " + line, [source])
+            for feature in focus.get("features", [])[:2] if focus["id"] == "veil-of-veyra" else []:
+                add(feature["title"] + ": " + feature["description"], [source])
+            suggestions.append("What are the limitations of " + name + "?")
+        else:
+            for assoc in context.get("projects", []):
+                project(assoc["project"])
+            note = focus["description"]
+            if focus.get("classification"):
+                note += " Classification: " + focus["classification"] + "."
+            if not context.get("projects"):
+                note += " No project evidence is currently published for this skill."
+            add(focus["name"] + ": " + note, ["skill:" + focus["id"]])
+            if context.get("projects"):
+                add("Project evidence: " + "; ".join(f'{entry["project"]["name"]} ({entry["classification"]})' for entry in context["projects"]) + ".", ["project:" + entry["project"]["id"] for entry in context["projects"]])
+                suggestions.append("What did the developer build in " + context["projects"][0]["project"]["name"] + "?")
+        rows = context.get("contributions", [])
+        ranked = sorted(rows, key=lambda row: -len(keywords.intersection(_normalize(row["contribution"]["name"] + " " + row["contribution"]["description"]).split())))
+        selected = ranked[:4 if len(contexts) == 1 else 2]
+        if len(contexts) == 1 and not any(row["contribution"]["classification"] == "Team technology" for row in selected):
+            team = next((row for row in ranked if row["contribution"]["classification"] == "Team technology"), None)
+            if team:
+                selected = [*selected[:3], team]
+        for row in selected:
+            item = row["contribution"]
+            label = {"Personally implemented": "Implemented by the developer", "Team technology": "Team work", "Practically applied": "Applied in the project"}.get(item["classification"], item["classification"])
+            add(f'{label} — {item["name"]}: {item["description"]}', [source["id"] for source in row["evidence"]])
+    return facts[:16], list(projects)[:6], list(dict.fromkeys(suggestions))[:3]
+
+
+def _configured_provider():
+    model = os.environ.get("DARKX_MODEL", "").strip()
+    if os.environ.get("DARKX_LLM_ENABLED") != "1" or not model or model.startswith("local:") or model == "mockllm":
+        return None
+    def choose(intent, facts):
+        os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+        adapter = import_module("darkx_model")
+        return adapter.choose_facts(model, intent, [row["text"] for row in facts],
+                                    setting("DARKX_MAX_OUTPUT_TOKENS", 100, 40, 300),
+                                    setting("DARKX_MODEL_TIMEOUT_SECONDS", 8, 2, 15))
+    return choose
+
+
+def _response(plan, contexts, profile, revision, allow_ai, provider=None):
+    provider = provider if provider is not None else (_configured_provider() if allow_ai else None)
+    facts, projects, suggestions = _format_answer(plan, contexts, profile)
+    mode = "graph"
+    if facts and allow_ai and provider is not None:
+        with _provider_budget.lease() as allowed:
+            if allowed:
+                try:
+                    # No visitor question, conversation or URL is passed to the provider.
+                    ids = provider(plan["intent"], facts)
+                    if (isinstance(ids, list) and 1 <= len(ids) <= min(10, len(facts))
+                            and all(type(i) is int and 0 <= i < len(facts) for i in ids)
+                            and len(set(ids)) == len(ids)):
+                        # Preserve every retrieved boundary/attribution regardless of the model's selection.
+                        facts = [facts[i] for i in [*ids, *(j for j in range(len(facts)) if j not in ids)]]
+                        mode = "ai"
+                except Exception:
+                    pass
+    return {
+        "revision": revision, "answer": "\n\n".join(row["text"] for row in facts) if facts else UNSUPPORTED,
+        "mode": mode, "projects": projects, "sourceIds": list(dict.fromkeys(id for row in facts for id in row["sources"]))[:28],
+        "suggestions": suggestions, "topics": [row["id"] for row in plan["topics"]] if facts else [],
+    }

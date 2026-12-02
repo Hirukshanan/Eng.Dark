@@ -7,6 +7,7 @@ import { categories, skills } from './curation.mjs';
 const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
 try {
   const { default: portfolio } = await server.ssrLoadModule('/src/data/projects.js');
+  const { default: profile } = await server.ssrLoadModule('/src/data/profile.js');
   const nodes = new Map();
   const edges = new Map();
   const put = node => {
@@ -33,6 +34,13 @@ try {
     put({
       id: project.id, kind: 'project', name: project.title, description: project.description,
       ...(project.ownership === 'solo' ? { ownership: 'solo', ...(project.features && { builtFeatures: project.features }) } : {}),
+      overview: project.overview ?? project.description,
+      ...(project.role && { role: project.role }),
+      technologies: [...new Set([...Object.values(project.caseStudy?.stack ?? {}).flat().filter(value => typeof value === 'string'), ...(project.technologies ?? [])])],
+      architecture: project.caseStudy?.architecture?.summary ?? '',
+      verification: project.caseStudy?.verification?.summary ?? '',
+      limitations: project.caseStudy?.limitations ?? [],
+      features: (project.features ?? project.caseStudy?.features ?? []).map(({ title, description }) => ({ title, description })),
       status: project.status ?? 'Showcase', repository: project.repository, route: project.route ?? '/projects/' + project.id
     });
   }
@@ -75,7 +83,22 @@ try {
     }
   }
   const path = 'public/skill-network.json';
-  const graph = { nodes: [...nodes.values()], edges: [...edges.values()] };
+  const graph = {
+    nodes: [...nodes.values()], edges: [...edges.values()],
+    assistant: {
+      profile: { role: profile.role, university: profile.university, degree: profile.degree, openToWork: profile.openToWork === true },
+      aliases: {
+        'riven': ['retailer isolation'], 'veil-of-veyra': ['veyra', 'chapter i'],
+        'taskflow-pro': ['taskflow', 'task flow'], 'fpga-pong': ['pong', 'ball engine'], 'eng-dark': ['engdark', 'portfolio graph'],
+        'backend': ['server side', 'backend experience', 'backend development'], 'mobile': ['mobile development', 'mobile experience'],
+        'networking': ['networking experience', 'concurrency'], 'frontend': ['frontend experience', 'frontend development'],
+        'docker': ['docker', 'dockerfiles', 'containerization', 'containers'], 'ocr': ['ocr', 'receipt scanning', 'text recognition'],
+        'auction': ['competing bids', 'concurrent bids', 'concurrent bidding', 'atomic bidding'],
+        'auth': ['sign in', 'login', 'session authentication'], 'isolation': ['tenant isolation', 'data scoping'],
+        'verilog': ['rtl'], 'postgresql': ['postgres'], 'vue': ['vue js', 'vuejs'], 'ci': ['ci cd', 'automated testing']
+      }
+    }
+  };
   const revision = parseInt(createHash('sha256').update(JSON.stringify(graph)).digest('hex').slice(0, 12), 16);
   const snapshot = JSON.stringify({ revision, ...graph }, null, 2) + '\n';
   if (process.argv.includes('--check')) assert.equal(await readFile(path, 'utf8'), snapshot, 'Regenerate the skill snapshot');

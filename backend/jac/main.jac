@@ -1,4 +1,5 @@
 import json;
+import darkx_support as _dx;
 import from pathlib { Path }
 
 node Record {
@@ -70,6 +71,7 @@ def _read_snapshot() -> dict[str, any] {
 }
 
 glob graph: KnowledgeBase = _seed_graph(_read_snapshot());
+glob darkx_public: dict[str, any] = (_read_snapshot()["assistant"] as dict[str, any]);
 
 def _error(code: str) -> dict[str, any] {
     return {"revision": graph.revision, "error": code};
@@ -213,6 +215,29 @@ def:pub get_portfolio_context(kind: str, id: str) -> dict[str, any] {
     }
 }
 
+def:pub ask_darkx(question: str, context: list[str] | None = None, allow_ai: bool = False) -> dict[str, any] {
+    topics = context if context is not None else [];
+    if len(question) > 420 or not question.strip() or len(topics) > 4 or any(not _valid(id) for id in topics) {
+        return _error("invalid_question");
+    }
+    with _dx._request_budget.lease() as allowed {
+        if not allowed { return _error("rate_limited"); }
+        records = [entry.data for entry in [graph ->:Catalogued:->][?:Record] if not isinstance(entry, Evidence)];
+        owners: dict[str, str] = {};
+        for p in [graph ->:Catalogued:->][?:Project] {
+            for row in [p ->:HasContribution:->][?:Contribution] {
+                owners[str(row.data["id"])] = str(p.data["id"]);
+            }
+        }
+        plan = _dx._rank_topics(question, topics, records, darkx_public["aliases"], owners);
+        contexts: list[dict[str, any]] = [];
+        for topic in (plan["topics"] as list[dict[str, str]]) {
+            contexts.append(get_portfolio_context(topic["kind"], topic["id"]));
+        }
+        return _dx._response(plan, contexts, darkx_public["profile"], graph.revision, allow_ai) as dict[str, any];
+    }
+    return _error("unavailable");
+}
 test {
     first = _seed_graph(_read_snapshot());
     second = _seed_graph(_read_snapshot());

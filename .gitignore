@@ -26,3 +26,4 @@ dist-ssr
 # Local Jac compiler and runtime files
 .jac/
 .venv/
+__pycache__/

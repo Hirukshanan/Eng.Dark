@@ -12,7 +12,9 @@ python -m venv .venv
 .\.venv\Scripts\jac.exe --version
 .\.venv\Scripts\jac.exe check backend/jac/main.jac
 .\.venv\Scripts\jac.exe test backend/jac/main.jac
-.\.venv\Scripts\jac.exe start backend/jac/main.jac --no_client --port 4242
+Push-Location backend/jac
+..\..\.venv\Scripts\jac.exe start main.jac --no_client --port 4242
+Pop-Location
 ```
 
 In a separate terminal, use `$env:VITE_JAC_API_URL = 'http://127.0.0.1:4242'` and run `npm run dev`. A local `.env.local` file with the same setting also works. The URL is public configuration baked into the browser bundle. Leave it unset for GitHub Pages or any other static-only host.
@@ -45,3 +47,5 @@ The private `EvidenceWalk` follows `DemonstratedBy` edges. Query functions follo
 With Jac running, run `node backend/jac/verify.mjs`. It checks all categories and evidence records against the snapshot, input handling, graph identity across repeated anonymous requests, and anonymous access restrictions. Run the same check after restarting Jac to confirm regeneration. For the site, use `npm run build`, `npm run lint`, and `git diff --check`.
 
 For public hosting, deploy the static portfolio independently of the Jac process. Keep the raw Jac port private. Jac 0.16.7's standalone server binds to all interfaces and sends wildcard CORS headers. Route only the six documented POST operations through an HTTPS reverse proxy, limit request bodies and rates, handle OPTIONS, and replace the upstream CORS header with the agreed frontend origin. Set the frontend's `VITE_JAC_API_URL` to that proxy and rebuild. The static site works before any backend is hosted.
+
+For the portfolio assistant and optional provider setup, see [DarkX](DARKX.md). When enabling DarkX publicly, extend the proxy allowlist and apply the documented request limits.
