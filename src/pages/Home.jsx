@@ -22,7 +22,7 @@ function Home({ mode }) {
           {profile.openToWork && (
             <div className="availability">
               <span className="status-dot" />
-              Open to internships
+              {profile.availabilityLabel}
             </div>
           )}
 

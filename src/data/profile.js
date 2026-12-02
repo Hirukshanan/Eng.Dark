@@ -22,6 +22,8 @@ const profile = {
   ],
 
   openToWork: true,
+  get availabilityLabel() { return this.openToWork ? "Open to internships" : "Currently closed to internship inquiries"; },
+  cvPath: null,
 
   social: {
     github: "https://github.com/Hirukshanan",

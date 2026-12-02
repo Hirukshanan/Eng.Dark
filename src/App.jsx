@@ -71,7 +71,7 @@ function App() {
           <Route path="/awards" element={<Awards />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/darkx" element={<DarkX mode={mode} />} />
-          <Route path="/contact" element={<Contact />} />
+          <Route path="/contact" element={<Contact mode={mode} />} />
           <Route
             path="/projects/:id"
             element={<ProjectDetails mode={mode} />}

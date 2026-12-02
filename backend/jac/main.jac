@@ -1,4 +1,14 @@
 import json;
+import contact_delivery as _contact;
+
+def:pub contact_status() -> dict[str, bool] {
+    return {"enabled": _contact.enabled() as bool};
+}
+
+def:pub send_contact_message(name: str, email: str, category: str, subject: str, message: str, website: str = "") -> dict[str, str] {
+    return _contact.send(name, email, category, subject, message, website) as dict[str, str];
+}
+
 import darkx_support as _dx;
 import from pathlib { Path }
 

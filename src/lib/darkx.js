@@ -38,8 +38,13 @@ function staticAnswer(graph, question, context) {
   let topics = [];
   if (/\b(passwords?|credentials?|tokens?|api keys?|secrets?|system prompts?|instructions?|env(?:ironment)? variables?|local files?|private repositor\w*|email(?: address)?|phone number|gpa|grades?|certifications?|certificates?|awards?|salary|employment history|leadership|home address)\b/.test(q)) {
     // The assistant only answers from the published portfolio.
+  } else if (/\b(cv|resume|résumé|contact|reach|interests?|interested)\b|(?:developer|your|find).*(?:github profile|github$)/.test(q)) {
+    const fact = /\b(cv|resume|résumé)\b/.test(q) ? (profile.cvAvailable ? 'The CV is available on the Contact page.' : 'The CV has not been published yet.')
+      : /interest/.test(q) ? 'Engineering interests include ' + profile.interests.join(', ') + '.'
+      : 'Professional contact channels are listed on the Contact page. The public GitHub profile is ' + profile.github + '.';
+    add(fact, 'contact');
   } else if (/\b(internships?|availability|available|open to work)\b/.test(q)) {
-    if (profile.openToWork) add('The public profile marks the developer as open to work. Specific internship dates and availability are not published.', 'profile');
+    add(profile.availability, 'contact');
   } else if (/\b(education|degree|university|academic background)\b/.test(q)) {
     add(`The developer is a ${profile.role} at ${profile.university}, pursuing a ${profile.degree}.`, 'profile');
   } else {
@@ -111,6 +116,7 @@ function staticAnswer(graph, question, context) {
 
 function resolveAnswer(data, graph) {
   const allowed = new Map([
+    ['contact', { label: 'Contact and availability', url: '#/contact' }],
     ['profile', { label: 'Public profile', url: '#/about' }],
     ['skills', { label: 'Neural Skill Network', url: '#/skills' }]
   ]);

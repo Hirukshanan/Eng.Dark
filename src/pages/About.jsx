@@ -8,6 +8,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 
+import profile from '../data/profile';
 import journey from '../data/about';
 
 const icons = {
@@ -43,7 +44,7 @@ function About({ mode }) {
         </h1>
 
         <p>
-          Every experience shapes the engineer I am becoming.
+          Every experience shapes the engineer I am becoming. {profile.availabilityLabel}.
         </p>
 
       </div>

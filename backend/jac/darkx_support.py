@@ -60,6 +60,8 @@ def _intent(question):
     q = _normalize(question)
     if PRIVATE.search(question):
         return "unsupported"
+    if re.search(r"\b(cv|resume|résumé|contact|reach|interests?|interested)\b|(?:developer|your|find).*(?:github profile|github$)", q):
+        return "cv" if re.search(r"\b(cv|resume|résumé)\b", q) else "interests" if "interest" in q else "contact"
     if re.search(r"\b(internships?|availability|available|open to work)\b", q):
         return "availability"
     if re.search(r"\b(education|degree|university|academic background)\b", q):
@@ -80,7 +82,7 @@ def _intent(question):
 def _rank_topics(question, context, records, aliases, contribution_owners):
     intent = _intent(question)
     q = _normalize(question)
-    if intent in {"unsupported", "availability", "education"}:
+    if intent in {"unsupported", "availability", "education", "cv", "contact", "interests"}:
         return {"intent": intent, "topics": [], "keywords": []}
     projects, skills, categories, matches = [], [], [], []
     index = {row["id"]: row for row in records}
@@ -138,9 +140,14 @@ def _format_answer(plan, contexts, profile):
 
     if intent == "education":
         add(f"The public profile describes the developer as a {profile['role']} at {profile['university']}, pursuing a {profile['degree']}.", ["profile"])
+    elif intent == "cv":
+        add("The CV is available on the Contact page." if profile["cvAvailable"] else "The CV has not been published yet.", ["contact"])
+    elif intent == "interests":
+        add("Engineering interests include " + ", ".join(profile["interests"]) + ".", ["contact"])
+    elif intent == "contact":
+        add("Professional contact channels are listed on the Contact page. The public GitHub profile is " + profile["github"] + ".", ["contact"])
     elif intent == "availability":
-        if profile.get("openToWork"):
-            add("The public profile marks the developer as open to work. Specific internship dates and availability are not published.", ["profile"])
+        add(profile["availability"], ["contact"])
     elif intent == "skills" and not contexts:
         add("The skill network groups published project evidence under programming languages, frontend, backend, networking, mobile development, DevOps, digital systems, game development and graph programming.", ["skills"])
         suggestions.extend(["Which projects demonstrate backend development?", "What mobile development experience is demonstrated?"])

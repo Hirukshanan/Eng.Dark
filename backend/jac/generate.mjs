@@ -86,7 +86,7 @@ try {
   const graph = {
     nodes: [...nodes.values()], edges: [...edges.values()],
     assistant: {
-      profile: { role: profile.role, university: profile.university, degree: profile.degree, openToWork: profile.openToWork === true },
+      profile: { role: profile.role, university: profile.university, degree: profile.degree, openToWork: profile.openToWork === true, availability: profile.availabilityLabel, interests: profile.interests, github: profile.social.github, cvAvailable: Boolean(profile.cvPath) },
       aliases: {
         'riven': ['retailer isolation'], 'veil-of-veyra': ['veyra', 'chapter i'],
         'taskflow-pro': ['taskflow', 'task flow'], 'fpga-pong': ['pong', 'ball engine'], 'eng-dark': ['engdark', 'portfolio graph'],

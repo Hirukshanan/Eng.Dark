@@ -1,5 +1,5 @@
 {
-  "revision": 263357530703319,
+  "revision": 169872426743090,
   "nodes": [
     {
       "id": "languages",
@@ -2962,7 +2962,16 @@
       "role": "Computer Engineering Undergraduate",
       "university": "University of Ruhuna",
       "degree": "BSc in Computer Engineering",
-      "openToWork": true
+      "openToWork": true,
+      "availability": "Open to internships",
+      "interests": [
+        "Software Development",
+        "Artificial Intelligence",
+        "Cybersecurity",
+        "Game Development"
+      ],
+      "github": "https://github.com/Hirukshanan",
+      "cvAvailable": false
     },
     "aliases": {
       "riven": [
