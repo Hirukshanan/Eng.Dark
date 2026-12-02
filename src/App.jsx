@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import ProjectDetails from './pages/ProjectDetails';
 
 import {
@@ -14,13 +14,14 @@ import NeuralField from './components/NeuralField';
 import Home from './pages/Home';
 import About from './pages/About';
 import Projects from './pages/Projects';
-import Skills from './pages/Skills';
 import Awards from './pages/Awards';
 import Gallery from './pages/Gallery';
 import DarkX from './pages/DarkX';
 import Contact from './pages/Contact';
 
 import './App.css';
+
+const Skills = lazy(() => import('./pages/Skills'));
 
 function App() {
 
@@ -66,7 +67,7 @@ function App() {
 
           <Route path="/about" element={<About mode={mode} />} />
           <Route path="/projects" element={<Projects mode={mode} />} />
-          <Route path="/skills" element={<Skills />} />
+          <Route path="/skills" element={<Suspense fallback={<main className="home"><p>Loading skills…</p></main>}><Skills mode={mode} /></Suspense>} />
           <Route path="/awards" element={<Awards />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/darkx" element={<DarkX />} />

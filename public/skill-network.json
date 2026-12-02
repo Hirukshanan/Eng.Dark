@@ -1,0 +1,2598 @@
+{
+  "revision": 69320806430587,
+  "nodes": [
+    {
+      "id": "languages",
+      "kind": "category",
+      "name": "Programming languages",
+      "description": "Languages used in project work."
+    },
+    {
+      "id": "frontend",
+      "kind": "category",
+      "name": "Frontend development",
+      "description": "Interfaces, application state and responsive layouts."
+    },
+    {
+      "id": "backend",
+      "kind": "category",
+      "name": "Backend & databases",
+      "description": "APIs, data models and authorization boundaries."
+    },
+    {
+      "id": "networking",
+      "kind": "category",
+      "name": "Networking & concurrency",
+      "description": "Transport, protocol and client/server behavior."
+    },
+    {
+      "id": "mobile",
+      "kind": "category",
+      "name": "Mobile development",
+      "description": "Android workflows and on-device processing."
+    },
+    {
+      "id": "devops",
+      "kind": "category",
+      "name": "DevOps & verification",
+      "description": "Repeatable builds, automation and tests."
+    },
+    {
+      "id": "digital",
+      "kind": "category",
+      "name": "Digital systems",
+      "description": "Frame-gated RTL and simulation."
+    },
+    {
+      "id": "games",
+      "kind": "category",
+      "name": "Game development",
+      "description": "Gameplay systems and engine development."
+    },
+    {
+      "id": "graphs",
+      "kind": "category",
+      "name": "Graph-based programming",
+      "description": "Typed knowledge graphs and evidence traversal."
+    },
+    {
+      "id": "riven",
+      "kind": "project",
+      "name": "Riven",
+      "description": "A competitor price monitoring platform designed to help small online retailers monitor competitor product prices and availability.",
+      "status": "In Development",
+      "repository": "https://github.com/st4rk-7/Riven",
+      "route": "/projects/riven"
+    },
+    {
+      "id": "veil-of-veyra",
+      "kind": "project",
+      "name": "Veil of Veyra",
+      "description": "A single-player dark fantasy action RPG for Android.",
+      "status": "Playable Chapter I",
+      "repository": "https://github.com/Hirukshanan/veil-of-veyra",
+      "route": "/projects/veil-of-veyra"
+    },
+    {
+      "id": "taskflow-pro",
+      "kind": "project",
+      "name": "TaskFlow Pro",
+      "description": "A collaborative engineering workspace that transforms GitHub repository analysis into actionable engineering insights, project tasks, recommendations and deployment preparation.",
+      "status": "In Development",
+      "repository": "https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker",
+      "route": "/projects/taskflow-pro"
+    },
+    {
+      "id": "valluvam",
+      "kind": "project",
+      "name": "Valluvam — வள்ளுவம்",
+      "description": "A bilingual nonprofit website and content management platform built as an individual university project and provided to Valluvam free of charge.",
+      "status": "Live Website",
+      "repository": "https://github.com/Hirukshanan/Valluvam",
+      "route": "/projects/valluvam"
+    },
+    {
+      "id": "bidnet",
+      "kind": "project",
+      "name": "BidNet",
+      "description": "A real-time Java auction application with concurrent bids, live updates and a Swing desktop client.",
+      "status": "Locally verified auction application",
+      "repository": "https://github.com/Hirukshanan/BidNet-RealTime-Auction",
+      "route": "/projects/bidnet"
+    },
+    {
+      "id": "warrio",
+      "kind": "project",
+      "name": "Warrio",
+      "description": "On-device receipt recognition and editable warranty registration for Android.",
+      "status": "In Development",
+      "repository": "https://github.com/Hirukshanan/warrio-mobile-app",
+      "route": "/projects/warrio"
+    },
+    {
+      "id": "pricewise",
+      "kind": "project",
+      "name": "PriceWise",
+      "description": "PriceWise is a responsive Vue and TypeScript frontend for browsing a sample product catalog, comparing simulated retailer offers, and saving favourites and price targets locally.",
+      "status": "Prototype",
+      "repository": "https://github.com/Hirukshanan/PriceWise",
+      "route": "/projects/pricewise"
+    },
+    {
+      "id": "fpga-pong",
+      "kind": "project",
+      "name": "FPGA Pong",
+      "description": "A collaborative university digital systems project targeting classic Pong in Verilog HDL and VGA. Current milestone: ball engine verified in simulation.",
+      "status": "Early Development",
+      "repository": "https://github.com/diludiludilu/fpga-pong",
+      "route": "/projects/fpga-pong"
+    },
+    {
+      "id": "eng-dark",
+      "kind": "project",
+      "name": "Eng.Dark",
+      "description": "Personal engineering portfolio and skill knowledge graph.",
+      "status": "Portfolio",
+      "repository": "https://github.com/Hirukshanan/Eng.Dark",
+      "route": "/skills"
+    },
+    {
+      "id": "typescript",
+      "kind": "skill",
+      "name": "TypeScript",
+      "description": "Typed product models and reactive interface logic.",
+      "classification": ""
+    },
+    {
+      "id": "pricewise-0",
+      "kind": "contribution",
+      "name": "API integration and reactive catalog",
+      "description": "Integrated DummyJSON with typed product cards, reactive title search and category filtering.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "pricewise-0-evidence-0",
+      "kind": "evidence",
+      "name": "Catalog integration",
+      "url": "https://github.com/Hirukshanan/PriceWise/commit/31a28db",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "pricewise-0-evidence-1",
+      "kind": "evidence",
+      "name": "Filtering improvements",
+      "url": "https://github.com/Hirukshanan/PriceWise/commit/6a81fcd",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "pricewise-1",
+      "kind": "contribution",
+      "name": "Product comparison and shared state",
+      "description": "Built the product comparison screen and shared state for navigation and account flows.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "pricewise-1-evidence-0",
+      "kind": "evidence",
+      "name": "Product comparison",
+      "url": "https://github.com/Hirukshanan/PriceWise/commit/f4b152e",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "pricewise-1-evidence-1",
+      "kind": "evidence",
+      "name": "Shared state",
+      "url": "https://github.com/Hirukshanan/PriceWise/commit/f940fec",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "pricewise-1-evidence-2",
+      "kind": "evidence",
+      "name": "Merged PR #1",
+      "url": "https://github.com/Hirukshanan/PriceWise/pull/1",
+      "evidenceType": "pull request"
+    },
+    {
+      "id": "java",
+      "kind": "skill",
+      "name": "Java",
+      "description": "Socket services and a desktop auction client.",
+      "classification": ""
+    },
+    {
+      "id": "bidnet-0",
+      "kind": "contribution",
+      "name": "TCP foundation",
+      "description": "Implemented the initial TCP server and console connection foundation, with communication tests.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "bidnet-0-evidence-0",
+      "kind": "evidence",
+      "name": "TCP foundation commit",
+      "url": "https://github.com/Hirukshanan/BidNet-RealTime-Auction/commit/82d01ab",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "bidnet-0-evidence-1",
+      "kind": "evidence",
+      "name": "PR #3",
+      "url": "https://github.com/Hirukshanan/BidNet-RealTime-Auction/pull/3",
+      "evidenceType": "pull request"
+    },
+    {
+      "id": "bidnet-1",
+      "kind": "contribution",
+      "name": "Auction networking",
+      "description": "Integrated the team’s auction engine with connection identities, subscriptions, bid routing and live TCP updates.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "bidnet-1-evidence-0",
+      "kind": "evidence",
+      "name": "Auction networking commit",
+      "url": "https://github.com/Hirukshanan/BidNet-RealTime-Auction/commit/e5eeaf0",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "bidnet-1-evidence-1",
+      "kind": "evidence",
+      "name": "PR #11",
+      "url": "https://github.com/Hirukshanan/BidNet-RealTime-Auction/pull/11",
+      "evidenceType": "pull request"
+    },
+    {
+      "id": "bidnet-2",
+      "kind": "contribution",
+      "name": "Swing client and discovery",
+      "description": "Built the desktop client and GUI tests, added UDP discovery and onboarding guidance, and packaged a runnable JAR.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "bidnet-2-evidence-0",
+      "kind": "evidence",
+      "name": "Swing client and packaging",
+      "url": "https://github.com/Hirukshanan/BidNet-RealTime-Auction/commit/c066791",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "bidnet-2-evidence-1",
+      "kind": "evidence",
+      "name": "UDP discovery",
+      "url": "https://github.com/Hirukshanan/BidNet-RealTime-Auction/commit/d3b6743",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "bidnet-2-evidence-2",
+      "kind": "evidence",
+      "name": "PR #15",
+      "url": "https://github.com/Hirukshanan/BidNet-RealTime-Auction/pull/15",
+      "evidenceType": "pull request"
+    },
+    {
+      "id": "kotlin",
+      "kind": "skill",
+      "name": "Kotlin",
+      "description": "Android receipt input, recognition and product review.",
+      "classification": ""
+    },
+    {
+      "id": "warrio-0",
+      "kind": "contribution",
+      "name": "Receipt image input",
+      "description": "Added the wallet entry point, Android Photo Picker and receipt preview.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "warrio-0-evidence-0",
+      "kind": "evidence",
+      "name": "Image input commit",
+      "url": "https://github.com/Hirukshanan/warrio-mobile-app/commit/6f01291",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "warrio-1",
+      "kind": "contribution",
+      "name": "Native OCR and text review",
+      "description": "Integrated bundled ML Kit, bounded image loading and editable output. Handled loading, empty results, failure, retry and cancellation.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "warrio-1-evidence-0",
+      "kind": "evidence",
+      "name": "ML Kit integration",
+      "url": "https://github.com/Hirukshanan/warrio-mobile-app/commit/e940edc",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "warrio-1-evidence-1",
+      "kind": "evidence",
+      "name": "Review and tests",
+      "url": "https://github.com/Hirukshanan/warrio-mobile-app/commit/5c91aec",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "warrio-1-evidence-2",
+      "kind": "evidence",
+      "name": "Merged PR #7",
+      "url": "https://github.com/Hirukshanan/warrio-mobile-app/pull/7",
+      "evidenceType": "pull request"
+    },
+    {
+      "id": "warrio-2",
+      "kind": "contribution",
+      "name": "Receipt-to-wallet integration",
+      "description": "Added labelled-field suggestions to the existing registration form, user confirmation, and tests for ambiguous inputs.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "warrio-2-evidence-0",
+      "kind": "evidence",
+      "name": "Receipt review commit",
+      "url": "https://github.com/Hirukshanan/warrio-mobile-app/commit/34f246094314c49276d0de01b0fd722d6de6545b",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "warrio-2-evidence-1",
+      "kind": "evidence",
+      "name": "Merged PR #9",
+      "url": "https://github.com/Hirukshanan/warrio-mobile-app/pull/9",
+      "evidenceType": "pull request"
+    },
+    {
+      "id": "gdscript",
+      "kind": "skill",
+      "name": "GDScript",
+      "description": "Gameplay scripting for the Android RPG.",
+      "classification": ""
+    },
+    {
+      "id": "veil-of-veyra-gdscript",
+      "kind": "contribution",
+      "name": "Practical project use",
+      "description": "A single-player dark fantasy action RPG for Android.",
+      "classification": "Practically applied"
+    },
+    {
+      "id": "veil-of-veyra-gdscript-evidence-0",
+      "kind": "evidence",
+      "name": "Project showcase",
+      "url": "#/projects/veil-of-veyra",
+      "evidenceType": "portfolio"
+    },
+    {
+      "id": "react",
+      "kind": "skill",
+      "name": "React",
+      "description": "Responsive bilingual public UI and administration surfaces.",
+      "classification": ""
+    },
+    {
+      "id": "valluvam-0",
+      "kind": "contribution",
+      "name": "Public frontend",
+      "description": "Built the public React application, routing, responsive navigation and English and Tamil interface.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "valluvam-0-evidence-0",
+      "kind": "evidence",
+      "name": "Frontend structure",
+      "url": "https://github.com/Hirukshanan/Valluvam/commit/3f86e56",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "valluvam-0-evidence-1",
+      "kind": "evidence",
+      "name": "Mobile navigation",
+      "url": "https://github.com/Hirukshanan/Valluvam/commit/2be5241",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "valluvam-0-evidence-2",
+      "kind": "evidence",
+      "name": "English and Tamil",
+      "url": "https://github.com/Hirukshanan/Valluvam/commit/9043283",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "valluvam-2",
+      "kind": "contribution",
+      "name": "Administration and publishing",
+      "description": "Built the admin shell, database-backed dashboard and interfaces for events and organization settings.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "valluvam-2-evidence-0",
+      "kind": "evidence",
+      "name": "Admin layout",
+      "url": "https://github.com/Hirukshanan/Valluvam/commit/ef1ee93",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "valluvam-2-evidence-1",
+      "kind": "evidence",
+      "name": "Dashboard statistics",
+      "url": "https://github.com/Hirukshanan/Valluvam/commit/a845e50",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "valluvam-2-evidence-2",
+      "kind": "evidence",
+      "name": "Event management",
+      "url": "https://github.com/Hirukshanan/Valluvam/commit/971fb25",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "valluvam-2-evidence-3",
+      "kind": "evidence",
+      "name": "Settings management",
+      "url": "https://github.com/Hirukshanan/Valluvam/commit/3909e26",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "vue",
+      "kind": "skill",
+      "name": "Vue",
+      "description": "Reusable product cards, catalog views and comparison UI.",
+      "classification": ""
+    },
+    {
+      "id": "pricewise-2",
+      "kind": "contribution",
+      "name": "Responsive frontend",
+      "description": "Adapted the catalog cards and navigation for phone-sized screens.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "pricewise-2-evidence-0",
+      "kind": "evidence",
+      "name": "Mobile layout",
+      "url": "https://github.com/Hirukshanan/PriceWise/commit/8cab683",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "reactivity",
+      "kind": "skill",
+      "name": "Reactive state",
+      "description": "Shared browser state for navigation, favourites, history and targets.",
+      "classification": ""
+    },
+    {
+      "id": "pricewise-3",
+      "kind": "contribution",
+      "name": "Favourites, history and local price targets",
+      "description": "Added saved products, recent comparison history and locally persisted target prices.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "pricewise-3-evidence-0",
+      "kind": "evidence",
+      "name": "Favourites",
+      "url": "https://github.com/Hirukshanan/PriceWise/commit/8200b0f",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "pricewise-3-evidence-1",
+      "kind": "evidence",
+      "name": "Comparison history",
+      "url": "https://github.com/Hirukshanan/PriceWise/commit/0f4342c",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "pricewise-3-evidence-2",
+      "kind": "evidence",
+      "name": "Price targets",
+      "url": "https://github.com/Hirukshanan/PriceWise/commit/3033695",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "responsive",
+      "kind": "skill",
+      "name": "Responsive frontend",
+      "description": "Layouts and navigation adapted for small screens.",
+      "classification": ""
+    },
+    {
+      "id": "external-api",
+      "kind": "skill",
+      "name": "External API integration",
+      "description": "Fetched DummyJSON sample data into a searchable catalog.",
+      "classification": ""
+    },
+    {
+      "id": "browser-storage",
+      "kind": "skill",
+      "name": "Browser storage",
+      "description": "Persisted favourites, history, preferences and price targets locally.",
+      "classification": ""
+    },
+    {
+      "id": "tailwind",
+      "kind": "skill",
+      "name": "Tailwind CSS",
+      "description": "Utility styling in the PriceWise frontend.",
+      "classification": ""
+    },
+    {
+      "id": "pricewise-tailwind",
+      "kind": "contribution",
+      "name": "Practical project use",
+      "description": "PriceWise is a responsive Vue and TypeScript frontend for browsing a sample product catalog, comparing simulated retailer offers, and saving favourites and price targets locally.",
+      "classification": "Practically applied"
+    },
+    {
+      "id": "pricewise-tailwind-evidence-0",
+      "kind": "evidence",
+      "name": "Project showcase",
+      "url": "#/projects/pricewise",
+      "evidenceType": "portfolio"
+    },
+    {
+      "id": "rest",
+      "kind": "skill",
+      "name": "REST APIs",
+      "description": "Product, observation and scheduling endpoints plus public content APIs.",
+      "classification": ""
+    },
+    {
+      "id": "riven-0",
+      "kind": "contribution",
+      "name": "Authentication and database engineering",
+      "description": "Integrated Better Auth and session-based authentication for protected backend APIs. Wrote PostgreSQL migrations and implemented retailer-specific authorization. Used composite foreign-key constraints to enforce retailer data isolation in the database. Developed product and observation APIs.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "riven-0-evidence-0",
+      "kind": "evidence",
+      "name": "Authentication and database PR #14",
+      "url": "https://github.com/st4rk-7/Riven/pull/14",
+      "evidenceType": "pull request"
+    },
+    {
+      "id": "riven-1",
+      "kind": "contribution",
+      "name": "Product scheduling",
+      "description": "Per-product scheduling settings, database migration and API implementation. Supported 6-, 12-, and 24-hour settings and pause, with ownership checks and input validation.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "riven-1-evidence-0",
+      "kind": "evidence",
+      "name": "Product scheduling commit",
+      "url": "https://github.com/st4rk-7/Riven/commit/477b683525bef6ae0ddc4fa83c2ea1dd8070d6f5",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "valluvam-1",
+      "kind": "contribution",
+      "name": "Backend and database",
+      "description": "Built the Express backend, Mongoose schemas, and REST APIs for content and submissions.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "valluvam-1-evidence-0",
+      "kind": "evidence",
+      "name": "MongoDB foundation",
+      "url": "https://github.com/Hirukshanan/Valluvam/commit/04f3975",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "valluvam-1-evidence-1",
+      "kind": "evidence",
+      "name": "Events API",
+      "url": "https://github.com/Hirukshanan/Valluvam/commit/2c41f63",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "valluvam-1-evidence-2",
+      "kind": "evidence",
+      "name": "Gallery model and API",
+      "url": "https://github.com/Hirukshanan/Valluvam/commit/0ce6d36",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "auth",
+      "kind": "skill",
+      "name": "Authentication",
+      "description": "Session-based retailer authentication and JWT admin sign-in.",
+      "classification": ""
+    },
+    {
+      "id": "riven-2",
+      "kind": "contribution",
+      "name": "Automated testing",
+      "description": "Wrote browser tests for retailer authentication, session persistence, logout, and retailer data isolation. Integrated Playwright browser automation with GitHub Actions.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "riven-2-evidence-0",
+      "kind": "evidence",
+      "name": "Browser testing PR #45",
+      "url": "https://github.com/st4rk-7/Riven/pull/45",
+      "evidenceType": "pull request"
+    },
+    {
+      "id": "valluvam-3",
+      "kind": "contribution",
+      "name": "Security and deployment",
+      "description": "Implemented JWT admin authentication, rate limiting, security headers and the Netlify Functions adapter.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "valluvam-3-evidence-0",
+      "kind": "evidence",
+      "name": "JWT authentication",
+      "url": "https://github.com/Hirukshanan/Valluvam/commit/007da63",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "valluvam-3-evidence-1",
+      "kind": "evidence",
+      "name": "Login rate limit",
+      "url": "https://github.com/Hirukshanan/Valluvam/commit/a6d50e1",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "valluvam-3-evidence-2",
+      "kind": "evidence",
+      "name": "Helmet headers",
+      "url": "https://github.com/Hirukshanan/Valluvam/commit/23c546e",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "valluvam-3-evidence-3",
+      "kind": "evidence",
+      "name": "Netlify adapter",
+      "url": "https://github.com/Hirukshanan/Valluvam/commit/64ec5be",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "isolation",
+      "kind": "skill",
+      "name": "Data isolation",
+      "description": "Workspace and retailer boundaries enforced in application queries.",
+      "classification": ""
+    },
+    {
+      "id": "taskflow-pro-2",
+      "kind": "contribution",
+      "name": "Personal workspace data isolation",
+      "description": "Scoped private workspace records to the authenticated user.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "taskflow-pro-2-evidence-0",
+      "kind": "evidence",
+      "name": "PR #8",
+      "url": "https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker/pull/8",
+      "evidenceType": "pull request"
+    },
+    {
+      "id": "taskflow-pro-3",
+      "kind": "contribution",
+      "name": "Team workspaces",
+      "description": "Added shared workspaces, invitations, and membership checks.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "taskflow-pro-3-evidence-0",
+      "kind": "evidence",
+      "name": "PR #9",
+      "url": "https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker/pull/9",
+      "evidenceType": "pull request"
+    },
+    {
+      "id": "postgresql",
+      "kind": "skill",
+      "name": "PostgreSQL",
+      "description": "Schema migrations, ownership rules and composite foreign keys.",
+      "classification": ""
+    },
+    {
+      "id": "mongodb",
+      "kind": "skill",
+      "name": "MongoDB",
+      "description": "Mongoose schemas supporting public content and administration.",
+      "classification": ""
+    },
+    {
+      "id": "express",
+      "kind": "skill",
+      "name": "Node.js & Express",
+      "description": "Content and submission APIs for the nonprofit website.",
+      "classification": ""
+    },
+    {
+      "id": "full-stack",
+      "kind": "skill",
+      "name": "Full-stack development",
+      "description": "Built a bilingual nonprofit site and its publishing tools.",
+      "classification": ""
+    },
+    {
+      "id": "workspaces",
+      "kind": "skill",
+      "name": "Workspace management",
+      "description": "Repository analysis, private workspaces and team membership.",
+      "classification": ""
+    },
+    {
+      "id": "taskflow-pro-1",
+      "kind": "contribution",
+      "name": "Repository analysis and workspace management",
+      "description": "Added GitHub repository analysis and workspace project and task management.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "taskflow-pro-1-evidence-0",
+      "kind": "evidence",
+      "name": "PR #6",
+      "url": "https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker/pull/6",
+      "evidenceType": "pull request"
+    },
+    {
+      "id": "tcp",
+      "kind": "skill",
+      "name": "TCP sockets",
+      "description": "Connection identity, bid routing and live server updates.",
+      "classification": ""
+    },
+    {
+      "id": "udp",
+      "kind": "skill",
+      "name": "UDP discovery",
+      "description": "Local auction-server discovery in the Java client.",
+      "classification": ""
+    },
+    {
+      "id": "protocol",
+      "kind": "skill",
+      "name": "Network protocols",
+      "description": "Integrated bid and subscription messages with the team auction engine.",
+      "classification": ""
+    },
+    {
+      "id": "swing",
+      "kind": "skill",
+      "name": "Java Swing",
+      "description": "Desktop auction client, GUI tests and runnable JAR.",
+      "classification": ""
+    },
+    {
+      "id": "virtual-threads",
+      "kind": "skill",
+      "name": "Java virtual threads",
+      "description": "Concurrency mechanism in the collaborative networking stack.",
+      "classification": ""
+    },
+    {
+      "id": "bidnet-virtual-threads",
+      "kind": "contribution",
+      "name": "Collaborative project technology",
+      "description": "Concurrency mechanism in the collaborative networking stack.",
+      "classification": "Team technology"
+    },
+    {
+      "id": "bidnet-virtual-threads-evidence-0",
+      "kind": "evidence",
+      "name": "Project showcase",
+      "url": "#/projects/bidnet",
+      "evidenceType": "portfolio"
+    },
+    {
+      "id": "auction",
+      "kind": "skill",
+      "name": "Concurrent auction engine",
+      "description": "The team implemented atomic bidding and authoritative expiry.",
+      "classification": ""
+    },
+    {
+      "id": "bidnet-team:0",
+      "kind": "contribution",
+      "name": "Ilmam",
+      "description": "Atomic auction engine and authoritative expiry.",
+      "classification": "Team technology"
+    },
+    {
+      "id": "bidnet-team:0-evidence-0",
+      "kind": "evidence",
+      "name": "Engine PR #10",
+      "url": "https://github.com/Hirukshanan/BidNet-RealTime-Auction/pull/10",
+      "evidenceType": "pull request"
+    },
+    {
+      "id": "bidnet-team:0-evidence-1",
+      "kind": "evidence",
+      "name": "Expiry PR #13",
+      "url": "https://github.com/Hirukshanan/BidNet-RealTime-Auction/pull/13",
+      "evidenceType": "pull request"
+    },
+    {
+      "id": "android",
+      "kind": "skill",
+      "name": "Android development",
+      "description": "Receipt workflows in Warrio and landscape Android game work.",
+      "classification": ""
+    },
+    {
+      "id": "veil-of-veyra-android",
+      "kind": "contribution",
+      "name": "Practical project use",
+      "description": "A single-player dark fantasy action RPG for Android.",
+      "classification": "Practically applied"
+    },
+    {
+      "id": "veil-of-veyra-android-evidence-0",
+      "kind": "evidence",
+      "name": "Project showcase",
+      "url": "#/projects/veil-of-veyra",
+      "evidenceType": "portfolio"
+    },
+    {
+      "id": "compose",
+      "kind": "skill",
+      "name": "Jetpack Compose",
+      "description": "Receipt preview, editable OCR output and product review UI.",
+      "classification": ""
+    },
+    {
+      "id": "ocr",
+      "kind": "skill",
+      "name": "ML Kit OCR",
+      "description": "On-device recognition, image bounds and editable text output.",
+      "classification": ""
+    },
+    {
+      "id": "parsing",
+      "kind": "skill",
+      "name": "Receipt parsing",
+      "description": "Label-based suggestions with user review and ambiguity checks.",
+      "classification": ""
+    },
+    {
+      "id": "docker",
+      "kind": "skill",
+      "name": "Docker & containerization",
+      "description": "Backend and frontend Dockerfiles, context exclusions and standalone output.",
+      "classification": ""
+    },
+    {
+      "id": "taskflow-pro-0",
+      "kind": "contribution",
+      "name": "Dockerization",
+      "description": "Added backend and frontend Dockerfiles, build-context exclusions, and Next.js standalone configuration.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "taskflow-pro-0-evidence-0",
+      "kind": "evidence",
+      "name": "Dockerization commit",
+      "url": "https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker/commit/669cbdbc4cb103298aa36821e4929fe22a586566",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "jenkins",
+      "kind": "skill",
+      "name": "Jenkins",
+      "description": "A teammate implemented the TaskFlow Pro pipeline.",
+      "classification": ""
+    },
+    {
+      "id": "taskflow-pro-jenkins",
+      "kind": "contribution",
+      "name": "Collaborative project technology",
+      "description": "A teammate implemented the TaskFlow Pro pipeline.",
+      "classification": "Team technology"
+    },
+    {
+      "id": "taskflow-pro-jenkins-evidence-0",
+      "kind": "evidence",
+      "name": "Project showcase",
+      "url": "#/projects/taskflow-pro",
+      "evidenceType": "portfolio"
+    },
+    {
+      "id": "ci",
+      "kind": "skill",
+      "name": "CI & automated testing",
+      "description": "Android CI and Riven browser regression checks.",
+      "classification": ""
+    },
+    {
+      "id": "warrio-3",
+      "kind": "contribution",
+      "name": "Android CI",
+      "description": "Configured unit tests, lint and debug APK artifact generation.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "warrio-3-evidence-0",
+      "kind": "evidence",
+      "name": "CI commit",
+      "url": "https://github.com/Hirukshanan/warrio-mobile-app/commit/d35bb7e",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "warrio-3-evidence-1",
+      "kind": "evidence",
+      "name": "Merged PR #5",
+      "url": "https://github.com/Hirukshanan/warrio-mobile-app/pull/5",
+      "evidenceType": "pull request"
+    },
+    {
+      "id": "vite",
+      "kind": "skill",
+      "name": "Vite",
+      "description": "Static build tooling for the Vue application.",
+      "classification": ""
+    },
+    {
+      "id": "pricewise-vite",
+      "kind": "contribution",
+      "name": "Practical project use",
+      "description": "PriceWise is a responsive Vue and TypeScript frontend for browsing a sample product catalog, comparing simulated retailer offers, and saving favourites and price targets locally.",
+      "classification": "Practically applied"
+    },
+    {
+      "id": "pricewise-vite-evidence-0",
+      "kind": "evidence",
+      "name": "Project showcase",
+      "url": "#/projects/pricewise",
+      "evidenceType": "portfolio"
+    },
+    {
+      "id": "verilog",
+      "kind": "skill",
+      "name": "Verilog RTL",
+      "description": "Ball registers, synchronous reset and frame-gated movement.",
+      "classification": ""
+    },
+    {
+      "id": "fpga-pong-0",
+      "kind": "contribution",
+      "name": "Ball movement and clock gating",
+      "description": "Implemented the ball registers, synchronous reset, frame-tick updates and hold behavior during pauses.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "fpga-pong-0-evidence-0",
+      "kind": "evidence",
+      "name": "Initial ball movement commit",
+      "url": "https://github.com/diludiludilu/fpga-pong/commit/3d6e406e797bec15bf41def4ed99d99c6fde3969",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "fpga-pong-1",
+      "kind": "contribution",
+      "name": "Top and bottom wall bounces",
+      "description": "Clamped the next Y to the playfield boundary and reversed the signed vertical velocity.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "fpga-pong-1-evidence-0",
+      "kind": "evidence",
+      "name": "Wall collision commit",
+      "url": "https://github.com/diludiludilu/fpga-pong/commit/e5320510c74bbffaae53a49b3ac0e0cb8d72b45b",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "fpga-pong-2",
+      "kind": "contribution",
+      "name": "Paddle hits, misses and testbench",
+      "description": "Implemented both inward-face tests and strict row overlap. Added self-checking tests for the paddles and for an edge-only miss.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "fpga-pong-2-evidence-0",
+      "kind": "evidence",
+      "name": "Paddle collision commit",
+      "url": "https://github.com/diludiludilu/fpga-pong/commit/9d308b735922d39262441852c4a18f970f2514f4",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "digital-logic",
+      "kind": "skill",
+      "name": "Digital logic",
+      "description": "Clock gating of position updates, pause and collision behavior.",
+      "classification": ""
+    },
+    {
+      "id": "testbenches",
+      "kind": "skill",
+      "name": "RTL testbenches",
+      "description": "Self-checking collision cases in simulation.",
+      "classification": ""
+    },
+    {
+      "id": "godot",
+      "kind": "skill",
+      "name": "Godot",
+      "description": "Godot engine and GL Compatibility for Chapter I.",
+      "classification": ""
+    },
+    {
+      "id": "veil-of-veyra-godot",
+      "kind": "contribution",
+      "name": "Practical project use",
+      "description": "A single-player dark fantasy action RPG for Android.",
+      "classification": "Practically applied"
+    },
+    {
+      "id": "veil-of-veyra-godot-evidence-0",
+      "kind": "evidence",
+      "name": "Project showcase",
+      "url": "#/projects/veil-of-veyra",
+      "evidenceType": "portfolio"
+    },
+    {
+      "id": "game-systems",
+      "kind": "skill",
+      "name": "Game systems",
+      "description": "Combat, traversal and progression in the Chapter I RPG.",
+      "classification": ""
+    },
+    {
+      "id": "veil-of-veyra-game-systems",
+      "kind": "contribution",
+      "name": "Practical project use",
+      "description": "A single-player dark fantasy action RPG for Android.",
+      "classification": "Practically applied"
+    },
+    {
+      "id": "veil-of-veyra-game-systems-evidence-0",
+      "kind": "evidence",
+      "name": "Project showcase",
+      "url": "#/projects/veil-of-veyra",
+      "evidenceType": "portfolio"
+    },
+    {
+      "id": "jac",
+      "kind": "skill",
+      "name": "Jac",
+      "description": "Typed nodes, relationships and walkers for portfolio evidence.",
+      "classification": ""
+    },
+    {
+      "id": "eng-dark-0",
+      "kind": "contribution",
+      "name": "Neural Skill Network",
+      "description": "Built native Jac graph queries, a static evidence snapshot and a React graph explorer.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "eng-dark-0-evidence-0",
+      "kind": "evidence",
+      "name": "Neural Skill Network",
+      "url": "#/skills",
+      "evidenceType": "portfolio"
+    },
+    {
+      "id": "cybersecurity",
+      "kind": "skill",
+      "name": "Cybersecurity",
+      "description": "An area of interest in the engineering profile.",
+      "classification": "Exploring"
+    }
+  ],
+  "edges": [
+    {
+      "from": "typescript",
+      "to": "languages",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "typescript",
+      "to": "pricewise",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "pricewise",
+      "to": "pricewise-0",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "typescript",
+      "to": "pricewise-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "pricewise-0",
+      "to": "pricewise-0-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "pricewise-0",
+      "to": "pricewise-0-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "pricewise",
+      "to": "pricewise-1",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "typescript",
+      "to": "pricewise-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "pricewise-1",
+      "to": "pricewise-1-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "pricewise-1",
+      "to": "pricewise-1-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "pricewise-1",
+      "to": "pricewise-1-evidence-2",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "java",
+      "to": "languages",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "java",
+      "to": "bidnet",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "bidnet",
+      "to": "bidnet-0",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "java",
+      "to": "bidnet-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "bidnet-0",
+      "to": "bidnet-0-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "bidnet-0",
+      "to": "bidnet-0-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "bidnet",
+      "to": "bidnet-1",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "java",
+      "to": "bidnet-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "bidnet-1",
+      "to": "bidnet-1-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "bidnet-1",
+      "to": "bidnet-1-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "bidnet",
+      "to": "bidnet-2",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "java",
+      "to": "bidnet-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "bidnet-2",
+      "to": "bidnet-2-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "bidnet-2",
+      "to": "bidnet-2-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "bidnet-2",
+      "to": "bidnet-2-evidence-2",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "kotlin",
+      "to": "languages",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "kotlin",
+      "to": "warrio",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "warrio",
+      "to": "warrio-0",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "kotlin",
+      "to": "warrio-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "warrio-0",
+      "to": "warrio-0-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "warrio",
+      "to": "warrio-1",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "kotlin",
+      "to": "warrio-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "warrio-1",
+      "to": "warrio-1-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "warrio-1",
+      "to": "warrio-1-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "warrio-1",
+      "to": "warrio-1-evidence-2",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "warrio",
+      "to": "warrio-2",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "kotlin",
+      "to": "warrio-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "warrio-2",
+      "to": "warrio-2-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "warrio-2",
+      "to": "warrio-2-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "gdscript",
+      "to": "languages",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "gdscript",
+      "to": "veil-of-veyra",
+      "kind": "applied-in",
+      "classification": "Practically applied"
+    },
+    {
+      "from": "veil-of-veyra",
+      "to": "veil-of-veyra-gdscript",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "gdscript",
+      "to": "veil-of-veyra-gdscript",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "veil-of-veyra-gdscript",
+      "to": "veil-of-veyra-gdscript-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "react",
+      "to": "frontend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "react",
+      "to": "valluvam",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "valluvam",
+      "to": "valluvam-0",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "react",
+      "to": "valluvam-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam-0",
+      "to": "valluvam-0-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam-0",
+      "to": "valluvam-0-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam-0",
+      "to": "valluvam-0-evidence-2",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam",
+      "to": "valluvam-2",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "react",
+      "to": "valluvam-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam-2",
+      "to": "valluvam-2-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam-2",
+      "to": "valluvam-2-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam-2",
+      "to": "valluvam-2-evidence-2",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam-2",
+      "to": "valluvam-2-evidence-3",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "vue",
+      "to": "frontend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "vue",
+      "to": "pricewise",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "vue",
+      "to": "pricewise-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "vue",
+      "to": "pricewise-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "pricewise",
+      "to": "pricewise-2",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "vue",
+      "to": "pricewise-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "pricewise-2",
+      "to": "pricewise-2-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "reactivity",
+      "to": "frontend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "reactivity",
+      "to": "pricewise",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "reactivity",
+      "to": "pricewise-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "pricewise",
+      "to": "pricewise-3",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "reactivity",
+      "to": "pricewise-3",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "pricewise-3",
+      "to": "pricewise-3-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "pricewise-3",
+      "to": "pricewise-3-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "pricewise-3",
+      "to": "pricewise-3-evidence-2",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "responsive",
+      "to": "frontend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "responsive",
+      "to": "pricewise",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "responsive",
+      "to": "pricewise-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "responsive",
+      "to": "valluvam",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "responsive",
+      "to": "valluvam-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "external-api",
+      "to": "frontend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "external-api",
+      "to": "pricewise",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "external-api",
+      "to": "pricewise-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "browser-storage",
+      "to": "frontend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "browser-storage",
+      "to": "pricewise",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "browser-storage",
+      "to": "pricewise-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "browser-storage",
+      "to": "pricewise-3",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "tailwind",
+      "to": "frontend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "tailwind",
+      "to": "pricewise",
+      "kind": "applied-in",
+      "classification": "Practically applied"
+    },
+    {
+      "from": "pricewise",
+      "to": "pricewise-tailwind",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "tailwind",
+      "to": "pricewise-tailwind",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "pricewise-tailwind",
+      "to": "pricewise-tailwind-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "rest",
+      "to": "backend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "rest",
+      "to": "riven",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "riven",
+      "to": "riven-0",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "rest",
+      "to": "riven-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "riven-0",
+      "to": "riven-0-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "riven",
+      "to": "riven-1",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "rest",
+      "to": "riven-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "riven-1",
+      "to": "riven-1-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "rest",
+      "to": "valluvam",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "valluvam",
+      "to": "valluvam-1",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "rest",
+      "to": "valluvam-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam-1",
+      "to": "valluvam-1-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam-1",
+      "to": "valluvam-1-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam-1",
+      "to": "valluvam-1-evidence-2",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "auth",
+      "to": "backend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "auth",
+      "to": "riven",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "auth",
+      "to": "riven-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "riven",
+      "to": "riven-2",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "auth",
+      "to": "riven-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "riven-2",
+      "to": "riven-2-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "auth",
+      "to": "valluvam",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "valluvam",
+      "to": "valluvam-3",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "auth",
+      "to": "valluvam-3",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam-3",
+      "to": "valluvam-3-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam-3",
+      "to": "valluvam-3-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam-3",
+      "to": "valluvam-3-evidence-2",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "valluvam-3",
+      "to": "valluvam-3-evidence-3",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "isolation",
+      "to": "backend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "isolation",
+      "to": "riven",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "isolation",
+      "to": "riven-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "isolation",
+      "to": "riven-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "isolation",
+      "to": "taskflow-pro",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "taskflow-pro",
+      "to": "taskflow-pro-2",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "isolation",
+      "to": "taskflow-pro-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "taskflow-pro-2",
+      "to": "taskflow-pro-2-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "taskflow-pro",
+      "to": "taskflow-pro-3",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "isolation",
+      "to": "taskflow-pro-3",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "taskflow-pro-3",
+      "to": "taskflow-pro-3-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "postgresql",
+      "to": "backend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "postgresql",
+      "to": "riven",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "postgresql",
+      "to": "riven-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "postgresql",
+      "to": "riven-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "mongodb",
+      "to": "backend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "mongodb",
+      "to": "valluvam",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "mongodb",
+      "to": "valluvam-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "mongodb",
+      "to": "valluvam-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "express",
+      "to": "backend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "express",
+      "to": "valluvam",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "express",
+      "to": "valluvam-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "full-stack",
+      "to": "backend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "full-stack",
+      "to": "valluvam",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "full-stack",
+      "to": "valluvam-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "full-stack",
+      "to": "valluvam-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "full-stack",
+      "to": "valluvam-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "full-stack",
+      "to": "valluvam-3",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "workspaces",
+      "to": "backend",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "workspaces",
+      "to": "taskflow-pro",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "taskflow-pro",
+      "to": "taskflow-pro-1",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "workspaces",
+      "to": "taskflow-pro-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "taskflow-pro-1",
+      "to": "taskflow-pro-1-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "workspaces",
+      "to": "taskflow-pro-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "workspaces",
+      "to": "taskflow-pro-3",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "tcp",
+      "to": "networking",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "tcp",
+      "to": "bidnet",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "tcp",
+      "to": "bidnet-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "tcp",
+      "to": "bidnet-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "udp",
+      "to": "networking",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "udp",
+      "to": "bidnet",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "udp",
+      "to": "bidnet-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "protocol",
+      "to": "networking",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "protocol",
+      "to": "bidnet",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "protocol",
+      "to": "bidnet-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "swing",
+      "to": "networking",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "swing",
+      "to": "bidnet",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "swing",
+      "to": "bidnet-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "virtual-threads",
+      "to": "networking",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "virtual-threads",
+      "to": "bidnet",
+      "kind": "applied-in",
+      "classification": "Team technology"
+    },
+    {
+      "from": "bidnet",
+      "to": "bidnet-virtual-threads",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "virtual-threads",
+      "to": "bidnet-virtual-threads",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "bidnet-virtual-threads",
+      "to": "bidnet-virtual-threads-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "auction",
+      "to": "networking",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "auction",
+      "to": "bidnet",
+      "kind": "applied-in",
+      "classification": "Team technology"
+    },
+    {
+      "from": "bidnet",
+      "to": "bidnet-team:0",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "auction",
+      "to": "bidnet-team:0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "bidnet-team:0",
+      "to": "bidnet-team:0-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "bidnet-team:0",
+      "to": "bidnet-team:0-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "android",
+      "to": "mobile",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "android",
+      "to": "warrio",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "android",
+      "to": "warrio-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "android",
+      "to": "warrio-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "android",
+      "to": "veil-of-veyra",
+      "kind": "applied-in",
+      "classification": "Practically applied"
+    },
+    {
+      "from": "veil-of-veyra",
+      "to": "veil-of-veyra-android",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "android",
+      "to": "veil-of-veyra-android",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "veil-of-veyra-android",
+      "to": "veil-of-veyra-android-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "compose",
+      "to": "mobile",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "compose",
+      "to": "warrio",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "compose",
+      "to": "warrio-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "compose",
+      "to": "warrio-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "compose",
+      "to": "warrio-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "ocr",
+      "to": "mobile",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "ocr",
+      "to": "warrio",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "ocr",
+      "to": "warrio-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "parsing",
+      "to": "mobile",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "parsing",
+      "to": "warrio",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "parsing",
+      "to": "warrio-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "docker",
+      "to": "devops",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "docker",
+      "to": "taskflow-pro",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "taskflow-pro",
+      "to": "taskflow-pro-0",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "docker",
+      "to": "taskflow-pro-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "taskflow-pro-0",
+      "to": "taskflow-pro-0-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "jenkins",
+      "to": "devops",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "jenkins",
+      "to": "taskflow-pro",
+      "kind": "applied-in",
+      "classification": "Team technology"
+    },
+    {
+      "from": "taskflow-pro",
+      "to": "taskflow-pro-jenkins",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "jenkins",
+      "to": "taskflow-pro-jenkins",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "taskflow-pro-jenkins",
+      "to": "taskflow-pro-jenkins-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "ci",
+      "to": "devops",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "ci",
+      "to": "warrio",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "warrio",
+      "to": "warrio-3",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "ci",
+      "to": "warrio-3",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "warrio-3",
+      "to": "warrio-3-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "warrio-3",
+      "to": "warrio-3-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "ci",
+      "to": "riven",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "ci",
+      "to": "riven-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "vite",
+      "to": "devops",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "vite",
+      "to": "pricewise",
+      "kind": "applied-in",
+      "classification": "Practically applied"
+    },
+    {
+      "from": "pricewise",
+      "to": "pricewise-vite",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "vite",
+      "to": "pricewise-vite",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "pricewise-vite",
+      "to": "pricewise-vite-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "verilog",
+      "to": "digital",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "verilog",
+      "to": "fpga-pong",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "fpga-pong",
+      "to": "fpga-pong-0",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "verilog",
+      "to": "fpga-pong-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "fpga-pong-0",
+      "to": "fpga-pong-0-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "fpga-pong",
+      "to": "fpga-pong-1",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "verilog",
+      "to": "fpga-pong-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "fpga-pong-1",
+      "to": "fpga-pong-1-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "fpga-pong",
+      "to": "fpga-pong-2",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "verilog",
+      "to": "fpga-pong-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "fpga-pong-2",
+      "to": "fpga-pong-2-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "digital-logic",
+      "to": "digital",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "digital-logic",
+      "to": "fpga-pong",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "digital-logic",
+      "to": "fpga-pong-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "digital-logic",
+      "to": "fpga-pong-1",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "digital-logic",
+      "to": "fpga-pong-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "testbenches",
+      "to": "digital",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "testbenches",
+      "to": "fpga-pong",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "testbenches",
+      "to": "fpga-pong-2",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "godot",
+      "to": "games",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "godot",
+      "to": "veil-of-veyra",
+      "kind": "applied-in",
+      "classification": "Practically applied"
+    },
+    {
+      "from": "veil-of-veyra",
+      "to": "veil-of-veyra-godot",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "godot",
+      "to": "veil-of-veyra-godot",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "veil-of-veyra-godot",
+      "to": "veil-of-veyra-godot-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "game-systems",
+      "to": "games",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "game-systems",
+      "to": "veil-of-veyra",
+      "kind": "applied-in",
+      "classification": "Practically applied"
+    },
+    {
+      "from": "veil-of-veyra",
+      "to": "veil-of-veyra-game-systems",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "game-systems",
+      "to": "veil-of-veyra-game-systems",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "veil-of-veyra-game-systems",
+      "to": "veil-of-veyra-game-systems-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "jac",
+      "to": "graphs",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "jac",
+      "to": "eng-dark",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "eng-dark",
+      "to": "eng-dark-0",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "jac",
+      "to": "eng-dark-0",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "eng-dark-0",
+      "to": "eng-dark-0-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "cybersecurity",
+      "to": "backend",
+      "kind": "belongs-to",
+      "classification": ""
+    }
+  ]
+}

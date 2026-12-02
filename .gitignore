@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local Jac compiler and runtime files
+.jac/
+.venv/
