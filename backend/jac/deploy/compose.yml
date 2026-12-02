@@ -1,0 +1,70 @@
+name: eng-dark-jac
+
+services:
+  jac:
+    build:
+      context: ../../..
+      dockerfile: backend/jac/deploy/Dockerfile
+    environment:
+      DARKX_LLM_ENABLED: "0"
+      CONTACT_ENABLED: "0"
+      DARKX_REQUESTS_PER_MINUTE: "120"
+      DARKX_CONCURRENCY: "8"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /app/backend/jac/.jac:size=64m,uid=10001,gid=10001,mode=0700
+    networks: [runtime]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 10s
+    mem_limit: 512m
+    cpus: 1.5
+    pids_limit: 64
+    healthcheck:
+      test: ["CMD", "python", "/app/backend/jac/healthcheck.py"]
+      interval: 15s
+      timeout: 4s
+      start_period: 30s
+      retries: 3
+    logging:
+      driver: local
+      options: {max-size: "5m", max-file: "2"}
+  edge:
+    image: nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    user: "101:101"
+    entrypoint: ["/bin/sh", "/opt/eng-dark/start-nginx.sh"]
+    environment:
+      PORTFOLIO_ORIGIN: ${PORTFOLIO_ORIGIN:-http://127.0.0.1:4173}
+    volumes:
+      - ./nginx.conf:/opt/eng-dark/nginx.conf:ro
+      - ./api.js:/opt/eng-dark/api.js:ro
+      - ./start-nginx.sh:/opt/eng-dark/start-nginx.sh:ro
+      - ./listen.conf:/opt/eng-dark/listen.conf:ro
+    ports:
+      - "127.0.0.1:${PORTFOLIO_API_PORT:-4400}:8080"
+    networks: [edge, runtime]
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    mem_limit: 96m
+    cpus: 0.5
+    pids_limit: 32
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/livez"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    logging:
+      driver: local
+      options: {max-size: "5m", max-file: "2"}
+
+networks:
+  edge: {}
+  runtime:
+    internal: true

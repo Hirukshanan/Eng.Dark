@@ -1,0 +1,12 @@
+**
+!backend/
+!backend/jac/
+!backend/jac/main.jac
+!backend/jac/darkx_support.py
+!backend/jac/contact_delivery.py
+!backend/jac/requirements.txt
+!backend/jac/deploy/
+!backend/jac/deploy/Dockerfile
+!backend/jac/deploy/healthcheck.py
+!public/
+!public/skill-network.json

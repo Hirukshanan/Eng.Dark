@@ -1,0 +1,8 @@
+# Mount in place of listen.conf on the selected HTTPS deployment.
+# Supply the certificate and key as read-only files readable by UID 101.
+listen 8443 ssl;
+ssl_certificate /run/tls/fullchain.pem;
+ssl_certificate_key /run/tls/privkey.pem;
+ssl_protocols TLSv1.2 TLSv1.3;
+ssl_early_data off;
+add_header Strict-Transport-Security "max-age=31536000" always;

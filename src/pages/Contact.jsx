@@ -37,8 +37,8 @@ export default function Contact({mode}) {
       if (result.status === 'accepted') { form.current.reset(); setStatus('The email provider accepted your inquiry.'); }
       else if (result.status === 'invalid') setStatus('Check your email and complete each field with text.');
       else if (result.status === 'rate_limited') setStatus('Too many inquiries. Please retry in a minute.');
-      else setStatus('Delivery could not be confirmed. Retry or use direct email.');
-    } catch { setStatus('Delivery could not be confirmed. Your draft is available below.'); }
+      else setStatus('Delivery could not be confirmed. Check before resending to avoid sending twice.');
+    } catch { setStatus('Delivery could not be confirmed. Your draft is still here. Check before resending.'); }
     finally { lock.current = false; setBusy(false); }
   }
   function draft() {

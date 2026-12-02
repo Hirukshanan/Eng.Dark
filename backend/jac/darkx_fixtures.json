@@ -1,0 +1,10 @@
+[
+  { "question": "Which Android project uses OCR?", "project": "warrio", "facts": ["ML Kit OCR"] },
+  { "question": "Have you used Docker?", "project": "taskflow-pro", "facts": ["Dockerfiles"] },
+  { "question": "What was your role in Riven?", "project": "riven", "facts": ["Backend Developer", "Implemented by the developer"] },
+  { "question": "How does BidNet handle concurrent bids?", "project": "bidnet", "facts": ["Team work", "Atomic auction engine"] },
+  { "question": "What are the limitations of Riven?", "project": "riven", "facts": ["workers are still incomplete"] },
+  { "question": "Can you list the developer's certificates?", "facts": ["does not currently contain enough evidence"], "unsupported": true },
+  { "question": "Is the developer available for internships?", "facts": ["Open to internships"], "source": "contact" },
+  { "question": "How can I contact the developer?", "facts": ["Contact page", "github.com/Hirukshanan"], "source": "contact" }
+]

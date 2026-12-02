@@ -14,6 +14,9 @@ class DeliveryTests(unittest.TestCase):
             mock.assert_not_called()
             config = {"CONTACT_" + key: "example.invalid" for key in ["SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "FROM", "TO"]}
             config.update(CONTACT_ENABLED="1", CONTACT_FROM="sender@example.invalid", CONTACT_TO="owner@example.invalid")
+            for override in [{"CONTACT_TO": "two@example.invalid, other@example.invalid"}, {"CONTACT_FROM": "missing-domain"}, {"CONTACT_SMTP_HOST": "https://example.invalid/path"}, {"CONTACT_SMTP_PORT": "0"}, {"CONTACT_TIMEOUT_SECONDS": "invalid"}]:
+                with patch.dict("os.environ", config | override):
+                    self.assertFalse(contact.enabled())
             with patch.dict("os.environ", config):
                 send = mock.return_value.__enter__.return_value.send_message
                 send.return_value = {}

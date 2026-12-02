@@ -1,16 +1,23 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
+const edge = process.argv.includes('--edge');
 const base = process.argv[2] ?? 'http://127.0.0.1:4242';
 const snapshot = JSON.parse(await readFile(new URL('../../public/skill-network.json', import.meta.url)));
 const nodes = new Map(snapshot.nodes.map(node => [node.id, node]));
 const signature = ({ from, to, kind }) => [from, to, kind].join('/');
 const ordered = (items, key) => [...items].sort((a, b) => key(a).localeCompare(key(b)));
 
-async function query(operation, body = {}) {
+async function query(operation, body = {}, rejection = false) {
+  if (edge) await new Promise(resolve => setTimeout(resolve, 55));
   const response = await fetch(base + '/function/' + operation, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
   });
+  if (rejection && edge) {
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: 'invalid_request' });
+    return { error: 'invalid_request' };
+  }
   assert.equal(response.status, 200);
   const envelope = await response.json();
   assert.equal(envelope.ok, true);
@@ -68,10 +75,10 @@ assert(docker.related.some(node => node.id === 'jenkins'));
 assert.deepEqual((await query('search_skills', { query: ' DoCkEr ' })).skills.map(node => node.id), ['docker']);
 assert.deepEqual((await query('search_skills', { query: 'unknown-query' })).skills, []);
 assert.equal((await query('search_skills', { category: 'no-category' })).error, 'unknown_category');
-assert.equal((await query('search_skills', { query: 'a'.repeat(81) })).error, 'invalid_input');
+assert.equal((await query('search_skills', { query: 'a'.repeat(81) }, true)).error, edge ? 'invalid_request' : 'invalid_input');
 assert.equal((await query('get_skill_details', { id: 'missing' })).error, 'unknown_skill');
 assert.equal((await query('get_project_skills', { id: 'missing' })).error, 'unknown_project');
-assert.equal((await query('get_portfolio_context', { kind: 'unknown', id: 'docker' })).error, 'invalid_kind');
+assert.equal((await query('get_portfolio_context', { kind: 'unknown', id: 'docker' }, true)).error, edge ? 'invalid_request' : 'invalid_kind');
 for (const path of ['/function/_seed_graph', '/function/seed_graph', '/walker/EvidenceWalk']) {
   const response = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
   assert([401, 404].includes(response.status), path + ' must be inaccessible anonymously');

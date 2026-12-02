@@ -46,6 +46,6 @@ The private `EvidenceWalk` follows `DemonstratedBy` edges. Query functions follo
 
 With Jac running, run `node backend/jac/verify.mjs`. It checks all categories and evidence records against the snapshot, input handling, graph identity across repeated anonymous requests, and anonymous access restrictions. Run the same check after restarting Jac to confirm regeneration. For the site, use `npm run build`, `npm run lint`, and `git diff --check`.
 
-For public hosting, deploy the static portfolio independently of the Jac process. Keep the raw Jac port private. Jac 0.16.7's standalone server binds to all interfaces and sends wildcard CORS headers. Route only the six documented POST operations through an HTTPS reverse proxy, limit request bodies and rates, handle OPTIONS, and replace the upstream CORS header with the agreed frontend origin. Set the frontend's `VITE_JAC_API_URL` to that proxy and rebuild. The static site works before any backend is hosted.
+For local production-style verification and eventual public serving, follow the [private Jac and Nginx staging guide](deploy/README.md). The guide describes the nine operations, transport limits, runtime health checks and HTTPS setup. Keep the raw Jac server private. The static site supports the graph snapshot without an API deployment.
 
-For the portfolio assistant and optional provider setup, see [DarkX](DARKX.md). When enabling DarkX publicly, extend the proxy allowlist and apply the documented request limits.
+For optional provider requirements, see [DarkX](DARKX.md) and [Contact](CONTACT.md).
