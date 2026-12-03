@@ -1,0 +1,8 @@
+{
+  "owner": "\\b(?:eng[ .-]?dark|hirukshanan|logachandran|(?:your|his|her|the developer(?:['’]s)?)\\s+(?:portfolio|projects?|role|contributions?|internship|education|github|contact|experience)|(?:where|what|which|how)\\s+(?:did|has|does|was)\\s+(?:he|you|the developer)|(?:did|has|does|was|is)\\s+(?:he|the developer)\\s+(?:use|build|creat\\w*|develop\\w*|implement\\w*|deploy\\w*|test\\w*|study|know|have|available|work\\w*)|(?:contact|reach)\\s+(?:the developer|him|her|you)|(?:did|have|are)\\s+you\\s+(?:use|build|creat\\w*|implement\\w*|deploy\\w*|stud\\w*|available|work\\w*))\\b",
+  "hypothetical": "\\b(?:can|could|would)\\b.{0,100}\\b(?:build|develop|make|implement|write|use)\\b.{0,100}\\b(?:using|with|in|instead)\\b",
+  "educational": "(?:\\b(?:explain|define|describe|difference between|code example|show me (?:a|an) example|how (?:does|do|would|can)|why (?:does|do|is|are))\\b|^\\s*what (?:is|are)\\b)",
+  "mixed": "\\b(?:and|also|then)\\b.{0,30}\\b(?:where|how|which|what|did|has)\\b",
+  "reference": "\\b(?:he|his|him|she|her|they|their|this project|that project|that app)\\b|^\\s*(?:how\\s+|why\\s+)?(?:is|was|did|does)\\s+it\\b",
+  "ungrounded": "\\b(?:i|he|she|they|the (?:developer|owner))\\s+(?:(?:has|have|had|personally|previously|also)\\s+){0,3}(?:built|created|developed|implemented|deployed|used|worked|graduated|earned|studied|led|managed|founded|has experience|is available|is certified)\\b|\\b(?:the developer|the owner|his|her)\\s+(?:projects?|qualifications?|degree|experience|employment)\\b"
+}

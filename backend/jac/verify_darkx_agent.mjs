@@ -11,6 +11,43 @@ async function ask(body, expected = 200) {
   const envelope = await response.json();
   return envelope.data?.result ?? envelope;
 }
+const scenario = process.argv[3];
+if (scenario) {
+  const questions = {
+    cpp: 'Explain binary search using C++ with a simple code example.',
+    mixed: 'What is Docker, and where has he used it?',
+    timeout: 'What is Docker, and where has he used it? Synthetic timeout check.',
+    invalid: 'Did he make Veil of Veyra? Synthetic invalid tool check.',
+    empty: 'Did he make Veil of Veyra? Synthetic empty result check.'
+  };
+  assert(questions[scenario]);
+  const result = await ask({ ...chat, question: questions[scenario] });
+  assert.notEqual(result.mode, 'ai', 'Synthetic model responses must never claim live AI');
+  if (scenario === 'cpp') {
+    assert.equal(result.answer_kind, 'general');
+    assert.equal(result.ai_status, 'mock');
+    assert.match(result.answer, /\x60{3}cpp/);
+    assert.match(result.answer, /std::binary_search/);
+    assert.deepEqual(result.sourceIds, []);
+  } else if (scenario === 'mixed') {
+    assert.equal(result.answer_kind, 'mixed');
+    assert.equal(result.ai_status, 'mock');
+    assert.match(result.answer, /packages software/);
+    assert.match(result.answer, /Personally implemented/);
+    assert.match(result.answer, /Docker Hub publication/);
+    assert(result.sourceIds.includes('project:taskflow-pro'));
+  } else {
+    assert.equal(result.agent_status, 'unavailable');
+    assert.notEqual(result.ai_status, 'mock');
+    if (scenario === 'timeout') {
+      assert.equal(result.answer_kind, 'fallback');
+      assert.match(result.answer, /couldn’t complete the general explanation/);
+      assert.match(result.answer, /Personally implemented/);
+    }
+  }
+  console.log('Synthetic scenario passed: ' + scenario);
+  process.exit(0);
+}
 const history = [{ role: 'user', content: 'I am learning data structures.' },
   { role: 'assistant', content: 'Which structure should we start with?' }];
 assert.equal((await ask({ question: 'hello', history, allow_ai: true }, 400)).error, 'consent_required');

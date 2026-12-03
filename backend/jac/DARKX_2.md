@@ -1,5 +1,7 @@
 # DarkX 2.0
 
+See [DarkX 2.1](DARKX_21.md) for the current contracts, diagnostics and live acceptance stages.
+
 DarkX calls GPT-OSS 120B first when the visitor enables the new chat-sharing consent and the server enables the existing AI overlay. The checkout still defaults to Graph and Static Mode. The legacy allow_ai flag by itself cannot release text to Groq. The new versioned opt-in is reset on reload or revocation and applies to the current message and up to two eligible earlier exchanges.
 
 ## Data and tool boundaries

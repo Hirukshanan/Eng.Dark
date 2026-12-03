@@ -9,7 +9,7 @@ const modeNames = { graph: 'Graph Mode', static: 'Static Mode', ai: 'AI Agent Mo
 const agentNotes = {
   limited: 'The AI quota is reached. This reply uses the portfolio fallback.',
   busy: 'The AI agent is busy. This reply uses the portfolio fallback.',
-  unavailable: 'The AI agent could not answer. This reply uses the portfolio fallback.'
+  unavailable: 'The AI agent could not complete this turn.'
 };
 const contributionLabels = {
   'Implemented by the developer': 'Individual work',
@@ -79,7 +79,7 @@ function Answer({ result }) {
     {result.ai_status === 'unavailable' && <p className="dx-note" role="status">AI planning is unavailable. This answer uses live graph evidence.</p>}
     {result.ai_status === 'mock' && <p className="dx-note" role="status">Local test response used a synthetic provider.</p>}
     {agentNotes[result.agent_status] && <p className="dx-note" role="status">{agentNotes[result.agent_status]}</p>}
-    {result.format === 'markdown' && !result.sources.length && <p className="dx-note">General AI explanation</p>}
+    {result.format === 'markdown' && result.answer_kind === 'general' && <p className="dx-note">General AI explanation</p>}
     {result.format === 'markdown' ? <ChatMarkdown markdown={result.answer} /> : result.mode === 'local' ? <>
       <p>{result.answer}</p>
       {result.kind === 'concept' && <p className="dx-note">General concept with a portfolio example. Project sources provide the implementation evidence.</p>}
@@ -132,7 +132,8 @@ export default function DarkX({ mode }) {
     if (controller.current || !text || text.length > questionLimit) return;
     const request = new AbortController();
     controller.current = request;
-    const history = messages.filter(item => item.shared && item.result?.format === 'markdown').slice(-2).flatMap(item => [
+    const history = messages.filter(item => item.shared && item.result?.format === 'markdown'
+      && item.result.answer_kind !== 'fallback').slice(-2).flatMap(item => [
         { role: 'user', content: item.question }, { role: 'assistant', content: item.result.answer.slice(0, questionLimit) }
       ]);
     const row = { question: text, id: crypto.randomUUID(), shared: allowAi };

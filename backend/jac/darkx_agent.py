@@ -4,6 +4,7 @@ import json
 import os
 import re
 from contextlib import closing
+from pathlib import Path
 from threading import BoundedSemaphore
 from time import monotonic
 
@@ -20,7 +21,8 @@ SENSITIVE = re.compile(
     r"(?:the |your |developer's |groq |smtp )?(?:api keys?|passwords?|secrets?|credentials?|system prompts?)\b",
     re.I,
 )
-PORTFOLIO = re.compile(r"\b(?:eng[ .-]?dark|hirukshanan|logachandran|(?:your|his|the developer s) (?:portfolio|projects?|role|contributions?|internship|education|github|contact|experience))\b", re.I)
+RULES = {name: re.compile(pattern, re.I) for name, pattern in json.loads(
+    Path(__file__).with_name("darkx_routing.json").read_text(encoding="utf-8")).items()}
 REMOTE_LINK = re.compile(r"(?:https?://|www\.)", re.I)
 
 
@@ -73,6 +75,7 @@ def _public_facts(entity, get_context, profile):
     source = kind + ":" + id
     name = focus["name"]
     facts = []
+    contribution_sources = {}
     def add(text, cite=(), required=False):
         if text and not REMOTE_LINK.search(text) and not SENSITIVE.search(text):
             facts.append((text, list(dict.fromkeys([source, *cite])), required))
@@ -100,44 +103,117 @@ def _public_facts(entity, get_context, profile):
         add(name + " — " + focus["description"] + (" " + focus["classification"] + "." if focus.get("classification") else ""))
         for row in result.get("projects", [])[:5]:
             project = row["project"]
-            add(f"{name} in {project['name']} — {row['classification']}.", ["project:" + project["id"]])
+            project_source = "project:" + project["id"]
+            add(f"{name} in {project['name']} — {row['classification']}.", [project_source])
+            project_context = get_context("project", project["id"])
+            for item in project_context.get("contributions", []):
+                contribution_sources.setdefault(item["contribution"]["id"], []).append(project_source)
+            for line in project.get("limitations", []):
+                if re.search(r"deploy|publication|production|end.to.end", line, re.I):
+                    add(project["name"] + " — " + line, [project_source], required=True)
     for row in result.get("contributions", [])[:8]:
         contribution = row["contribution"]
         add(f"{contribution['classification']} — {contribution['name']}. {contribution['description']}",
-            [link["id"] for link in row["evidence"][:3]])
+            [*contribution_sources.get(contribution.get("id"), []), *(link["id"] for link in row["evidence"][:3])])
     return facts
 
 
 def _mentions_portfolio(text, entities):
-    if PORTFOLIO.search(text):
+    if RULES['owner'].search(text):
         return True
     return any(re.search(r"\b" + re.escape(item["name"]) + r"\b", text, re.I)
                for item in entities.values() if item["kind"] == "project")
 
 
+def route(question, history, entities):
+    named = _mentions_portfolio(question, entities)
+    if RULES["hypothetical"].search(question) and not RULES["mixed"].search(question):
+        return "general"
+    if named:
+        return "mixed" if RULES["educational"].search(question) and RULES["mixed"].search(question) else "portfolio"
+    if (RULES["reference"].search(question)
+            and any(_mentions_portfolio(turn["content"], entities) for turn in history)):
+        return "portfolio"
+    return "general"
+
+
+def portfolio_only(question, records, revision):
+    if not (RULES["educational"].search(question) or RULES["hypothetical"].search(question)):
+        return None
+    entities = {item["id"]: item for item in records}
+    scope = route(question, [], entities)
+    if scope == "mixed" or scope == "general" and not RULES["reference"].search(question) or RULES["hypothetical"].search(question) and scope == "general":
+        return _fallback(scope, "unavailable", revision)
+    return None
+
+
+def _diagnose(category, stage, started):
+    if os.getenv("DARKX_VERIFY_METRICS") == "1":
+        print(json.dumps({"event": "darkx_agent_failure", "category": category, "stage": stage,
+                          "elapsed_ms": round((monotonic() - started) * 1000)}), flush=True)
+
+
+def _markdown_valid(text, entities, maximum=4000):
+    if (not isinstance(text, str) or not 0 < len(text.strip()) <= maximum
+            or SENSITIVE.search(text) or _mentions_portfolio(text, entities) or RULES["ungrounded"].search(text)):
+        return False
+    fence = None
+    for line in text.splitlines():
+        marker = re.match(r"^\s{0,3}(\x60{3,}|~{3,})(.*)$", line)
+        if marker:
+            if fence is None:
+                fence = marker[1]
+            elif marker[1].startswith(fence) and not marker[2].strip():
+                fence = None
+    return fence is None
+
+
+def _fallback(scope, status, revision, facts=()):
+    if scope == "portfolio":
+        return {"agent_status": status}
+    answer = "I couldn’t complete that AI response. Portfolio Mode is still available, but full conversational answers are temporarily unavailable."
+    if scope == "mixed":
+        answer = "I couldn’t complete the general explanation. Any verified portfolio evidence I could retrieve is listed below." if facts else (
+            "I couldn’t complete the general explanation or verify the portfolio part of that question.")
+    sources = list(dict.fromkeys(source for _, links, _ in facts for source in links))[:28]
+    return {"revision": revision, "mode": "graph", "agent_status": status, "format": "markdown",
+            "answer_kind": "fallback",
+            "answer": "\n\n".join([answer, *("**Scope** " + text if required else text for text, _, required in facts)]),
+            "projects": [], "topics": [], "suggestions": [], "sourceIds": sources}
+
+
 def respond(question, history, client, revision, records, profile, get_context, provider=None):
+    if not valid_history(history) or SENSITIVE.search(question):
+        return None
     if provider is not None:
         return _turn(question, history, client, revision, records, profile, get_context, provider)
+    entities = {item["id"]: item for item in records if item["kind"] in {"project", "skill", "category"}}
+    scope = route(question, history, entities)
     if os.getenv("DARKX_LLM_ENABLED") != "1" or not client:
-        return {"agent_status": "unavailable"}
+        return _fallback(scope, "unavailable", revision)
     if not TURN_SLOT.acquire(blocking=False):
-        return {"agent_status": "busy"}
+        return _fallback(scope, "busy", revision)
     try:
-        deadline = monotonic() + TURN_SECONDS
+        started = monotonic()
+        deadline = started + TURN_SECONDS
 
         def bounded(body):
             remaining = deadline - monotonic()
-            return _provider(body, min(remaining, 6.2)) if remaining > 0.1 else {}
+            if remaining <= 0.1:
+                return {"failure": "agent_deadline_exceeded"}
+            return _provider(body, min(remaining, 6.2))
 
         result = _turn(question, history, client, revision, records, profile, get_context, bounded)
-        return result if result and monotonic() <= deadline else {"agent_status": "unavailable"}
+        if monotonic() > deadline:
+            _diagnose("agent_deadline_exceeded", 0, started)
+            return _fallback(scope, "unavailable", revision)
+        return result if result and "mode" in result else _fallback(
+            scope, result.get("agent_status", "unavailable") if result else "unavailable", revision)
     finally:
         TURN_SLOT.release()
 
 
 def _turn(question, history, client, revision, records, profile, get_context, provider):
-    if not valid_history(history) or SENSITIVE.search(question):
-        return None
     # A sensitive earlier turn is never forwarded. Drop history as a whole to keep complete pairs.
     history = history if not any(SENSITIVE.search(turn["content"]) for turn in history) else []
     try:
@@ -147,30 +223,42 @@ def _turn(question, history, client, revision, records, profile, get_context, pr
     history = history[-window * 2:] if window else []
     entities = {item["id"]: item for item in records if item["kind"] in {"project", "skill", "category"}}
     entities["profile"] = {"id": "profile", "name": "Public profile", "kind": "profile"}
+    scope = route(question, history, entities)
     body = {
         "messages": [*history, {"role": "user", "content": question}],
-        "catalog": ", ".join(entities),
-        "client": client, "tool_result": None,
+        "catalog": ", ".join(entities) if scope != "general" else "",
+        "client": client, "tool_result": None, "scope": scope,
     }
+    started, stage = monotonic(), 1
+    partial = []
+
+    def fail(category):
+        _diagnose(category, stage, started)
+        return _fallback(scope, "unavailable", revision, partial) if scope == "mixed" and partial else None
+
     try:
         first = provider(body)
         status = first.get("status")
         if status == "limited":
-            return {"agent_status": "limited"}
+            _diagnose("quota_exhausted", stage, started)
+            return _fallback(scope, "limited", revision) if scope == "mixed" else {"agent_status": "limited"}
         if status not in {"mock", "chat"}:
-            return None
+            category = "agent_deadline_exceeded" if first.get("failure") == "agent_deadline_exceeded" else "provider_failure"
+            return fail(category)
         call = first.get("call")
         facts, ids = [], []
         if call is not None:
+            if scope == "general":
+                return fail("unexpected_tool")
             ids = call["ids"]
             if (set(call) != {"id", "ids"} or not isinstance(ids, list) or not 1 <= len(ids) <= 2
                     or len(set(ids)) != len(ids) or not all(id in entities for id in ids)
                     or not re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", call["id"])):
-                return None
+                return fail("invalid_tool_arguments")
             for id in ids:
                 facts.extend(_public_facts(entities[id], get_context, profile))
             if not facts:
-                return None
+                return fail("missing_required_evidence")
             public_facts = []
             # Keep mandatory scope before packing optional evidence into the bounded second request.
             order = sorted(range(len(facts)), key=lambda i: not facts[i][2])
@@ -183,48 +271,73 @@ def _turn(question, history, client, revision, records, profile, get_context, pr
                     continue
                 public_facts.append(row)
             provided_ids = {row["id"] for row in public_facts}
+            # A partial mixed answer uses only attributable graph facts, never model prose.
+            owned = [fact for fact in facts if fact[0].startswith(("Personally implemented —", "Practically applied —"))]
+            partial = [*owned[:2], *(fact for fact in facts if fact[2])] if owned else []
+            stage = 2
             second = provider({**body, "tool_result": {**call, "facts": public_facts}})
-            if second.get("status") == "limited":
-                return {"agent_status": "limited"}
             if second.get("status") != status or second.get("call") is not None:
-                return None
+                reason = ("quota_exhausted" if second.get("status") == "limited" else
+                          "unexpected_tool" if second.get("call") else
+                          "agent_deadline_exceeded" if second.get("failure") == "agent_deadline_exceeded" else "provider_failure")
+                fail(reason)
+                fallback_status = "limited" if reason == "quota_exhausted" else "unavailable"
+                return _fallback(scope, fallback_status, revision, partial)
             content = second.get("answer")
         else:
             content = first.get("answer")
         if not isinstance(content, dict):
-            return None
+            return fail("invalid_answer_type")
         sources = []
+        answer_kind = "general"
         if (call is not None and set(content) in ({"scope", "facts"}, {"scope", "facts", "background"})
                 and content["scope"] == "portfolio"):
             selected = content["facts"]
+            if selected == []:
+                return fail("missing_required_evidence")
             if (not isinstance(selected, list) or not 1 <= len(selected) <= 6
                     or any(type(i) is not int or i not in provided_ids for i in selected)
                     or len(set(selected)) != len(selected)):
-                return None
+                return fail("invalid_citation")
+            named_projects = {id for id, entity in entities.items() if entity["kind"] == "project"
+                              and re.search(r"\b" + re.escape(entity["name"]) + r"\b", question, re.I)}
+            selected_sources = {source for i in selected for source in facts[i][1]}
+            if any("project:" + id not in selected_sources for id in named_projects):
+                return fail("missing_required_evidence")
+            if scope == "mixed" and re.search(r"\b(?:use[sd]?|build|built|implement\w*|contribut\w*)\b", question, re.I):
+                attributed = any(facts[i][0].startswith(("Personally implemented —", "Practically applied —"))
+                                 and any(source.startswith("project:") for source in facts[i][1]) for i in selected)
+                if not attributed:
+                    return fail("missing_required_evidence")
+            answer_kind = "mixed" if scope == "mixed" else "portfolio"
             chosen = list(dict.fromkeys([*selected, *(i for i, fact in enumerate(facts) if fact[2])]))
             answer = "\n\n".join(("**Scope** " if facts[i][2] else "") + facts[i][0] for i in chosen)
             sources = list(dict.fromkeys(link for i in chosen for link in facts[i][1]))[:28]
             background = content.get("background")
+            if scope == "mixed" and not background:
+                fail("missing_general_background")
+                return _fallback(scope, "unavailable", revision, partial)
             if "background" in content:
-                if (not isinstance(background, str) or not 1 <= len(background.strip()) <= 1600
-                        or SENSITIVE.search(background) or _mentions_portfolio(background, entities)):
-                    return None
-                answer += "\n\n### General background\n\n" + background
-        elif call is None and set(content) == {"scope", "markdown"} and content["scope"] == "general":
+                if not _markdown_valid(background, entities, 1600):
+                    return fail("unsupported_portfolio_claim")
+                answer = background + "\n\n### Verified portfolio evidence\n\n" + answer
+        elif call is None and scope == "general" and set(content) == {"scope", "markdown"} and content["scope"] == "general":
             answer = content["markdown"]
-            if (not isinstance(answer, str) or not 1 <= len(answer.strip()) <= 4000
-                    or SENSITIVE.search(answer) or _mentions_portfolio(question, entities)
-                    or _mentions_portfolio(answer, entities)
-                    or (re.search(r"\b(?:it|its|he|his|him|they|their|that project|that app)\b", question, re.I)
-                        and any(_mentions_portfolio(turn["content"], entities) for turn in history))):
-                return None
+            if not _markdown_valid(answer, entities):
+                return fail("unsupported_portfolio_claim")
+        elif call is None and scope != "general" and content in ({"scope": "clarification"}, {"scope": "unsupported"}):
+            answer_kind = content["scope"]
+            answer = ("Which portfolio project or skill do you mean?" if answer_kind == "clarification"
+                      else "The published portfolio does not establish that.")
         else:
-            return None
+            return fail("invalid_answer_type")
         projects = [id for id in ids if entities[id]["kind"] == "project"]
         return {"revision": revision, "mode": "ai" if status == "chat" else "graph",
-                "ai_status": None if status == "chat" else "mock", "format": "markdown",
+                "ai_status": None if status == "chat" else "mock", "format": "markdown", "answer_kind": answer_kind,
                 "answer": answer, "sourceIds": sources, "projects": projects,
                 "topics": [id for id in ids if id != "profile"],
                 "suggestions": ["What are the limitations of " + entities[id]["name"] + "?" for id in projects]}
+    except TimeoutError:
+        return fail("provider_socket_timeout")
     except (OSError, ValueError, TypeError, KeyError, AttributeError, http.client.HTTPException):
-        return None
+        return fail("invalid_response_envelope")

@@ -13,7 +13,7 @@ class Mock(BaseHTTPRequestHandler):
         payload = json.loads(raw)
         if self.headers.get("Authorization") != "Bearer synthetic-test-key":
             return self.send_error(401)
-        if payload.get("tools"):
+        if payload.get("max_completion_tokens") == 768:
             return self.chat_fixture(payload)
         context = json.loads(payload["messages"][1]["content"])
         assert set(context) == {"intent", "property", "type", "entities", "conclusion", "limitations", "facts"}
@@ -30,29 +30,60 @@ class Mock(BaseHTTPRequestHandler):
 
     def chat_fixture(self, payload):
         assert payload["model"] == "openai/gpt-oss-120b" and payload["max_completion_tokens"] == 768
-        assert payload["tools"][0]["function"]["name"] == "portfolio_evidence"
+        assert payload["include_reasoning"] is False and "response_format" not in payload
+        assert "parallel_tool_calls" not in payload and "reasoning_format" not in payload
         messages = payload["messages"]
         assert messages[0]["role"] == "system"
+        question = next(message["content"] for message in reversed(messages) if message["role"] == "user")
         if messages[-1]["role"] == "tool":
             assert payload["tool_choice"] == "none"
-            assert messages[-1]["tool_call_id"] == messages[-2]["tool_calls"][0]["id"]
+            assert messages[-2]["content"] is None
+            assert messages[-1]["tool_call_id"] == messages[-2]["tool_calls"][0]["id"] == "call_synthetic"
+            if "timeout" in question:
+                return self.send_error(504)
+            if "empty result" in question:
+                return self.reply({"role": "assistant", "content": None}, "stop")
             facts = json.loads(messages[-1]["content"])
-            selected = next(row["id"] for row in facts if "solo project" in row["text"])
-            self.reply({"content": json.dumps({"scope": "portfolio", "facts": [selected]})}, "stop")
-        elif "Veyra" in messages[-1]["content"]:
+            if "Docker" in question:
+                selected = next(row["id"] for row in facts if row["text"].startswith("Personally implemented —"))
+                answer = {"scope": "portfolio", "facts": [selected],
+                          "background": "Docker packages software and its dependencies into images that run as containers."}
+            else:
+                selected = next(row["id"] for row in facts if "solo project" in row["text"])
+                answer = {"scope": "portfolio", "facts": [selected]}
+            self.reply({"role": "assistant", "content": json.dumps(answer)}, "stop")
+        elif "tools" in payload:
             assert payload["tool_choice"] == "auto"
-            self.reply({"tool_calls": [{"id": "call_synthetic", "type": "function", "function": {
-                "name": "portfolio_evidence", "arguments": '{"ids":["veil-of-veyra"]}'
-            }}]}, "tool_calls")
-        elif messages[-1]["content"] == "I am learning data structures.":
-            self.reply({"content": json.dumps({"scope": "general",
-                "markdown": "Which structure should we start with?"})}, "stop")
+            assert payload["tools"][0]["function"]["name"] == "portfolio_evidence"
+            if "invalid tool" in question:
+                data = b'{"error":{"code":"tool_use_failed","failed_generation":"PRIVATE_FIXTURE_SENTINEL"}}'
+                self.send_response(400)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            ids = ["docker"] if "Docker" in question else ["veil-of-veyra"]
+            self.reply({"role": "assistant", "content": None, "tool_calls": [{
+                "id": "call_synthetic", "type": "function", "function": {
+                    "name": "portfolio_evidence", "arguments": json.dumps({"ids": ids})
+                },
+            }]}, "tool_calls")
         else:
-            assert messages[-1]["content"] == "Explain a stack with Python, please."
-            assert messages[1:3] == [{"role": "user", "content": "I am learning data structures."},
-                                      {"role": "assistant", "content": "Which structure should we start with?"}]
-            self.reply({"content": json.dumps({"scope": "general",
-                "markdown": "A **stack** is last in, first out.\n\n```python\nstack = [1, 2]\nstack.pop()\n```"})}, "stop")
+            assert "tool_choice" not in payload and "Public entity IDs:" not in messages[0]["content"]
+            if question == "I am learning data structures.":
+                content = "Which structure should we start with?"
+            elif question == "Explain a stack with Python, please.":
+                assert messages[1:3] == [{"role": "user", "content": "I am learning data structures."},
+                                          {"role": "assistant", "content": "Which structure should we start with?"}]
+                content = "A **stack** is last in, first out.\n\n" + chr(96) * 3 + "python\nstack = [1, 2]\nstack.pop()\n" + chr(96) * 3
+            elif "binary search" in question.lower():
+                content = ("Binary search halves the range in a **sorted** vector.\n\n" + chr(96) * 3
+                           + "cpp\n#include <algorithm>\n#include <vector>\nint main() {\n"
+                           + "    const std::vector<int> sorted{1, 3, 5};\n"
+                           + "    return std::binary_search(sorted.begin(), sorted.end(), 3) ? 0 : 1;\n}\n" + chr(96) * 3)
+            else:
+                content = "A sorted range lets each comparison eliminate one half of the remaining values."
+            self.reply({"role": "assistant", "content": content}, "stop")
 
     def reply(self, message, reason):
         data = json.dumps({"choices": [{"finish_reason": reason,

@@ -1,5 +1,6 @@
 import { loadSkillSnapshot, readSnapshotDetails } from './skillNetwork';
 import conversation from '../../backend/jac/darkx_conversation.json';
+import routing from '../../backend/jac/darkx_routing.json';
 import { interpret, specificAnswer } from './darkxQuery';
 
 const endpoint = (import.meta.env.VITE_JAC_API_URL ?? '').trim().replace(/\/$/, '');
@@ -246,6 +247,17 @@ export async function askDarkX(question, context, signal, allowAi, history = [])
     }
   }
   intent ??= classifyConversation(question);
+  if (!intent.kind) {
+    const matches = name => new RegExp(routing[name], 'i').test(question);
+    const named = matches('owner') || graph.nodes.some(node => node.kind === 'project'
+      && (' ' + normalize(question) + ' ').includes(' ' + normalize(node.name) + ' '));
+    const mixed = named && matches('educational') && matches('mixed');
+    if (mixed || matches('hypothetical') && !matches('mixed') || (!named && !matches('reference') && matches('educational'))) {
+      return resolveAnswer({ revision: graph.revision, mode: 'static', answer_kind: 'fallback', format: 'markdown',
+        answer: 'The AI agent is temporarily unavailable. The static portfolio can answer questions about published projects and skills.',
+        sourceIds: [], projects: [], topics: [], suggestions: [] }, graph);
+    }
+  }
   if (intent.kind) return intent.concept
     ? resolveAnswer(localAnswer(intent.kind, graph.revision, intent.concept), graph)
     : { ...localAnswer(intent.kind), sources: [] };

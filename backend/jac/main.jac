@@ -257,6 +257,10 @@ def:pub ask_darkx(question: str, context: list[str] | None = None, allow_ai: boo
             return local_result;
         }
         records = [entry.data for entry in [graph ->:Catalogued:->][?:Record] if not isinstance(entry, Evidence)];
+        if not agent_status {
+            educational = _agent.portfolio_only(question, records, graph.revision);
+            if educational is not None { return educational as dict[str, any]; }
+        }
         owners: dict[str, str] = {};
         for p in [graph ->:Catalogued:->][?:Project] {
             for row in [p ->:HasContribution:->][?:Contribution] {

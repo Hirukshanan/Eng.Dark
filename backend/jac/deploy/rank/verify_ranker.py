@@ -102,6 +102,56 @@ class RankerTests(unittest.TestCase):
         self.assertTrue(metrics["ranking_validated"])
         self.assertTrue(metrics["synthetic"])
 
+    def test_general_contract_and_truncation(self):
+        body = {"client": "192.0.2.1", "messages": [{"role": "user", "content": "Explain binary search in C++."}],
+                "scope": "general", "catalog": "", "tool_result": None}
+        code = "A sorted range.\n\n" + chr(96) * 3 + "cpp\nint main() {}\n" + chr(96) * 3
+        response = {"usage": {"prompt_tokens": 300, "completion_tokens": 50},
+                    "choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": code}}]}
+        with patch("ranker.request_provider") as provider:
+            ranker.chat(body, "synthetic", 50, True)
+        payload = json.loads(provider.call_args.args[0])
+        self.assertEqual(provider.call_args.kwargs["stage"], 1)
+        self.assertFalse({"tools", "tool_choice", "parallel_tool_calls", "response_format", "reasoning_format"} & payload.keys())
+        self.assertEqual(ranker.parse_chat(response, True, "general", 1)["answer"]["markdown"], code)
+        response["choices"][0]["finish_reason"] = "length"
+        self.assertEqual(ranker.parse_chat(response, True, "general", 1)["failure"], "truncated_completion")
+        response["choices"][0].update(finish_reason="stop", message={"role": "assistant", "content": None})
+        self.assertEqual(ranker.parse_chat(response, True, "general", 1)["failure"], "empty_model_content")
+
+    def test_tool_result_has_only_one_matching_call_id(self):
+        body = {"client": "192.0.2.1", "messages": [{"role": "user", "content": "Who made Demo?"}],
+                "scope": "portfolio", "catalog": "demo",
+                "tool_result": {"id": "approved_call", "ids": ["demo"], "facts": [{"id": 0, "text": "Public fact."}]}}
+        with patch("ranker.request_provider") as provider:
+            ranker.chat(body, "synthetic", 50, True)
+            messages = json.loads(provider.call_args.args[0])["messages"]
+            self.assertEqual(provider.call_args.kwargs["stage"], 2)
+            self.assertEqual(messages[-2]["tool_calls"][0]["id"], messages[-1]["tool_call_id"])
+            self.assertIsNone(messages[-2]["content"])
+            provider.reset_mock()
+            body["tool_result"]["tool_call_id"] = "different_call"
+            self.assertEqual(ranker.chat(body, "synthetic", 50, True)["status"], "unavailable")
+            provider.assert_not_called()
+
+    def test_status_diagnostics_drop_raw_provider_body(self):
+        import io
+        from contextlib import redirect_stdout
+        with patch("ranker.http.client.HTTPConnection") as connection, patch.dict("os.environ", {"DARKX_VERIFY_METRICS": "1"}):
+            response = connection.return_value.getresponse.return_value
+            output = io.StringIO()
+            with redirect_stdout(output):
+                response.status = 400
+                response.read.return_value = b'{"error":{"code":"tool_use_failed","failed_generation":"DO_NOT_LOG"}}'
+                ranker.request_provider(b"{}", "synthetic", 50, True, "192.0.2.1", lambda _: None, 1, 1)
+                response.status = 504
+                response.getheader.return_value = "gateway_upstream_response_timeout"
+                ranker.request_provider(b"{}", "synthetic", 50, True, "192.0.2.1", lambda _: None, 1, 2)
+            lines = [json.loads(line) for line in output.getvalue().splitlines()]
+            self.assertEqual([line["failure"] for line in lines], ["provider_tool_validation", "gateway_upstream_response_timeout"])
+            self.assertEqual([line["stage"] for line in lines], [1, 2])
+            self.assertNotIn("DO_NOT_LOG", output.getvalue())
+
     def test_chat_tool_envelope_rejects_unapproved_operations(self):
         action = {"id": "tool_1", "type": "function", "function": {
             "name": "portfolio_evidence", "arguments": '{"ids":["demo"]}'}}
