@@ -15,6 +15,7 @@ const scenario = process.argv[3];
 if (scenario) {
   const questions = {
     cpp: 'Explain binary search using C++ with a simple code example.',
+    truncated: 'Explain binary search using C++ (truncated fixture).',
     mixed: 'What is Docker, and where has he used it?',
     timeout: 'What is Docker, and where has he used it? Synthetic timeout check.',
     invalid: 'Did he make Veil of Veyra? Synthetic invalid tool check.',
@@ -29,6 +30,12 @@ if (scenario) {
     assert.match(result.answer, /\x60{3}cpp/);
     assert.match(result.answer, /std::binary_search/);
     assert.deepEqual(result.sourceIds, []);
+  } else if (scenario === 'truncated') {
+    assert.equal(result.mode, 'graph');
+    assert.equal(result.agent_status, 'truncated');
+    assert.equal(result.answer_kind, 'fallback');
+    assert.match(result.answer, /reached its response limit/);
+    assert.doesNotMatch(result.answer, /Incomplete code/);
   } else if (scenario === 'mixed') {
     assert.equal(result.answer_kind, 'mixed');
     assert.equal(result.ai_status, 'mock');

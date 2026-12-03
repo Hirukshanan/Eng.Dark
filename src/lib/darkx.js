@@ -192,7 +192,7 @@ function resolveAnswer(data, graph) {
   const strings = (list, cap, size) => Array.isArray(list) && list.length <= cap && list.every(value => typeof value === 'string' && value.length <= size);
   if (data?.revision !== graph.revision || !['graph', 'static', 'ai', 'local'].includes(data.mode)
     || (data.mode === 'local' && !Object.hasOwn(conversation.replies, data.kind) && data.kind !== 'concept')
-    || typeof data.answer !== 'string' || !data.answer || data.answer.length > 10000
+    || typeof data.answer !== 'string' || !data.answer || data.answer.length > 24000
     || (data.format !== undefined && data.format !== 'markdown')
     || (data.direct !== undefined && (!strings(data.direct, 4, 2000) || !data.direct.every(text => data.answer.split('\n\n').includes(text))))
     || (data.explanation != null && (typeof data.explanation !== 'string' || !data.answer.split('\n\n').includes(data.explanation)))

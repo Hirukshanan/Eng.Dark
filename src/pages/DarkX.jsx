@@ -9,7 +9,8 @@ const modeNames = { graph: 'Graph Mode', static: 'Static Mode', ai: 'AI Agent Mo
 const agentNotes = {
   limited: 'The AI quota is reached. This reply uses the portfolio fallback.',
   busy: 'The AI agent is busy. This reply uses the portfolio fallback.',
-  unavailable: 'The AI agent could not complete this turn.'
+  unavailable: 'The AI agent could not complete this turn.',
+  truncated: 'The AI reached its response limit before finishing. The incomplete answer was discarded.'
 };
 const contributionLabels = {
   'Implemented by the developer': 'Individual work',
@@ -78,7 +79,8 @@ function Answer({ result }) {
     {result.ai_status === 'limited' && <p className="dx-note" role="status">AI planning is at its limit. This answer uses live graph evidence.</p>}
     {result.ai_status === 'unavailable' && <p className="dx-note" role="status">AI planning is unavailable. This answer uses live graph evidence.</p>}
     {result.ai_status === 'mock' && <p className="dx-note" role="status">Local test response used a synthetic provider.</p>}
-    {agentNotes[result.agent_status] && <p className="dx-note" role="status">{agentNotes[result.agent_status]}</p>}
+    {agentNotes[result.agent_status] && !(result.agent_status === 'truncated' && result.answer_kind === 'fallback')
+      && <p className="dx-note" role="status">{agentNotes[result.agent_status]}</p>}
     {result.format === 'markdown' && result.answer_kind === 'general' && <p className="dx-note">General AI explanation</p>}
     {result.format === 'markdown' ? <ChatMarkdown markdown={result.answer} /> : result.mode === 'local' ? <>
       <p>{result.answer}</p>

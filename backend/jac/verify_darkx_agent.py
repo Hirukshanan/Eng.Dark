@@ -108,6 +108,24 @@ class AgentTests(unittest.TestCase):
         fact = next(fact for fact in _public_facts(skill, graph, PROFILE) if "Prepared the container build" in fact[0])
         self.assertEqual(fact[1], ["skill:containers", "project:demo", "build-evidence"])
 
+    def test_truncated_answer_reports_limit_and_never_exposes_partial_code(self):
+        provider = Mock(return_value={"status": "unavailable", "failure": "truncated_completion",
+                                      "answer": {"markdown": "Partial source code"}})
+        result = self.chat("Explain binary search in C++.", provider)
+        self.assertEqual(result["mode"], "graph")
+        self.assertEqual(result["agent_status"], "truncated")
+        self.assertIn("reached its response limit", result["answer"])
+        self.assertNotIn("Partial source code", result["answer"])
+        provider.assert_called_once()
+
+    def test_long_complete_markdown_passes_agent_validation(self):
+        content = "A sorted range gives each comparison direction. " * 110
+        self.assertGreater(len(content), 4000)
+        provider = Mock(return_value={"status": "mock", "answer": {"scope": "general", "markdown": content}})
+        self.assertEqual(self.chat("Explain binary search in C++.", provider)["answer"], content)
+        provider.return_value["answer"]["markdown"] = content + "\n\n" + chr(96) * 3 + "cpp\nint main() {}"
+        self.assertIsNone(self.chat("Explain binary search in C++.", provider))
+
     def test_required_caveat_and_sources_survive_model_selection(self):
         provider = Mock(side_effect=[{"status": "chat", "call": {"id": "id", "ids": ["demo"]}},
                                      {"status": "chat", "answer": {"scope": "portfolio", "facts": [1]}}])

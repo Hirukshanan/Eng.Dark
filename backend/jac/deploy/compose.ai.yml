@@ -12,6 +12,8 @@ services:
       DARKX_MODEL: ${DARKX_MODEL:-groq/openai/gpt-oss-120b}
       DARKX_VERIFY_METRICS: ${DARKX_VERIFY_METRICS:-0}
       DARKX_DAILY_ATTEMPTS: ${DARKX_DAILY_ATTEMPTS:-50}
+      DARKX_TOKENS_PER_MINUTE: ${DARKX_TOKENS_PER_MINUTE:-7200}
+      DARKX_TOKENS_PER_DAY: ${DARKX_TOKENS_PER_DAY:-180000}
     secrets: [groq_api_key]
     volumes: [quota:/var/lib/darkx]
     networks: [ranking, provider]

@@ -29,6 +29,23 @@ DB = "/var/lib/darkx/quota.sqlite"
 PROVIDER_SLOT = BoundedSemaphore(1)
 PROMPT = "Plan from facts only. Copy the conclusion and limitation IDs. Select support IDs and order those same IDs."
 PATH = "/openai/v1/chat/completions"
+GENERAL_COMPLETION = 1536
+PORTFOLIO_COMPLETION = 768
+RANK_COMPLETION = 256
+FRAMING_TOKENS = 256
+LEGACY_UNKNOWN_TOKENS = 11000 + FRAMING_TOKENS + PORTFOLIO_COMPLETION
+FINISH_REASONS = {"stop", "length", "tool_calls", "content_filter", "function_call"}
+
+
+def token_limit(name, default):
+    value = int(os.getenv(name, default))
+    if not 0 < value <= default:
+        raise ValueError("Invalid token quota")
+    return value
+
+
+def completion_budget(scope, stage):
+    return GENERAL_COMPLETION if scope == "general" or (scope == "mixed" and stage == 2) else PORTFOLIO_COMPLETION
 
 def compact(value):
     return json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
@@ -43,11 +60,15 @@ def init():
         db.executescript("""
             CREATE TABLE IF NOT EXISTS daily (day INTEGER PRIMARY KEY, attempts INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS clients (client BLOB, attempted INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS token_attempts (
+                id INTEGER PRIMARY KEY, attempted INTEGER NOT NULL, tokens INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS token_attempts_time ON token_attempts(attempted);
             CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK (id=1), salt BLOB, resume_at INTEGER NOT NULL);
         """)
         db.execute("INSERT OR IGNORE INTO settings VALUES (1, ?, 0)", (secrets.token_bytes(32),))
 
-def reserve(client, cap, now):
+def reserve(client, cap, now, tokens):
     with closing(connect()) as db, db:
         db.execute("BEGIN IMMEDIATE")
         salt, resume_at = db.execute("SELECT salt, resume_at FROM settings").fetchone()
@@ -63,9 +84,35 @@ def reserve(client, cap, now):
             "SELECT COUNT(*) FROM clients WHERE client=?", (digest,)
         ).fetchone()[0] >= 3:
             return False
+        day_start = day * 86400
+        db.execute("DELETE FROM token_attempts WHERE attempted < ?", (min(day_start, now - 59),))
+        # Existing volumes may contain requests made before token accounting. Keep their
+        # request counts and conservatively charge any attempt without a token record.
+        for since, attempts, limit in (
+            (now - 59, recent_total, token_limit("DARKX_TOKENS_PER_MINUTE", 7200)),
+            (day_start, row[0] if row else 0, token_limit("DARKX_TOKENS_PER_DAY", 180000)),
+        ):
+            count, charged = db.execute(
+                "SELECT COUNT(*), coalesce(SUM(tokens), 0) FROM token_attempts WHERE attempted >= ?", (since,)
+            ).fetchone()
+            unknown = max(0, attempts - count) * LEGACY_UNKNOWN_TOKENS
+            if charged + unknown + tokens > limit:
+                return False
         db.execute("INSERT INTO daily VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET attempts=attempts+1", (day,))
         db.execute("INSERT INTO clients VALUES (?, ?)", (digest, now))
-        return True
+        return db.execute("INSERT INTO token_attempts(attempted, tokens) VALUES (?, ?)", (now, tokens)).lastrowid
+
+
+def reconcile(attempt_id, usage):
+    if not isinstance(usage, dict):
+        return None
+    prompt, completion = usage.get("prompt_tokens"), usage.get("completion_tokens")
+    if not all(type(n) is int and 0 < n <= 1_000_000 for n in (prompt, completion)):
+        return None
+    total = prompt + completion
+    with closing(connect()) as db, db:
+        db.execute("UPDATE token_attempts SET tokens=? WHERE id=?", (total, attempt_id))
+    return total
 
 def cooldown(value, now):
     try:
@@ -86,7 +133,7 @@ def build_request(plan, facts):
     payload = {
         "model": MODEL,
         "messages": [{"role": "system", "content": PROMPT}, {"role": "user", "content": ""}],
-        "reasoning_effort": "low", "include_reasoning": False, "max_completion_tokens": 256,
+        "reasoning_effort": "low", "include_reasoning": False, "max_completion_tokens": RANK_COMPLETION,
         "response_format": {"type": "json_schema", "json_schema": {"name": "answer_plan", "strict": False,
             "schema": {"type": "object", "additionalProperties": False, "properties": props, "required": list(props)}}},
     }
@@ -113,7 +160,7 @@ def read_plan(response, allowed, expected):
         return None
     usage = response["usage"]
     if not (type(usage["prompt_tokens"]) is int and 0 < usage["prompt_tokens"] <= 1500
-            and type(usage["completion_tokens"]) is int and 0 < usage["completion_tokens"] <= 256):
+            and type(usage["completion_tokens"]) is int and 0 < usage["completion_tokens"] <= RANK_COMPLETION):
         return None
     content = json.loads(choices[0]["message"]["content"])
     if not isinstance(content, dict) or set(content) != {"conclusion", "ids", "order", "limitations"} or content["conclusion"] != expected["conclusion"]:
@@ -161,13 +208,20 @@ def rank(body, key, cap, mock):
     return request_provider(payload, key, cap, mock, client, parse, 2.5)
 
 
-def request_provider(payload, key, cap, mock, client, parse, timeout, stage=0):
+def request_provider(payload, key, cap, mock, client, parse, timeout, stage=0, budget=RANK_COMPLETION):
     if not PROVIDER_SLOT.acquire(blocking=False):
         return {"status": "limited"}
-    metrics = {"stage": stage} if stage else {}
+    # One token per serialized UTF-8 byte plus a chat-framing margin is a deliberately
+    # high estimate for this API. Unknown usage retains the full reservation.
+    estimate = len(payload) + FRAMING_TOKENS
+    reserved = estimate + budget
+    metrics = {"completion_budget": budget, "estimated_prompt_tokens": estimate, "charged_tokens": reserved}
+    if stage:
+        metrics["stage"] = stage
     started = None
     try:
-        if not reserve(client, cap, int(time())):
+        reserved_id = reserve(client, cap, int(time()), reserved)
+        if not reserved_id:
             return {"status": "limited"}
         started = monotonic()
         with closing(http.client.HTTPConnection("groq-egress", 8080, timeout=timeout)) as connection:
@@ -201,12 +255,25 @@ def request_provider(payload, key, cap, mock, client, parse, timeout, stage=0):
                 metrics["failure"] = "invalid_response_envelope"
             return {"status": "unavailable"}
         envelope = json.loads(raw)
-        usage = envelope.get("usage", {})
+        usage = envelope.get("usage")
+        charged = reconcile(reserved_id, usage)
+        if charged is not None:
+            metrics["charged_tokens"] = charged
         if isinstance(usage, dict):
             for field in ("prompt_tokens", "completion_tokens"):
                 value = usage.get(field)
                 if type(value) is int and 0 <= value <= 1_000_000:
                     metrics[field] = value
+            details = usage.get("completion_tokens_details")
+            reasoning = details.get("reasoning_tokens") if isinstance(details, dict) else None
+            completion = metrics.get("completion_tokens")
+            if type(reasoning) is int and completion is not None and 0 <= reasoning <= completion:
+                metrics["reasoning_tokens"] = reasoning
+        choices = envelope.get("choices")
+        if isinstance(choices, list) and len(choices) == 1 and isinstance(choices[0], dict):
+            reason = choices[0].get("finish_reason")
+            if isinstance(reason, str) and reason in FINISH_REASONS:
+                metrics["finish_reason"] = reason
         result = parse(envelope)
         if result:
             if stage and result.get("failure"):
@@ -243,7 +310,7 @@ CHAT_POLICY = (
     "Do not use external tools or offer private data."
 )
 GENERAL_PROMPT = CHAT_POLICY + (
-    " Answer the actual educational or hypothetical question in plain Markdown, including complete fenced code when useful. "
+    " Answer directly in concise Markdown. For code requests give one short complete fenced example and a brief explanation. "
     "For hypotheticals explain what is technically possible in general, without naming the portfolio or asserting anything "
     "about its owner, project history or skill level. Never use a tool or return a JSON object."
 )
@@ -266,7 +333,7 @@ def parse_chat(envelope, mock, scope=None, stage=0):
         choices, usage = envelope["choices"], envelope["usage"]
         if (not isinstance(choices, list) or len(choices) != 1 or type(usage["prompt_tokens"]) is not int
                 or not 0 < usage["prompt_tokens"] <= 3000 or type(usage["completion_tokens"]) is not int
-                or not 0 < usage["completion_tokens"] <= 768):
+                or not 0 < usage["completion_tokens"] <= completion_budget(scope, stage)):
             return invalid("invalid_response_envelope")
         choice, status = choices[0], "mock" if mock else "chat"
         if choice["finish_reason"] == "length":
@@ -301,7 +368,7 @@ def parse_chat(envelope, mock, scope=None, stage=0):
         content = message.get("content")
         if content is None or isinstance(content, str) and not content.strip():
             return invalid("empty_model_content")
-        if not isinstance(content, str) or len(content) > 4000:
+        if not isinstance(content, str) or len(content) > (8000 if completion_budget(scope, stage) == GENERAL_COMPLETION else 4000):
             return invalid("invalid_answer_type")
         if scope == "general":
             if content.lstrip().startswith(("{", "[")):
@@ -346,8 +413,9 @@ def chat(body, key, cap, mock):
                 prompt += (' Also include a "background" string explaining the general portion in Markdown without owner or project claims. '
                            'For developer usage or contribution questions, select a concrete Personally implemented or Practically applied fact tied to a project.')
         transcript = [{"role": "system", "content": prompt}, *messages]
+        budget = completion_budget(scope, stage)
         payload = {"model": MODEL, "messages": transcript, "reasoning_effort": "low",
-                   "include_reasoning": False, "max_completion_tokens": 768}
+                   "include_reasoning": False, "max_completion_tokens": budget}
         if stage == 1 and scope != "general":
             payload.update(tools=CHAT_TOOLS, tool_choice="auto")
         if stage == 2:
@@ -367,7 +435,7 @@ def chat(body, key, cap, mock):
             return {"status": "unavailable"}
     except (KeyError, TypeError, ValueError, AttributeError):
         return {"status": "unavailable"}
-    return request_provider(data, key, cap, mock, client, lambda envelope: parse_chat(envelope, mock, scope, stage), 5.5, stage=stage)
+    return request_provider(data, key, cap, mock, client, lambda envelope: parse_chat(envelope, mock, scope, stage), 5.5, stage=stage, budget=budget)
 
 
 def config():
@@ -376,6 +444,8 @@ def config():
         cap = int(os.getenv("DARKX_DAILY_ATTEMPTS", "50"))
         if not 1 <= cap <= 50 or os.getenv("DARKX_MODEL") != "groq/" + MODEL:
             return "", 1, mock
+        token_limit("DARKX_TOKENS_PER_MINUTE", 7200)
+        token_limit("DARKX_TOKENS_PER_DAY", 180000)
         key = "synthetic-test-key" if mock else Path("/run/secrets/groq_api_key").read_text(encoding="utf-8").strip()
         return (key if mock or re.fullmatch(r"gsk_[A-Za-z0-9_-]{20,200}", key) else ""), cap, mock
     except (OSError, ValueError):

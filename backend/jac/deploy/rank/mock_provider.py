@@ -13,7 +13,7 @@ class Mock(BaseHTTPRequestHandler):
         payload = json.loads(raw)
         if self.headers.get("Authorization") != "Bearer synthetic-test-key":
             return self.send_error(401)
-        if payload.get("max_completion_tokens") == 768:
+        if payload.get("max_completion_tokens") in {768, 1536}:
             return self.chat_fixture(payload)
         context = json.loads(payload["messages"][1]["content"])
         assert set(context) == {"intent", "property", "type", "entities", "conclusion", "limitations", "facts"}
@@ -29,13 +29,15 @@ class Mock(BaseHTTPRequestHandler):
         self.reply({"content": json.dumps(plan)}, "stop")
 
     def chat_fixture(self, payload):
-        assert payload["model"] == "openai/gpt-oss-120b" and payload["max_completion_tokens"] == 768
+        assert payload["model"] == "openai/gpt-oss-120b"
+        assert payload["reasoning_effort"] == "low"
         assert payload["include_reasoning"] is False and "response_format" not in payload
         assert "parallel_tool_calls" not in payload and "reasoning_format" not in payload
         messages = payload["messages"]
         assert messages[0]["role"] == "system"
         question = next(message["content"] for message in reversed(messages) if message["role"] == "user")
         if messages[-1]["role"] == "tool":
+            assert payload["max_completion_tokens"] == (1536 if "Docker" in question else 768)
             assert payload["tool_choice"] == "none"
             assert messages[-2]["content"] is None
             assert messages[-1]["tool_call_id"] == messages[-2]["tool_calls"][0]["id"] == "call_synthetic"
@@ -53,6 +55,7 @@ class Mock(BaseHTTPRequestHandler):
                 answer = {"scope": "portfolio", "facts": [selected]}
             self.reply({"role": "assistant", "content": json.dumps(answer)}, "stop")
         elif "tools" in payload:
+            assert payload["max_completion_tokens"] == 768
             assert payload["tool_choice"] == "auto"
             assert payload["tools"][0]["function"]["name"] == "portfolio_evidence"
             if "invalid tool" in question:
@@ -69,7 +72,11 @@ class Mock(BaseHTTPRequestHandler):
                 },
             }]}, "tool_calls")
         else:
+            assert payload["max_completion_tokens"] == 1536
             assert "tool_choice" not in payload and "Public entity IDs:" not in messages[0]["content"]
+            if "truncated fixture" in question.lower():
+                return self.reply({"role": "assistant", "content": "Incomplete code:\n\n" + chr(96) * 3 + "cpp"},
+                                  "length", completion=1536, reasoning=1000)
             if question == "I am learning data structures.":
                 content = "Which structure should we start with?"
             elif question == "Explain a stack with Python, please.":
@@ -83,12 +90,15 @@ class Mock(BaseHTTPRequestHandler):
                            + "    return std::binary_search(sorted.begin(), sorted.end(), 3) ? 0 : 1;\n}\n" + chr(96) * 3)
             else:
                 content = "A sorted range lets each comparison eliminate one half of the remaining values."
-            self.reply({"role": "assistant", "content": content}, "stop")
+            code_example = "binary search" in question.lower()
+            self.reply({"role": "assistant", "content": content}, "stop",
+                       completion=1536 if code_example else 40, reasoning=1100 if code_example else None)
 
-    def reply(self, message, reason):
-        data = json.dumps({"choices": [{"finish_reason": reason,
-            "message": message}],
-            "usage": {"prompt_tokens": 400, "completion_tokens": 40}}).encode()
+    def reply(self, message, reason, completion=40, reasoning=None):
+        usage = {"prompt_tokens": 400, "completion_tokens": completion}
+        if reasoning is not None:
+            usage["completion_tokens_details"] = {"reasoning_tokens": reasoning}
+        data = json.dumps({"choices": [{"finish_reason": reason, "message": message}], "usage": usage}).encode()
         self.send_response(200)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()

@@ -1,5 +1,7 @@
 # DarkX 2.1 stabilization
 
+See [DarkX 2.2](DARKX_22.md) for the updated completion limits, token quotas and next live acceptance step.
+
 ## Findings from the DarkX 2.0 live run
 
 The binary-search recheck returned HTTP 400 with Groq's sanitized tool-validation rejection category. DarkX had advertised the native tool on general questions. The first HTTP 400 lacked diagnostic detail. Neither response proves which arguments or completion text the model produced.

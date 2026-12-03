@@ -41,7 +41,10 @@ def _provider(body, timeout):
         conn.request("POST", "/chat", json.dumps(body, ensure_ascii=False).encode("utf-8"),
                      {"Content-Type": "application/json"})
         response = conn.getresponse()
-        return json.loads(response.read(16000)) if response.status == 200 else {}
+        if response.status != 200:
+            return {}
+        raw = response.read(65537)
+        return json.loads(raw) if len(raw) <= 65536 else {}
 
 
 def availability():
@@ -153,7 +156,7 @@ def _diagnose(category, stage, started):
                           "elapsed_ms": round((monotonic() - started) * 1000)}), flush=True)
 
 
-def _markdown_valid(text, entities, maximum=4000):
+def _markdown_valid(text, entities, maximum=8000):
     if (not isinstance(text, str) or not 0 < len(text.strip()) <= maximum
             or SENSITIVE.search(text) or _mentions_portfolio(text, entities) or RULES["ungrounded"].search(text)):
         return False
@@ -175,6 +178,10 @@ def _fallback(scope, status, revision, facts=()):
     if scope == "mixed":
         answer = "I couldn’t complete the general explanation. Any verified portfolio evidence I could retrieve is listed below." if facts else (
             "I couldn’t complete the general explanation or verify the portfolio part of that question.")
+    if status == "truncated":
+        answer = "The AI reached its response limit before finishing. The incomplete answer was discarded."
+        if facts:
+            answer += " Verified portfolio evidence is listed below."
     sources = list(dict.fromkeys(source for _, links, _ in facts for source in links))[:28]
     return {"revision": revision, "mode": "graph", "agent_status": status, "format": "markdown",
             "answer_kind": "fallback",
@@ -243,6 +250,9 @@ def _turn(question, history, client, revision, records, profile, get_context, pr
             _diagnose("quota_exhausted", stage, started)
             return _fallback(scope, "limited", revision) if scope == "mixed" else {"agent_status": "limited"}
         if status not in {"mock", "chat"}:
+            if first.get("failure") == "truncated_completion":
+                _diagnose("truncated_completion", stage, started)
+                return _fallback(scope, "truncated", revision)
             category = "agent_deadline_exceeded" if first.get("failure") == "agent_deadline_exceeded" else "provider_failure"
             return fail(category)
         call = first.get("call")
@@ -277,6 +287,9 @@ def _turn(question, history, client, revision, records, profile, get_context, pr
             stage = 2
             second = provider({**body, "tool_result": {**call, "facts": public_facts}})
             if second.get("status") != status or second.get("call") is not None:
+                if second.get("failure") == "truncated_completion":
+                    _diagnose("truncated_completion", stage, started)
+                    return _fallback(scope, "truncated", revision, partial)
                 reason = ("quota_exhausted" if second.get("status") == "limited" else
                           "unexpected_tool" if second.get("call") else
                           "agent_deadline_exceeded" if second.get("failure") == "agent_deadline_exceeded" else "provider_failure")
@@ -318,7 +331,7 @@ def _turn(question, history, client, revision, records, profile, get_context, pr
                 fail("missing_general_background")
                 return _fallback(scope, "unavailable", revision, partial)
             if "background" in content:
-                if not _markdown_valid(background, entities, 1600):
+                if not _markdown_valid(background, entities, 4000):
                     return fail("unsupported_portfolio_claim")
                 answer = background + "\n\n### Verified portfolio evidence\n\n" + answer
         elif call is None and scope == "general" and set(content) == {"scope", "markdown"} and content["scope"] == "general":

@@ -27,16 +27,16 @@ class RankerTests(unittest.TestCase):
     def test_budget_and_restart(self):
         now = 5001
         for _ in range(3):
-            self.assertTrue(ranker.reserve("192.0.2.1", 4, now))
-        self.assertFalse(ranker.reserve("192.0.2.1", 4, now + 1))
+            self.assertTrue(ranker.reserve("192.0.2.1", 4, now, 1000))
+        self.assertFalse(ranker.reserve("192.0.2.1", 4, now + 1, 1000))
         ranker.init()
-        self.assertTrue(ranker.reserve("192.0.2.2", 4, now))
-        self.assertFalse(ranker.reserve("192.0.2.2", 4, now + 61))
-        self.assertTrue(ranker.reserve("192.0.2.2", 4, now + 86400))
+        self.assertTrue(ranker.reserve("192.0.2.2", 4, now, 1000))
+        self.assertFalse(ranker.reserve("192.0.2.2", 4, now + 61, 1000))
+        self.assertTrue(ranker.reserve("192.0.2.2", 4, now + 86400, 1000))
 
     def test_atomic(self):
         with ThreadPoolExecutor(4) as pool:
-            results = list(pool.map(lambda i: ranker.reserve(f"192.0.2.{i}", 1, 5000), range(1, 5)))
+            results = list(pool.map(lambda i: ranker.reserve(f"192.0.2.{i}", 1, 5000, 1000), range(1, 5)))
         self.assertEqual(sum(results), 1)
 
     def test_invalid_output_and_input_budget(self):
@@ -82,10 +82,14 @@ class RankerTests(unittest.TestCase):
                 self.assertEqual(db.execute("SELECT attempts FROM daily").fetchone()[0], 3)
                 self.assertEqual(db.execute("SELECT resume_at FROM settings").fetchone()[0], 5075)
             self.assertEqual(client.call_count, 3)
+            with closing(ranker.connect()) as db:
+                charges = db.execute("SELECT tokens FROM token_attempts ORDER BY id").fetchall()
+            self.assertEqual(charges, [(len(ranker.build_request(self.plan, self.body["facts"])[0]) + 512,)] * 3)
 
     def test_verification_metrics_do_not_emit_payload(self):
         result = {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(self.output)}}],
-                  "usage": {"prompt_tokens": 410, "completion_tokens": 32}}
+                  "usage": {"prompt_tokens": 410, "completion_tokens": 32,
+                            "completion_tokens_details": {"reasoning_tokens": 12}}}
         stdout = StringIO()
         with patch.dict(os.environ, {"DARKX_VERIFY_METRICS": "1"}), redirect_stdout(stdout):
             with patch("ranker.http.client.HTTPConnection") as client:
@@ -96,11 +100,46 @@ class RankerTests(unittest.TestCase):
                                  {"status": "mock", "plan": self.output})
         metrics = json.loads(stdout.getvalue())
         self.assertEqual(set(metrics), {"event", "synthetic", "elapsed_ms", "http_status",
-                                        "ranking_validated", "prompt_tokens", "completion_tokens"})
+                                        "ranking_validated", "prompt_tokens", "completion_tokens",
+                                        "completion_budget", "estimated_prompt_tokens", "charged_tokens",
+                                        "reasoning_tokens", "finish_reason"})
         self.assertEqual(metrics["prompt_tokens"], 410)
         self.assertEqual(metrics["completion_tokens"], 32)
+        self.assertEqual(metrics["reasoning_tokens"], 12)
+        self.assertEqual(metrics["completion_budget"], 256)
+        self.assertEqual(metrics["finish_reason"], "stop")
+        self.assertEqual(metrics["charged_tokens"], 442)
+        with closing(ranker.connect()) as db:
+            self.assertEqual(db.execute("SELECT tokens FROM token_attempts").fetchone()[0], 442)
         self.assertTrue(metrics["ranking_validated"])
         self.assertTrue(metrics["synthetic"])
+
+    def test_token_windows_reconcile_without_refunding_attempts(self):
+        with patch.dict(os.environ, {"DARKX_TOKENS_PER_MINUTE": "4000", "DARKX_TOKENS_PER_DAY": "5000"}):
+            first = ranker.reserve("192.0.2.1", 50, 5000, 3000)
+            self.assertTrue(first)
+            self.assertFalse(ranker.reserve("192.0.2.2", 50, 5000, 1500))
+            self.assertIsNone(ranker.reconcile(first, {"prompt_tokens": 700}))
+            self.assertFalse(ranker.reserve("192.0.2.2", 50, 5000, 1500))
+            self.assertEqual(ranker.reconcile(first, {"prompt_tokens": 600, "completion_tokens": 400}), 1000)
+            self.assertTrue(ranker.reserve("192.0.2.2", 50, 5000, 2500))
+            ranker.init()
+            self.assertFalse(ranker.reserve("192.0.2.3", 50, 5059, 600))
+            self.assertTrue(ranker.reserve("192.0.2.3", 50, 5060, 1500))
+            self.assertFalse(ranker.reserve("192.0.2.3", 50, 5121, 1))
+            with closing(ranker.connect()) as db:
+                self.assertEqual(db.execute("SELECT attempts FROM daily").fetchone()[0], 3)
+            self.assertTrue(ranker.reserve("192.0.2.3", 50, 86401, 4000))
+
+    def test_older_attempt_ledger_remains_charged_after_migration(self):
+        with closing(ranker.connect()) as db, db:
+            db.execute("INSERT INTO daily VALUES (0, 1)")
+            db.execute("INSERT INTO clients VALUES (?, 5000)", (b"legacy",))
+        ranker.init()
+        self.assertFalse(ranker.reserve("192.0.2.1", 50, 5001, 1000))
+        with patch.dict(os.environ, {"DARKX_TOKENS_PER_DAY": "12500"}):
+            self.assertFalse(ranker.reserve("192.0.2.1", 50, 5060, 1000))
+            self.assertTrue(ranker.reserve("192.0.2.1", 50, 86401, 1000))
 
     def test_general_contract_and_truncation(self):
         body = {"client": "192.0.2.1", "messages": [{"role": "user", "content": "Explain binary search in C++."}],
@@ -112,8 +151,15 @@ class RankerTests(unittest.TestCase):
             ranker.chat(body, "synthetic", 50, True)
         payload = json.loads(provider.call_args.args[0])
         self.assertEqual(provider.call_args.kwargs["stage"], 1)
+        self.assertEqual(provider.call_args.kwargs["budget"], 1536)
+        self.assertEqual(payload["max_completion_tokens"], 1536)
         self.assertFalse({"tools", "tool_choice", "parallel_tool_calls", "response_format", "reasoning_format"} & payload.keys())
-        self.assertEqual(ranker.parse_chat(response, True, "general", 1)["answer"]["markdown"], code)
+        for tokens in (900, 1536):
+            response["usage"]["completion_tokens"] = tokens
+            self.assertEqual(ranker.parse_chat(response, True, "general", 1)["answer"]["markdown"], code)
+        response["usage"]["completion_tokens"] = 1537
+        self.assertEqual(ranker.parse_chat(response, True, "general", 1)["failure"], "invalid_response_envelope")
+        response["usage"]["completion_tokens"] = 1536
         response["choices"][0]["finish_reason"] = "length"
         self.assertEqual(ranker.parse_chat(response, True, "general", 1)["failure"], "truncated_completion")
         response["choices"][0].update(finish_reason="stop", message={"role": "assistant", "content": None})
@@ -133,6 +179,22 @@ class RankerTests(unittest.TestCase):
             body["tool_result"]["tool_call_id"] = "different_call"
             self.assertEqual(ranker.chat(body, "synthetic", 50, True)["status"], "unavailable")
             provider.assert_not_called()
+
+    def test_chat_budgets_are_server_controlled_by_scope_and_leg(self):
+        body = {"client": "192.0.2.1", "messages": [{"role": "user", "content": "Who made this?"}],
+                "catalog": "demo", "tool_result": None}
+        tool = {"id": "call", "ids": ["demo"], "facts": []}
+        for scope, result, expected in (("portfolio", None, 768), ("portfolio", tool, 768),
+                                         ("mixed", None, 768), ("mixed", tool, 1536)):
+            with patch("ranker.request_provider") as provider:
+                ranker.chat({**body, "scope": scope, "tool_result": result}, "synthetic", 50, True)
+                self.assertEqual(json.loads(provider.call_args.args[0])["max_completion_tokens"], expected)
+                self.assertEqual(provider.call_args.kwargs["budget"], expected)
+            if result:
+                response = {"usage": {"prompt_tokens": 200, "completion_tokens": 1000},
+                            "choices": [{"finish_reason": "stop", "message": {"content": '{"scope":"portfolio","facts":[0]}'}}]}
+                parsed = ranker.parse_chat(response, True, scope, 2)
+                self.assertEqual(parsed["status"], "mock" if scope == "mixed" else "unavailable")
 
     def test_status_diagnostics_drop_raw_provider_body(self):
         import io
