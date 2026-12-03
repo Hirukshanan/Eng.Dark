@@ -40,7 +40,7 @@ Build the backend separately with `docker compose -f backend/jac/deploy/compose.
 | POST /function/get_project_skills | Project evidence |
 | POST /function/get_related_skills | Related skills |
 | POST /function/get_portfolio_context | Project, skill or category context |
-| POST /function/ask_darkx | Evidence-grounded assistant |
+| POST /function/ask_darkx | Consented conversational agent, availability, and evidence-grounded fallback |
 | POST /function/contact_status | Configured delivery status |
 | POST /function/send_contact_message | Message submission, disabled in this deployment |
 | OPTIONS on an allowed function | Valid browser preflight for POST and Content-Type |

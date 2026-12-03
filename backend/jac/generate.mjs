@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'vite';
-import { categories, skills } from './curation.mjs';
+import { categories, skills, projectEvidence } from './curation.mjs';
 
 const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
 try {
@@ -33,7 +33,10 @@ try {
     }]
   };
   for (const project of [...portfolio, engDark]) {
+    const metadata = projectEvidence[project.id] ?? {};
     put({
+      ...metadata,
+      ...(metadata.teamSize || metadata.collaborative ? { ownership: 'team' } : {}),
       id: project.id, kind: 'project', name: project.title, description: project.description,
       ...(project.ownership === 'solo' ? { ownership: 'solo', ...(project.features && { builtFeatures: project.features }) } : {}),
       overview: project.overview ?? project.description,
@@ -88,9 +91,9 @@ try {
   const graph = {
     nodes: [...nodes.values()], edges: [...edges.values()],
     assistant: {
-      profile: { role: profile.role, university: profile.university, degree: profile.degree, openToWork: profile.openToWork === true, availability: profile.availabilityLabel, interests: profile.interests, github: profile.social.github, cvAvailable: Boolean(profile.cvPath) },
+      profile: { name: profile.name, role: profile.role, university: profile.university, degree: profile.degree, openToWork: profile.openToWork === true, availability: profile.availabilityLabel, interests: profile.interests, github: profile.social.github, cvAvailable: Boolean(profile.cvPath) },
       aliases: {
-        'riven': ['retailer isolation'], 'veil-of-veyra': ['veyra', 'chapter i'],
+        'riven': ['retailer isolation'], 'veil-of-veyra': ['veyra', 'chapter i'], 'cpp': ['c plus plus', 'cplusplus'], 'csharp': ['c sharp'], 'jac': ['jaclang', 'jac programming language'],
         'taskflow-pro': ['taskflow', 'task flow'], 'fpga-pong': ['pong', 'ball engine'], 'eng-dark': ['engdark', 'portfolio graph'],
         'backend': ['server side', 'backend experience', 'backend development'], 'mobile': ['mobile development', 'mobile experience'],
         'networking': ['networking experience', 'concurrency'], 'frontend': ['frontend experience', 'frontend development'],

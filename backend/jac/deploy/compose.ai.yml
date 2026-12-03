@@ -3,6 +3,7 @@ services:
   jac:
     environment:
       DARKX_LLM_ENABLED: "1"
+      DARKX_CHAT_HISTORY_PAIRS: ${DARKX_CHAT_HISTORY_PAIRS:-2}
     networks: [runtime, ranking]
   ranker:
     build: ./rank

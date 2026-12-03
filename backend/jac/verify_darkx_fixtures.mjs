@@ -43,6 +43,14 @@ try {
         assert.equal(live.revision, snapshot.revision);
         if (offline.revision != null) assert.equal(offline.revision, snapshot.revision);
         for (const result of [offline, live]) {
+            if (fixture.intent) {
+                assert.equal(result.query?.intent, fixture.intent, fixture.question + ' intent');
+                assert.deepEqual(result.query.projects, fixture.entities, fixture.question + ' entity IDs');
+                if (fixture.starts) assert(result.answer.startsWith(fixture.starts), fixture.question + ' direct answer (' + result.mode + '): ' + result.answer);
+                if (fixture.ambiguous) assert.equal(result.query.ambiguous, true, fixture.question);
+                if (fixture.contextual !== undefined) assert.equal(result.query.contextual, fixture.contextual, fixture.question);
+                for (const forbidden of fixture.without ?? []) assert(!result.answer.includes(forbidden), fixture.question + ' irrelevant or contradictory answer');
+            }
             for (const fact of fixture.facts) assert(result.answer.includes(fact), fixture.question + ' (' + result.mode + '): ' + fact);
         }
         assert(live.sourceIds.every(id => canonical.has(id)), fixture.question);
@@ -59,7 +67,7 @@ try {
         if (fixture.kind && !fixture.project) {
             assert.deepEqual(live.sourceIds, []);
             assert.deepEqual(offline.sources, []);
-        } else {
+        } else if (!fixture.ambiguous) {
             assert(liveUrls.length && offline.sources.length, fixture.question);
         }
     }

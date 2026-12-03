@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight, BrainCircuit, Copy, Network, RotateCcw, Send, Square, Trash2 } from 'lucide-react';
-import { askDarkX, questionLimit, startingQuestions } from '../lib/darkx';
+import { askDarkX, loadDarkXAvailability, questionLimit, startingQuestions } from '../lib/darkx';
+import { ChatMarkdown } from './DarkXMarkdown';
 import './DarkX.css';
 
-const modeNames = { graph: 'Graph Mode', static: 'Static Mode', ai: 'AI Mode', local: 'Local reply' };
+const modeNames = { graph: 'Graph Mode', static: 'Static Mode', ai: 'AI Agent Mode', local: 'Local reply' };
+const agentNotes = {
+  limited: 'The AI quota is reached. This reply uses the portfolio fallback.',
+  busy: 'The AI agent is busy. This reply uses the portfolio fallback.',
+  unavailable: 'The AI agent could not answer. This reply uses the portfolio fallback.'
+};
 const contributionLabels = {
   'Implemented by the developer': 'Individual work',
   'Team work': 'Team work',
@@ -12,22 +18,14 @@ const contributionLabels = {
 };
 const contributionLine = /^(Implemented by the developer|Team work|Applied in the project) — ([^:]+):\s*(.+)$/u;
 
-function EvidenceAnswer({ result, question }) {
-  const paragraphs = result.answer.split('\n\n');
+function EvidenceAnswer({ result }) {
+  const direct = result.direct ?? [];
+  const explanation = result.explanation;
+  const paragraphs = result.answer.split('\n\n').filter(paragraph => !direct.includes(paragraph) && paragraph !== explanation);
   const scope = paragraphs.filter(paragraph => paragraph.startsWith('Scope: '));
   const contributions = paragraphs.map(paragraph => contributionLine.exec(paragraph)).filter(Boolean);
   const prose = paragraphs.filter(paragraph => !scope.includes(paragraph) && !contributionLine.test(paragraph));
-  const asksForScope = /\b(limitations?|constraints?|incomplete|pending|unverified)\b/i.test(question);
-  const asksForDetail = /\b(architecture|technologies|tech stack|testing|tests?|verification|works?|process)\b|\bhow (?:does|did)\b/i.test(question);
-  const project = result.projects.length === 1 ? result.projects[0] : null;
-  const role = project?.role && /\b(role|contributions?)\b|\bwhat did (?:the developer|you) (?:build|implement)\b/i.test(question)
-    ? project.role : null;
-  const requestedTechnology = /\b(technologies|stack)\b/i.test(question)
-    ? prose.find(paragraph => paragraph.startsWith('Technologies: ')) : null;
-  const primary = asksForDetail && project
-    ? requestedTechnology ?? prose.find(paragraph => !paragraph.startsWith(project.name + ': ') && !paragraph.startsWith('Technologies: '))
-    : null;
-  const lead = role ? null : primary ?? prose[0];
+  const lead = direct.length ? null : prose[0];
   const details = prose.filter(paragraph => paragraph !== lead);
   const groups = Object.entries(contributionLabels).flatMap(([label, heading]) => {
     const rows = contributions.filter(row => row[1] === label);
@@ -36,12 +34,13 @@ function EvidenceAnswer({ result, question }) {
   const boundaries = scope.map(paragraph => <p key={paragraph}><strong>Scope</strong> {paragraph.slice(7)}</p>);
 
   return <>
-    {asksForScope && boundaries}
-    {role ? <p><strong>{project.name}</strong> {role}</p> : lead && <p>{lead}</p>}
+    {direct.map(text => <p className="dx-direct" key={text}>{text}</p>)}
+    {explanation && <p>{explanation}</p>}
+    {lead && <p>{lead}</p>}
     {groups.map(({ heading, rows }) => <p className="dx-contribution-summary" key={heading}>
       <strong>{heading}</strong> {rows.slice(0, 2).map(row => row[2]).join(', ')}
     </p>)}
-    {!asksForScope && boundaries}
+    {boundaries}
     {!!(details.length || groups.length) && <details className="dx-details">
       <summary>Technical details</summary>
       {details.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
@@ -64,7 +63,7 @@ function Sources({ sources }) {
   </details>;
 }
 
-function Answer({ result, question }) {
+function Answer({ result }) {
   const [copied, setCopied] = useState('');
   async function copy() {
     try {
@@ -76,13 +75,15 @@ function Answer({ result, question }) {
   }
   return <article className="dx-answer">
     <header><span><BrainCircuit size={16} aria-hidden="true" /> DarkX</span><small>{result.kind === 'concept' ? 'Concept guide' : modeNames[result.mode]}</small></header>
-    {result.ai_status === 'limited' && <p className="dx-note" role="status">AI ranking is at its limit. This answer uses live graph evidence.</p>}
-    {result.ai_status === 'unavailable' && <p className="dx-note" role="status">AI ranking is unavailable. This answer uses live graph evidence.</p>}
-    {result.ai_status === 'mock' && <p className="dx-note" role="status">Local test ranking used synthetic provider output.</p>}
-    {result.mode === 'local' ? <>
+    {result.ai_status === 'limited' && <p className="dx-note" role="status">AI planning is at its limit. This answer uses live graph evidence.</p>}
+    {result.ai_status === 'unavailable' && <p className="dx-note" role="status">AI planning is unavailable. This answer uses live graph evidence.</p>}
+    {result.ai_status === 'mock' && <p className="dx-note" role="status">Local test response used a synthetic provider.</p>}
+    {agentNotes[result.agent_status] && <p className="dx-note" role="status">{agentNotes[result.agent_status]}</p>}
+    {result.format === 'markdown' && !result.sources.length && <p className="dx-note">General AI explanation</p>}
+    {result.format === 'markdown' ? <ChatMarkdown markdown={result.answer} /> : result.mode === 'local' ? <>
       <p>{result.answer}</p>
       {result.kind === 'concept' && <p className="dx-note">General concept with a portfolio example. Project sources provide the implementation evidence.</p>}
-    </> : <EvidenceAnswer result={result} question={question} />}
+    </> : <EvidenceAnswer result={result} />}
     {!!result.projects.length && <div className="dx-projects" aria-label="Connected project evidence">
       {result.projects.map(project => <Link to={project.route} key={project.id}><Network size={15} aria-hidden="true" /> {project.name} <ArrowUpRight size={13} aria-hidden="true" /></Link>)}
     </div>}
@@ -99,25 +100,47 @@ export default function DarkX({ mode }) {
   const [messages, setMessages] = useState([]);
   const [pending, setPending] = useState(false);
   const [allowAi, setAllowAi] = useState(false);
+  const [availability, setAvailability] = useState('');
+  const turnEnd = useRef(null);
   const controller = useRef(null);
   const input = useRef(null);
   const latest = messages.findLast(message => message.result)?.result;
   const latestTopics = messages.findLast(message => message.result?.topics.length)?.result.topics ?? [];
   const suggestions = latest?.suggestions.length ? latest.suggestions : startingQuestions;
 
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => {
+    const check = new AbortController();
+    loadDarkXAvailability(check.signal).then(setAvailability).catch(() => {});
+    return () => {
+      check.abort();
+      controller.current?.abort();
+    };
+  }, []);
+  useEffect(() => {
+    if (messages.length) turnEnd.current?.scrollIntoView({ block: 'nearest' });
+  }, [messages]);
+
+  const availabilityText = {
+    available: allowAi ? 'AI conversation enabled' : 'Enable chat sharing to use the AI agent',
+    portfolio: 'Graph Mode · Portfolio questions only',
+    unavailable: 'AI agent temporarily unavailable',
+    static: 'Static Mode · Full AI conversation unavailable'
+  }[availability];
 
   async function submit(value, retry = false) {
     const text = value.trim();
     if (controller.current || !text || text.length > questionLimit) return;
     const request = new AbortController();
     controller.current = request;
-    const row = { question: text, id: crypto.randomUUID() };
+    const history = messages.filter(item => item.shared && item.result?.format === 'markdown').slice(-2).flatMap(item => [
+        { role: 'user', content: item.question }, { role: 'assistant', content: item.result.answer.slice(0, questionLimit) }
+      ]);
+    const row = { question: text, id: crypto.randomUUID(), shared: allowAi };
     setMessages(current => [...(retry ? current.slice(0, -1) : current).slice(-19), row]);
     setQuestion('');
     setPending(true);
     try {
-      const result = await askDarkX(text, latestTopics, request.signal, allowAi);
+      const result = await askDarkX(text, latestTopics, request.signal, allowAi, history);
       if (!request.signal.aborted) setMessages(current => current.map(item => item.id === row.id ? { ...item, result } : item));
     } catch {
       if (!request.signal.aborted) setMessages(current => current.map(item => item.id === row.id ? { ...item, issue: 'The portfolio evidence could not be loaded. Try again.' } : item));
@@ -158,16 +181,17 @@ export default function DarkX({ mode }) {
         </header>
         {!messages.length && <div className="dx-welcome">
           <h2>Ask about the portfolio</h2>
-          <p>Answers draw on the published project showcases and skills network.</p>
+          <p>{availabilityText || 'Checking assistant availability…'}</p>
         </div>}
         <div className="dx-transcript" role="log" aria-label="Messages" aria-live="polite">
           {messages.map((message, i) => <div className="dx-turn" key={message.id}>
             <p className="dx-question"><span className="dx-sr">Your question: </span>{message.question}</p>
-            {message.result ? <Answer result={message.result} question={message.question} />
+            {message.result ? <Answer result={message.result} />
               : message.issue ? <div className="dx-issue"><p>{message.issue}</p>
                 {i === messages.length - 1 && <button type="button" disabled={pending} onClick={() => submit(message.question, true)}><RotateCcw size={14} aria-hidden="true" /> Retry</button>}
-              </div> : <p className="dx-pending" role="status">Retrieving portfolio evidence…</p>}
+              </div> : <p className="dx-pending" role="status">{message.shared ? 'Preparing an AI response…' : 'Retrieving portfolio evidence…'}</p>}
           </div>)}
+          <div ref={turnEnd} aria-hidden="true" hidden={!messages.length} />
         </div>
         {!pending && <div className="dx-suggestions" aria-label="Suggested questions">
           {suggestions.map(suggestion => <button type="button" key={suggestion} onClick={() => { submit(suggestion); input.current?.focus(); }}>
@@ -178,7 +202,7 @@ export default function DarkX({ mode }) {
           <label htmlFor="darkx-question">Your question</label>
           <div className="dx-composer">
             <textarea id="darkx-question" ref={input} value={question} rows={2} maxLength={questionLimit}
-              placeholder="Ask about a project, skill or piece of evidence"
+              placeholder={allowAi ? 'Ask about programming, engineering or the portfolio' : 'Ask about a portfolio project or skill'}
               onChange={event => setQuestion(event.target.value)}
               onKeyDown={event => {
                 if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -190,8 +214,14 @@ export default function DarkX({ mode }) {
               : <button type="submit" disabled={!question.trim()}><Send size={16} aria-hidden="true" /> Send</button>}
           </div>
           <details className="dx-options"><summary>Privacy and AI options</summary>
-            <p>GroqCloud can reorder selected public portfolio facts based on an inferred topic. Your question text and chat history stay out of the provider request. Graph Mode is available without consent. Groq may retain inference logs for up to 30 days for reliability and abuse monitoring, subject to its data controls and legal requirements. <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noreferrer">Groq data handling</a></p>
-            <label><input type="checkbox" checked={allowAi} onChange={event => setAllowAi(event.target.checked)} /> Allow GroqCloud to rank public evidence for this visit</label>
+            <p>When enabled, DarkX sends your question and up to two earlier eligible exchanges from this visit to GroqCloud, along with public portfolio evidence when needed. Leave out credentials, personal information, and private source code. Graph Mode is available without sharing chat with GroqCloud. <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noreferrer">Groq data handling</a></p>
+            <label><input type="checkbox" checked={allowAi} onChange={event => {
+              setAllowAi(event.target.checked);
+              if (!event.target.checked) {
+                if (controller.current) stop();
+                setMessages(current => current.map(item => ({ ...item, shared: false })));
+              }
+            }} /> Allow GroqCloud to receive my questions and recent chat during this visit</label>
           </details>
         </form>
       </section>

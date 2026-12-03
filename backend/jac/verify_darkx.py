@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import Mock
 
-from darkx_support import Budget, UNSUPPORTED, _conversation, _rank_topics, _response
+from darkx_support import Budget, UNSUPPORTED, _conversation, _rank_topics, _response, _valid_answer_plan
 
 
 class DarkXTests(unittest.TestCase):
@@ -10,19 +10,26 @@ class DarkXTests(unittest.TestCase):
         plan = {"intent": "overview", "keywords": [], "topics": [{"kind": "project", "id": "demo"}]}
         data = [{
             "focus": {"kind": "project", "id": "demo", "name": "Demo", "description": "Public demo.", "limitations": ["Prototype."]},
-            "contributions": [],
+            "contributions": [{"contribution": {"name": "Setup", "description": "Built the demo.",
+                "classification": "Personally implemented"}, "evidence": [{"id": "setup-evidence"}]}],
         }]
-        def accepted(intent, facts):
-            self.assertEqual(intent, "overview")
+        def accepted(metadata, facts):
+            self.assertEqual(metadata["intent"], "overview")
             self.assertEqual(len(facts), 2)
-            return {"status": "ranked", "ids": [1, 0]}
+            return {"status": "planned", "plan": {"conclusion": "statement", "ids": [1], "order": [1],
+                                                    "limitations": metadata["limitations"]}}
         result = _response(plan, data, {}, 1, True, accepted)
         self.assertEqual(result["mode"], "ai")
-        self.assertTrue(result["answer"].startswith("Scope: Prototype."))
-        for invalid in ([99], [True], [0, 0], ["https://example.invalid"]):
-            result = _response(plan, data, {}, 1, True, lambda *_: invalid)
+        self.assertTrue(result["answer"].startswith("Demo: Public demo."))
+        self.assertIn("Scope: Prototype.", result["answer"])
+        self.assertIn("Built the demo.", result["explanation"])
+        expected = {"conclusion": "statement", "limitations": [0]}
+        valid = {"conclusion": "statement", "ids": [1], "order": [1], "limitations": [0]}
+        for invalid in ({"ids": [99]}, {"ids": [True]}, {"ids": [1, 1]}, {"order": [0]}, {"limitations": []}, {"conclusion": "yes"}):
+            self.assertFalse(_valid_answer_plan({**valid, **invalid}, expected, 2))
+            result = _response(plan, data, {}, 1, True, lambda *_: {"status": "planned", "plan": {**valid, **invalid}})
             self.assertEqual(result["mode"], "graph")
-            self.assertEqual(result["sourceIds"], ["project:demo"])
+            self.assertEqual(result["sourceIds"], ["project:demo", "setup-evidence"])
 
     def test_provider_failure_uses_graph(self):
         def failure(*_):

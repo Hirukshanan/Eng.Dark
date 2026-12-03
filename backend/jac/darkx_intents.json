@@ -1,0 +1,116 @@
+{
+  "boolean": "^(?:did|does|do|has|have|is|are|was|were|can|will|completed|finished)\\b",
+  "owner": "\\b(?:hirukshanan|he|his|him|you|your|developer|owner)\\b",
+  "follow": "\\b(?:it|its|this (?:game|app|project|site)|that (?:game|app|project|site)|them|their)\\b|^(?:and|what about)\\b",
+  "individual": "\\b(?:solo|alone|own|individually|by himself|by yourself|single developer)\\b",
+  "listing": "^(?:which|list|name|show)\\b.*\\bprojects\\b",
+  "titleAsk": "^(?:what|which|name)\\b.*\\b(?:language|game engine|engine|stack|technologies)\\b",
+  "identityUnknown": "^(?:did|does|has|is|was) (?!he |you |the developer |hirukshanan |logachandran |it |this |that |the project )[a-z]+ (?:creat\\w*|develop\\w*|mak\\w*|made|build\\w*|built|implement\\w*|(?:an?|the) .+ developer)\\b",
+  "details": [
+    [
+      "professional",
+      "professional\\b|\\bsoc analyst\\b|\\bworked (?:as|at)\\b|\\bjob experience\\b"
+    ],
+    [
+      "comparison",
+      "\\b(?:compare|comparison between|versus|vs|difference between)\\b"
+    ],
+    [
+      "deployment",
+      "\\b(?:deploy\\w*|production release|live website|live site|published|flashed|programmed)\\b|\\bphysical (?:hardware|board|fpga)\\b"
+    ],
+    [
+      "completion",
+      "\\b(?:finish\\w*|complete[ds]?|completion|development status|current status|ready for production|done yet)\\b"
+    ],
+    [
+      "limitations",
+      "\\b(?:limitations?|scope|gaps?|unverified|pending|missing|constraints?)\\b"
+    ],
+    [
+      "role",
+      "\\b(?:role|responsible for|responsibilit\\w*|(?:backend|frontend|android|full stack|verilog rtl|networking) developer)\\b"
+    ],
+    [
+      "contribution",
+      "\\bcontribut\\w*\\b|^(?:did|has)\\b.*\\b(?:implement\\w*|integrat\\w*|author\\w*|writ\\w*|wrote)\\b|^what (?:did|has)\\b.*\\b(?:build|built|implement\\w*|develop\\w*|do|make)\\b"
+    ],
+    [
+      "ownership",
+      "\\b(?:solo|alone|individually|his own|your own|ownership|owner|team project|team size|members|teammates|collaborative|collaboration|by himself|by yourself|who (?:creat\\w*|develop\\w*|built|build|made|make|own\\w*|wrote))\\b|^(?:did|has|was)\\b.*\\b(?:creat\\w*|develop\\w*|designed|build\\w*|built|mak\\w*|made|own\\w*)\\b"
+    ],
+    [
+      "testing",
+      "\\b(?:tests?|testing|verification|validated|testbench\\w*)\\b"
+    ],
+    [
+      "technology",
+      "\\b(?:languages?|frameworks?|libraries|game engine|engine|technologies|tech stack|stack)\\b|\\b(?:use[sd]?|support\\w*|built with)\\b"
+    ],
+    [
+      "purpose",
+      "\\b(?:purpose|objective|what .+ for|what does .+ do)\\b|^what is (?!.*\\b(?:architecture|design|structure)\\b).+"
+    ],
+    [
+      "architecture",
+      "\\b(?:architecture|design|structure|how (?:does|did|is)|works?|process)\\b"
+    ],
+    [
+      "implementation",
+      "\\b(?:implementation|features?|implement\\w*|build\\w*)\\b"
+    ]
+  ],
+  "propertyAliases": {
+    "retailer-prices": "\\b(?:real|live|actual) (?:retailer |store |marketplace )?(?:prices?|offers?|pricing)\\b",
+    "background-tracking": "\\b(?:background|automatic|automatically|continuous|scheduled)\\b.*\\b(?:price|monitor\\w*|track\\w*|collection|worker\\w*)\\b|\\b(?:price|monitor\\w*|track\\w*|collection|worker\\w*)\\b.*\\b(?:background|automatic|automatically|continuously|scheduled)\\b"
+  },
+  "languages": [
+    "kotlin",
+    "java",
+    "typescript",
+    "javascript",
+    "gdscript",
+    "verilog",
+    "jac",
+    "c++",
+    "c#"
+  ],
+  "spelling": {
+    "hiruksanan": "hirukshanan",
+    "hirukshan": "hirukshanan",
+    "developped": "developed",
+    "contrubution": "contribution",
+    "contrubutions": "contributions",
+    "technolgy": "technology",
+    "tecnology": "technology",
+    "lanugage": "language",
+    "deply": "deploy",
+    "compeleted": "completed",
+    "jecnkins": "jenkins"
+  },
+  "properties": {
+    "overview": "purpose",
+    "ownership": "ownership",
+    "solo": "ownership",
+    "contribution": "attribution",
+    "role": "role",
+    "technology": "technology",
+    "purpose": "purpose",
+    "architecture": "architecture",
+    "implementation": "implementation",
+    "completion": "development",
+    "deployment": "deployment",
+    "testing": "verification",
+    "limitations": "limitations",
+    "comparison": "comparison",
+    "multi": "comparison",
+    "professional": "professional-experience",
+    "skill": "skill-evidence",
+    "skills": "skill-evidence",
+    "education": "education",
+    "availability": "availability",
+    "contact": "contact",
+    "cv": "cv",
+    "interests": "interests"
+  }
+}

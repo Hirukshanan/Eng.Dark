@@ -10,6 +10,7 @@ def:pub send_contact_message(name: str, email: str, category: str, subject: str,
 }
 
 import darkx_support as _dx;
+import darkx_agent as _agent;
 import from pathlib { Path }
 
 node Record {
@@ -225,15 +226,36 @@ def:pub get_portfolio_context(kind: str, id: str) -> dict[str, any] {
     }
 }
 
-def:pub ask_darkx(question: str, context: list[str] | None = None, allow_ai: bool = False, client: str = "") -> dict[str, any] {
+def:pub ask_darkx(question: str, context: list[str] | None = None, allow_ai: bool = False, client: str = "", consent: str = "", history: list[dict[str, str]] | None = None, status_only: bool = False) -> dict[str, any] {
+    if status_only and not question { return {"agent": _agent.availability()}; }
     topics = context if context is not None else [];
     if len(question) > 420 or not question.strip() or len(topics) > 4 or any(not _valid(id) for id in topics) {
         return _error("invalid_question");
     }
+    prior = history if history is not None else [];
+    if history is not None and (not allow_ai or consent != "darkx-chat-v2" or not _agent.valid_history(prior)) {
+        return _error("invalid_history");
+    }
     with _dx._request_budget.lease() as allowed {
         if not allowed { return _error("rate_limited"); }
-        (normalized, local) = _dx._conversation(question, graph.revision);
-        if local is not None { return local as dict[str, any]; }
+        agent_status: str = "";
+        if allow_ai and consent == "darkx-chat-v2" and client {
+            catalog = [entry.data for entry in [graph ->:Catalogued:->][?:Record] if not isinstance(entry, Evidence)];
+            agent_answer = _agent.respond(question, prior, client, graph.revision, catalog, darkx_public["profile"], get_portfolio_context);
+            if agent_answer is not None {
+                result = agent_answer as dict[str, any];
+                if "mode" in result { return result; }
+                agent_status = str(result.get("agent_status", "unavailable"));
+            }
+        }
+        interpreted = _dx._conversation(question, graph.revision);
+        normalized = str(interpreted[0]);
+        local = interpreted[1];
+        if local is not None {
+            local_result = local as dict[str, any];
+            if agent_status { local_result["agent_status"] = agent_status; }
+            return local_result;
+        }
         records = [entry.data for entry in [graph ->:Catalogued:->][?:Record] if not isinstance(entry, Evidence)];
         owners: dict[str, str] = {};
         for p in [graph ->:Catalogued:->][?:Project] {
@@ -246,7 +268,9 @@ def:pub ask_darkx(question: str, context: list[str] | None = None, allow_ai: boo
         for topic in (plan["topics"] as list[dict[str, str]]) {
             contexts.append(get_portfolio_context(topic["kind"], topic["id"]));
         }
-        return _dx._response(plan, contexts, darkx_public["profile"], graph.revision, allow_ai, client=client) as dict[str, any];
+        fallback = _dx._response(plan, contexts, darkx_public["profile"], graph.revision, False) as dict[str, any];
+        if agent_status { fallback["agent_status"] = agent_status; }
+        return fallback;
     }
     return _error("unavailable");
 }
@@ -258,6 +282,12 @@ test {
     assert first.revision == second.revision;
     assert first_ids == second_ids;
     assert len(first_ids) == len(set(first_ids));
+}
+
+test "verified ownership uses graph evidence" {
+    answer = ask_darkx("did hirukshanan created the game veil of veyra");
+    assert str(answer["answer"]).startswith("Yes. Veil of Veyra is an individual project");
+    assert "project:veil-of-veyra" in (answer["sourceIds"] as list[str]);
 }
 
 test {

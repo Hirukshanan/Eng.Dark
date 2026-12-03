@@ -10,6 +10,8 @@ from contextlib import contextmanager
 from threading import BoundedSemaphore, Lock
 from time import monotonic
 
+from darkx_query import interpret, project_answer
+
 CONVERSATION = json.loads(Path(__file__).with_name("darkx_conversation.json").read_text(encoding="utf-8"))
 UNSUPPORTED = CONVERSATION["replies"]["unsupported"]["answer"]
 
@@ -111,9 +113,14 @@ def _intent(q):
 
 
 def _rank_topics(q, context, records, aliases, contribution_owners):
-    intent = _intent(q)
-    if intent in {"availability", "education", "cv", "contact", "interests"}:
-        return {"intent": intent, "topics": [], "keywords": []}
+    fallback = _intent(q)
+    query = interpret(q, context, records, aliases, fallback)
+    intent = query["intent"]
+    if query["ambiguous"] or intent in {"professional", "availability", "education", "cv", "contact", "interests"}:
+        return {"intent": intent, "topics": [], "keywords": [], "query": query}
+    if query["projects"]:
+        return {"intent": intent, "topics": [{"kind": "project", "id": id} for id in query["projects"]],
+                "keywords": [], "query": query}
     projects, skills, categories, matches = [], [], [], []
     index = {row["id"]: row for row in records}
     keywords = [token for token in q.split() if len(token) > 3 and token not in
@@ -156,7 +163,7 @@ def _rank_topics(q, context, records, aliases, contribution_owners):
     chosen = projects[:4] if projects else skills[:2] if skills else categories[:2]
     claim = re.search(CONVERSATION["featureClaim"], q) if projects else None
     return {"intent": intent, "topics": [{"kind": row["kind"], "id": row["id"]} for row in chosen], "keywords": keywords,
-            "claim": claim[1] if claim else "",
+            "claim": claim[1] if claim else "", "query": query,
             "empty": "unsupported" if chosen or re.search(CONVERSATION["portfolioSignals"], q)
             or (context and re.search(CONVERSATION["followUp"], q)) else "unrelated"}
 
@@ -247,12 +254,55 @@ def _format_answer(plan, contexts, profile):
     return facts[:16], list(projects)[:6], list(dict.fromkeys(suggestions))[:3]
 
 
+def _public_query(query):
+    return {key: query[key] for key in ("intent", "property", "type", "subject", "projects", "technologies", "contextual", "ambiguous")}
+
+
+def _specific_answer(plan, contexts, profile):
+    query = plan["query"]
+    intent = query["intent"]
+    projects = query["projects"]
+    found = [context for context in contexts if context.get("focus", {}).get("id") in projects]
+    direct, facts, suggestions = [], [], []
+    conclusion = "statement"
+    if query["ambiguous"]:
+        text = "Which projects would you like to compare?" if intent == "comparison" else "Which portfolio project are you asking about?"
+        direct = [{"text": text, "sources": []}]
+        projects, conclusion = [], "clarify"
+    elif intent == "professional":
+        interest = next((item for item in profile["interests"] if _contains(query["claim"], _normalize(item))
+                         or item == "Cybersecurity" and re.search(r"\bsoc analyst\b", query["claim"])), "")
+        text = "The published portfolio does not establish professional " + (interest.lower() + " " if interest else "") + "experience."
+        if interest:
+            text += " " + interest + " is listed as an engineering interest."
+        direct = [{"text": text, "sources": ["profile", "contact"]}]
+        projects, conclusion = [], "unknown"
+    elif intent == "solo":
+        direct = [{"text": "Solo projects: " + ", ".join(row["focus"]["name"] for row in found) + ".",
+                   "sources": ["project:" + id for id in projects]}]
+    elif found:
+        for context in found:
+            answer, support, result = project_answer(query, context, profile)
+            direct.append(answer)
+            facts.extend(support)
+            title = context["focus"]["name"]
+            suggestions.extend(["What did the developer build in " + title + "?" if intent == "limitations"
+                                else "What are the limitations of " + title + "?",
+                                "What technologies does " + title + " use?"])
+        conclusion = result if len(direct) == 1 else "statement"
+    else:
+        return None
+    return direct, facts, projects, suggestions[:3], conclusion
+
+
 def _configured_provider(client):
     if os.environ.get("DARKX_LLM_ENABLED") != "1" or not client:
         return None
 
-    def choose(intent, facts):
-        payload = json.dumps({"intent": intent, "facts": [row["text"] for row in facts], "client": client})
+    def choose(plan, facts):
+        refs = [{"text": row["text"].split(": ", 1)[0] if " — " in row["text"] else row["text"],
+                 "sources": row["sources"][:3]} for row in facts]
+        payload = json.dumps({"plan": plan, "facts": refs, "client": client})
         with closing(http.client.HTTPConnection("ranker", 8090, timeout=3.0)) as conn:
             conn.request("POST", "/rank", payload, {"Content-Type": "application/json"})
             response = conn.getresponse()
@@ -262,39 +312,67 @@ def _configured_provider(client):
 
     return choose
 
+def _valid_answer_plan(candidate, expected, size):
+    if (not isinstance(candidate, dict) or set(candidate) != {"conclusion", "ids", "order", "limitations"}
+            or candidate["conclusion"] != expected["conclusion"]):
+        return False
+    ids, order, limits = (candidate[key] for key in ("ids", "order", "limitations"))
+    if any(not isinstance(values, list) or any(type(i) is not int or not 0 <= i < size for i in values)
+           or len(set(values)) != len(values) for values in (ids, order, limits)):
+        return False
+    required = set(expected["limitations"])
+    return 1 <= len(ids) <= 10 and set(order) == set(ids) and set(limits) == required and not required.intersection(ids)
+
+
 def _response(plan, contexts, profile, revision, allow_ai, provider=None, client=""):
-    facts, projects, suggestions = _format_answer(plan, contexts, profile)
-    claim = plan.get("claim", "")
-    if claim and not any(_contains(_normalize(row["text"]), claim) for row in facts):
-        return _local("unsupported", revision)
-    if not facts:
+    query = plan.get("query")
+    specific = _specific_answer(plan, contexts, profile) if query else None
+    if specific:
+        direct, facts, projects, suggestions, conclusion = specific
+    else:
+        facts, projects, suggestions = _format_answer(plan, contexts, profile)
+        direct, conclusion = facts[:1], "statement"
+        facts = facts[1:]
+    if not direct:
         return _local(plan.get("empty", "unsupported"), revision)
+    if conclusion == "unknown" and query and query["intent"] == "technology" and not any(
+            _contains(query["claim"], _normalize(value))
+            for context in contexts for value in context.get("focus", {}).get("technologies", [])):
+        result = _local("unsupported", revision)
+        return {**result, "query": _public_query(query), "conclusion": conclusion}
     provider = provider if provider is not None else (_configured_provider(client) if allow_ai else None)
     mode = "graph"
-    ai_status = "unavailable" if allow_ai else None
-    if allow_ai and provider is not None:
+    explanation = None
+    ai_status = "unavailable" if allow_ai and facts and conclusion not in {"unknown", "clarify"} else None
+    if ai_status and provider is not None:
+        limitations = [i for i, row in enumerate(facts) if row["text"].startswith("Scope: ")]
+        public_plan = {"intent": plan["intent"], "property": query["property"] if query else plan["intent"],
+                       "type": query["type"] if query else "explanation",
+                       "entities": list(dict.fromkeys([*projects, *(query["technologies"] if query else [])])),
+                       "conclusion": conclusion, "limitations": limitations}
         with _provider_budget.lease() as allowed:
             if allowed:
                 try:
                     # No visitor question, conversation or URL is passed to the provider.
-                    ranking = provider(plan["intent"], facts)
-                    status = ranking.get("status") if isinstance(ranking, dict) else "mock"
-                    ids = ranking.get("ids") if isinstance(ranking, dict) else ranking
+                    response = provider(public_plan, facts)
+                    status = response.get("status")
+                    candidate = response.get("plan", {})
                     if status == "limited":
                         ai_status = "limited"
-                    if (status in {"ranked", "mock"} and isinstance(ids, list) and 1 <= len(ids) <= min(10, len(facts))
-                            and all(type(i) is int and 0 <= i < len(facts) for i in ids)
-                            and len(set(ids)) == len(ids)):
-                        # Preserve every retrieved boundary/attribution regardless of the model's selection.
-                        facts = [facts[i] for i in [*ids, *(j for j in range(len(facts)) if j not in ids)]]
-                        mode = "ai" if status == "ranked" else "graph"
-                        ai_status = None if status == "ranked" else "mock"
+                    if status in {"planned", "mock"} and _valid_answer_plan(candidate, public_plan, len(facts)):
+                        order = candidate["order"]
+                        explanation = facts[order[0]]["text"]
+                        facts = [facts[i] for i in [*order, *(j for j in range(len(facts)) if j not in order)]]
+                        mode = "ai" if status == "planned" else "graph"
+                        ai_status = None if status == "planned" else "mock"
                 except Exception:
                     pass
             else:
                 ai_status = "limited"
     return {
-        "revision": revision, "answer": "\n\n".join(row["text"] for row in facts),
-        "mode": mode, "ai_status": ai_status, "projects": projects, "sourceIds": list(dict.fromkeys(id for row in facts for id in row["sources"]))[:28],
-        "suggestions": suggestions, "topics": [row["id"] for row in plan["topics"]],
+        "revision": revision, "answer": "\n\n".join(row["text"] for row in [*direct, *facts]),
+        **({"query": _public_query(query), "conclusion": conclusion,
+            "direct": [row["text"] for row in direct]} if query else {}),
+        "mode": mode, "ai_status": ai_status, "explanation": explanation, "projects": projects, "sourceIds": list(dict.fromkeys(id for row in [*direct, *facts] for id in row["sources"]))[:28],
+        "suggestions": suggestions, "topics": ([] if conclusion == "clarify" else [row["id"] for row in plan["topics"]]),
     }

@@ -6,7 +6,7 @@ const schemas = {
     get_project_skills: { id: 'id' },
     get_related_skills: { id: 'id' },
     get_portfolio_context: { kind: 'kind', id: 'id' },
-    ask_darkx: { question: 420, context: 'context?', allow_ai: 'boolean?' },
+    ask_darkx: { question: 420, context: 'context?', allow_ai: 'boolean?', consent: 'consent?', history: 'history?', status_only: 'boolean?' },
     contact_status: {},
     send_contact_message: { name: 80, email: 254, category: 40, subject: 160, message: 3000, website: 'trap?' }
 };
@@ -22,6 +22,12 @@ function matches(rule, value) {
         case 'query?': return typeof value === 'string' && value.length <= 80;
         case 'kind': return ['skill', 'project', 'category'].includes(value);
         case 'context?': return value === null || (Array.isArray(value) && value.length <= 4 && value.every(identifier));
+        case 'consent?': return value === 'darkx-chat-v2';
+        case 'history?': return Array.isArray(value) && value.length <= 4 && value.every((turn, i) =>
+            turn && typeof turn === 'object' && !Array.isArray(turn) && Object.keys(turn).length === 2
+            && turn.role === (i % 2 === 0 ? 'user' : 'assistant')
+            && typeof turn.content === 'string' && turn.content.length > 0 && turn.content.length <= 420)
+            && value.length % 2 === 0;
         case 'boolean?': return typeof value === 'boolean';
         case 'trap?': return value === '';
         default: return typeof value === 'string' && value.length <= rule;
@@ -88,7 +94,16 @@ async function serve(r) {
     }
     if (!valid(body, schemas[operation])) return json(r, 400, { error: 'invalid_request' });
 
-    if (operation === "ask_darkx" && body.allow_ai === true) body.client = r.variables.remote_addr;
+    if (operation === "ask_darkx") {
+        if (Object.prototype.hasOwnProperty.call(body, 'status_only') &&
+            (body.status_only !== true || body.question !== '' || Object.keys(body).length !== 2)) {
+            return json(r, 400, { error: 'invalid_request' });
+        }
+        if (Object.prototype.hasOwnProperty.call(body, 'history') && (body.allow_ai !== true || body.consent !== 'darkx-chat-v2')) {
+            return json(r, 400, { error: 'consent_required' });
+        }
+        if (body.allow_ai === true && body.consent === 'darkx-chat-v2') body.client = r.variables.remote_addr;
+    }
     try {
         const result = await readJac(r, operation, body);
         if (result) return json(r, 200, { ok: true, data: { result } });

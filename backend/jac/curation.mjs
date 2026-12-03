@@ -13,6 +13,25 @@ export const categories = {
   interests: ['Engineering interests', 'Areas currently being explored.']
 };
 
+// Explicit status or negative capability assertions backed by each linked showcase.
+export const projectEvidence = {
+  riven: { teamSize: 4, development: 'ongoing' },
+  'veil-of-veyra': { development: 'partial', gameEngine: 'Godot 4.7.2' },
+  'taskflow-pro': { teamSize: 2, development: 'ongoing', deployment: 'unverified' },
+  valluvam: { deployment: 'live' },
+  bidnet: { teamSize: 3, deployment: 'unverified' },
+  warrio: { collaborative: true, development: 'ongoing' },
+  pricewise: {
+    development: 'prototype', deployment: 'unverified',
+    properties: {
+      'retailer-prices': { conclusion: 'no', text: 'PriceWise simulates retailer offers using sample product prices from DummyJSON.' },
+      'background-tracking': { conclusion: 'no', text: 'PriceWise checks price targets when the view loads. Background tracking and notification delivery are outside the implemented workflow.' }
+    }
+  },
+  'fpga-pong': { teamSize: 4, development: 'ongoing', deployment: 'unverified' },
+  'eng-dark': { languages: ['Jac', 'JavaScript'] }
+};
+
 export const skills = [
   ['typescript', 'TypeScript', 'languages', 'Typed product models and reactive interface logic.', 'pricewise', 0, 1],
   ['java', 'Java', 'languages', 'Socket services and a desktop auction client.', 'bidnet', 0, 1, 2],

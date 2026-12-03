@@ -1,5 +1,6 @@
 import { loadSkillSnapshot, readSnapshotDetails } from './skillNetwork';
 import conversation from '../../backend/jac/darkx_conversation.json';
+import { interpret, specificAnswer } from './darkxQuery';
 
 const endpoint = (import.meta.env.VITE_JAC_API_URL ?? '').trim().replace(/\/$/, '');
 export const questionLimit = 420;
@@ -51,6 +52,18 @@ function staticAnswer(graph, q, context) {
   const has = text => contains(q, normalize(text));
   const nodes = graph.nodes;
   const { profile, aliases } = graph.assistant;
+  const fallback = /\b(cv|resume|résumé)\b/.test(q) ? 'cv'
+    : /\b(interests?|interested)\b/.test(q) ? 'interests'
+      : /\b(contact|reach)\b|(?:developer|your|find).*(?:github profile|github$)/.test(q) ? 'contact'
+        : /\b(internships?|availability|available|open to work)\b/.test(q) ? 'availability'
+          : /\b(education|degree|university|academic background)\b/.test(q) ? 'education' : 'overview';
+  const query = interpret(q, context, nodes, aliases, fallback);
+  const specific = specificAnswer(graph, query, readSnapshotDetails);
+  if (specific?.conclusion === 'unknown' && query.intent === 'technology' && !nodes.some(node =>
+    query.projects.includes(node.id) && node.technologies?.some(value => contains(query.claim, normalize(value))))) {
+    return { ...localAnswer('unsupported', graph.revision), query: specific.query, conclusion: specific.conclusion };
+  }
+  if (specific) return specific;
   const facts = [];
   const projects = new Map();
   const sourceIds = new Set();
@@ -146,6 +159,9 @@ function staticAnswer(graph, q, context) {
   return {
     revision: graph.revision, mode: 'static', answer: facts.slice(0, 16).join('\n\n'),
     sourceIds: [...sourceIds].slice(0, 28), projects: [...projects.keys()].slice(0, 6),
+    query: { intent: query.intent, property: query.property, type: query.type, subject: query.subject,
+      projects: query.projects, technologies: query.technologies, contextual: query.contextual, ambiguous: query.ambiguous },
+    conclusion: 'statement', direct: facts.slice(0, 1),
     topics: topics.map(topic => topic.id),
     suggestions: [...projects.values()].slice(0, 3).flatMap(project => limits
       ? ['What did the developer build in ' + project.name + '?']
@@ -174,8 +190,11 @@ function resolveAnswer(data, graph) {
   }
   const strings = (list, cap, size) => Array.isArray(list) && list.length <= cap && list.every(value => typeof value === 'string' && value.length <= size);
   if (data?.revision !== graph.revision || !['graph', 'static', 'ai', 'local'].includes(data.mode)
-    || (data.mode === 'local' && !['concept', 'unrelated', 'unsupported'].includes(data.kind))
+    || (data.mode === 'local' && !Object.hasOwn(conversation.replies, data.kind) && data.kind !== 'concept')
     || typeof data.answer !== 'string' || !data.answer || data.answer.length > 10000
+    || (data.format !== undefined && data.format !== 'markdown')
+    || (data.direct !== undefined && (!strings(data.direct, 4, 2000) || !data.direct.every(text => data.answer.split('\n\n').includes(text))))
+    || (data.explanation != null && (typeof data.explanation !== 'string' || !data.answer.split('\n\n').includes(data.explanation)))
     || !strings(data.sourceIds, 28, 100) || !data.sourceIds.every(id => allowed.has(id))
     || !strings(data.projects, 6, 80) || !data.projects.every(id => projects.has(id))
     || !strings(data.topics, 4, 80) || !data.topics.every(id => topics.has(id))
@@ -186,19 +205,37 @@ function resolveAnswer(data, graph) {
   };
 }
 
-export async function askDarkX(question, context, signal, allowAi) {
+export async function loadDarkXAvailability(signal) {
+  if (!endpoint) return 'static';
+  try {
+    const response = await fetch(endpoint + '/function/ask_darkx', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit',
+      signal: AbortSignal.any([signal, AbortSignal.timeout(2200)]),
+      body: JSON.stringify({ question: '', status_only: true })
+    });
+    if (response.ok) {
+      const result = (await response.json())?.data?.result?.agent;
+      if (['available', 'portfolio', 'unavailable'].includes(result)) return result;
+    }
+  } catch {
+    signal.throwIfAborted();
+  }
+  return 'static';
+}
+
+export async function askDarkX(question, context, signal, allowAi, history = []) {
   signal.throwIfAborted();
-  const intent = classifyConversation(question);
-  if (intent.kind && !intent.concept) return { ...localAnswer(intent.kind), sources: [] };
+  let intent = endpoint && allowAi ? null : classifyConversation(question);
+  if (intent?.kind && !intent.concept) return { ...localAnswer(intent.kind), sources: [] };
   const graph = await loadSkillSnapshot();
   signal.throwIfAborted();
-  if (intent.concept) return resolveAnswer(localAnswer(intent.kind, graph.revision, intent.concept), graph);
-  if (endpoint) {
+  if (endpoint && !intent?.kind) {
     try {
       const response = await fetch(endpoint + '/function/ask_darkx', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(allowAi ? 5500 : 4500)]),
-        body: JSON.stringify({ question, context, allow_ai: allowAi })
+        signal: AbortSignal.any([signal, AbortSignal.timeout(allowAi ? 16500 : 4500)]),
+        body: JSON.stringify({ question, context, allow_ai: allowAi,
+          ...(allowAi ? { consent: 'darkx-chat-v2', history } : {}) })
       });
       if (!response.ok) throw new Error('Jac unavailable');
       const envelope = await response.json();
@@ -208,5 +245,9 @@ export async function askDarkX(question, context, signal, allowAi) {
       signal.throwIfAborted();
     }
   }
+  intent ??= classifyConversation(question);
+  if (intent.kind) return intent.concept
+    ? resolveAnswer(localAnswer(intent.kind, graph.revision, intent.concept), graph)
+    : { ...localAnswer(intent.kind), sources: [] };
   return resolveAnswer(staticAnswer(graph, intent.question, context), graph);
 }

@@ -1,5 +1,5 @@
 {
-  "revision": 172056256259932,
+  "revision": 206655888573048,
   "nodes": [
     {
       "id": "languages",
@@ -62,6 +62,9 @@
       "description": "Areas currently being explored."
     },
     {
+      "teamSize": 4,
+      "development": "ongoing",
+      "ownership": "team",
       "id": "riven",
       "kind": "project",
       "name": "Riven",
@@ -118,6 +121,8 @@
       "route": "/projects/riven"
     },
     {
+      "development": "partial",
+      "gameEngine": "Godot 4.7.2",
       "id": "veil-of-veyra",
       "kind": "project",
       "name": "Veil of Veyra",
@@ -173,6 +178,10 @@
       "route": "/projects/veil-of-veyra"
     },
     {
+      "teamSize": 2,
+      "development": "ongoing",
+      "deployment": "unverified",
+      "ownership": "team",
       "id": "taskflow-pro",
       "kind": "project",
       "name": "TaskFlow Pro",
@@ -238,6 +247,7 @@
       "route": "/projects/taskflow-pro"
     },
     {
+      "deployment": "live",
       "id": "valluvam",
       "kind": "project",
       "name": "Valluvam",
@@ -289,6 +299,9 @@
       "route": "/projects/valluvam"
     },
     {
+      "teamSize": 3,
+      "deployment": "unverified",
+      "ownership": "team",
       "id": "bidnet",
       "kind": "project",
       "name": "BidNet",
@@ -323,6 +336,9 @@
       "route": "/projects/bidnet"
     },
     {
+      "collaborative": true,
+      "development": "ongoing",
+      "ownership": "team",
       "id": "warrio",
       "kind": "project",
       "name": "Warrio",
@@ -356,6 +372,18 @@
       "route": "/projects/warrio"
     },
     {
+      "development": "prototype",
+      "deployment": "unverified",
+      "properties": {
+        "retailer-prices": {
+          "conclusion": "no",
+          "text": "PriceWise simulates retailer offers using sample product prices from DummyJSON."
+        },
+        "background-tracking": {
+          "conclusion": "no",
+          "text": "PriceWise checks price targets when the view loads. Background tracking and notification delivery are outside the implemented workflow."
+        }
+      },
       "id": "pricewise",
       "kind": "project",
       "name": "PriceWise",
@@ -407,6 +435,10 @@
       "route": "/projects/pricewise"
     },
     {
+      "teamSize": 4,
+      "development": "ongoing",
+      "deployment": "unverified",
+      "ownership": "team",
       "id": "fpga-pong",
       "kind": "project",
       "name": "FPGA Pong",
@@ -457,6 +489,10 @@
       "route": "/projects/fpga-pong"
     },
     {
+      "languages": [
+        "Jac",
+        "JavaScript"
+      ],
       "id": "eng-dark",
       "kind": "project",
       "name": "Eng.Dark",
@@ -2959,6 +2995,7 @@
   ],
   "assistant": {
     "profile": {
+      "name": "Logachandran Hirukshanan",
       "role": "Computer Engineering Undergraduate",
       "university": "University of Ruhuna",
       "degree": "BSc in Computer Engineering",
@@ -2980,6 +3017,17 @@
       "veil-of-veyra": [
         "veyra",
         "chapter i"
+      ],
+      "cpp": [
+        "c plus plus",
+        "cplusplus"
+      ],
+      "csharp": [
+        "c sharp"
+      ],
+      "jac": [
+        "jaclang",
+        "jac programming language"
       ],
       "taskflow-pro": [
         "taskflow",
