@@ -6,6 +6,8 @@ Computer Engineering undergraduate at the University of Ruhuna, open to internsh
 
 I build backend systems, full-stack applications and interactive engineering demos. Eng.Dark collects eight projects with screenshots, design decisions and links to the work behind them.
 
+[Visit Eng.Dark](https://hirukshanan.ninja/)
+
 ## Selected work
 
 | Project | My work | Evidence |
@@ -35,7 +37,7 @@ Run `npm run lint` and `npm run build` before publishing. Use `npm run preview` 
 
 The **Publish portfolio to GitHub Pages** workflow runs manually from `main`. It installs locked dependencies, runs lint, builds the frontend and publishes only `dist/`. In the repository's Pages settings, set the source to **GitHub Actions**, then run the workflow from the Actions tab.
 
-The default project URL is `https://hirukshanan.github.io/Eng.Dark/`. The site uses the bundled snapshot for Skills and DarkX, and Contact prepares email drafts. The launch works without the CV PDF.
+The production site uses the `hirukshanan.ninja` custom domain in GitHub Pages settings. The site uses the bundled snapshot for Skills and DarkX, and Contact prepares email drafts. The launch works without the CV PDF.
 
 ### Other static hosts
 
