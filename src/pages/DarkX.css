@@ -14,12 +14,20 @@
 .dx-page button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-size: .83rem; min-height: 36px; }
 .dx-page button:hover:not(:disabled) { border-color: var(--purple); }
 .dx-page button:disabled { opacity: .5; cursor: default; }
-.dx-page :is(button, a, textarea, summary, input):focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-.dx-welcome, .dx-form, .dx-transcript, .dx-suggestions { padding-inline: clamp(12px, 3vw, 25px); }
-.dx-welcome { padding-top: 22px; }
+.dx-page :is(button, a, textarea, summary, input, .dx-transcript):focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.dx-welcome, .dx-form, .dx-transcript { padding-inline: clamp(12px, 3vw, 25px); }
+.dx-welcome { padding-block: 18px; }
 .dx-welcome h2 { font-size: 1.3rem; margin-bottom: 4px; }
-.dx-transcript { display: grid; gap: 18px; }
-.dx-transcript:has(.dx-turn) { padding-block: 18px; }
+.dx-transcript {
+  display: grid;
+  gap: 16px;
+  position: relative;
+  max-height: clamp(10rem, 44svh, 30rem);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.dx-page .dx-transcript:focus-visible { outline-offset: -2px; }
+.dx-transcript:has(.dx-turn) { padding-block: 14px; }
 .dx-turn { min-width: 0; display: grid; gap: 9px; }
 .dx-question { justify-self: end; max-width: min(95%, 650px); padding: 10px 13px; border: 1px solid #53426f; border-radius: 12px 12px 3px 12px; background: #271d38; white-space: pre-wrap; overflow-wrap: anywhere; }
 .dx-answer { padding: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px 12px 12px; overflow-wrap: anywhere; }
@@ -52,23 +60,40 @@
 .dx-sources ul { margin: 0 0 8px; padding-left: 20px; }
 .dx-sources li { margin: 6px 0; }
 .dx-sources a { color: var(--cyan); }
-.dx-suggestions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-block: 15px; }
+.dx-suggestions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.dx-options .dx-suggestions { margin-top: 0; }
 .dx-suggestions button { text-align: left; justify-content: space-between; }
 .dx-suggestions button svg { flex: none; color: var(--purple); }
-.dx-form { border-top: 1px solid var(--border); padding-block: 15px; }
+.dx-form { border-top: 1px solid var(--border); padding-block: 10px 6px; }
 .dx-form > label { display: block; font-size: .83rem; margin-bottom: 6px; }
 .dx-composer { align-items: stretch; }
 .dx-composer textarea { resize: vertical; flex: 1; min-width: 0; min-height: 53px; max-height: 180px; padding: 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: .9rem; }
-.dx-composer button { color: var(--cyan); }
+.dx-composer button {
+  padding-inline: 12px;
+  border-color: var(--purple);
+  background: var(--purple);
+  color: var(--bg);
+  font-weight: 600;
+}
+.dx-composer button:disabled {
+  border-color: var(--border);
+  background: var(--bg);
+  color: var(--muted);
+}
 .dx-options, .dx-note, .dx-pending { font-size: .8rem; color: var(--muted); }
 .dx-options p { margin-bottom: 5px; }
 .dx-options label { display: inline-flex; gap: 7px; align-items: center; margin: 5px 0; }
-.dx-jump { color: var(--muted); display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; margin-top: 10px; }
 .dx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 650px) {
-  .dx-page { width: calc(100% - 24px); }
-  .dx-suggestions { grid-template-columns: 1fr; }
+  .dx-page { width: calc(100% - 24px); padding-block: 20px 32px; }
+  .dx-header { margin-bottom: 16px; }
+  .dx-header h1 { font-size: 2rem; }
+  .dx-header p { font-size: .88rem; }
+  .dx-toolbar { padding-block: 8px; }
+  .dx-transcript { max-height: clamp(9rem, 34svh, 22rem); }
   .dx-answer { padding: 11px; }
+  .dx-composer { scroll-margin-block: 12px; }
+  .dx-composer textarea { resize: none; font-size: 1rem; }
   .dx-core { flex-basis: 48px; height: 48px; }
   .dx-core svg { width: 27px; }
 }

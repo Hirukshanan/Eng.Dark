@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowRight, ArrowUpRight, BrainCircuit, Copy, Network, RotateCcw, Send, Square, Trash2 } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BrainCircuit, Copy, Network, RotateCcw, Send, Square, Trash2 } from 'lucide-react';
 import { askDarkX, loadDarkXAvailability, questionLimit, startingQuestions } from '../lib/darkx';
 import { ChatMarkdown } from './DarkXMarkdown';
 import './DarkX.css';
@@ -103,12 +103,14 @@ export default function DarkX({ mode }) {
   const [pending, setPending] = useState(false);
   const [allowAi, setAllowAi] = useState(false);
   const [availability, setAvailability] = useState('');
-  const turnEnd = useRef(null);
+  const transcript = useRef(null);
+  const composer = useRef(null);
   const controller = useRef(null);
   const input = useRef(null);
   const latest = messages.findLast(message => message.result)?.result;
   const latestTopics = messages.findLast(message => message.result?.topics.length)?.result.topics ?? [];
-  const suggestions = latest?.suggestions.length ? latest.suggestions : startingQuestions;
+  const suggestions = messages.length ? (latest?.suggestions ?? []).slice(0, 2) : startingQuestions.slice(0, 3);
+  const showSuggestions = !pending && suggestions.length > 0;
 
   useEffect(() => {
     const check = new AbortController();
@@ -119,7 +121,11 @@ export default function DarkX({ mode }) {
     };
   }, []);
   useEffect(() => {
-    if (messages.length) turnEnd.current?.scrollIntoView({ block: 'nearest' });
+    const log = transcript.current;
+    const turn = log?.lastElementChild;
+    if (!turn) return;
+    log.scrollTop = turn.offsetTop - parseFloat(getComputedStyle(log).paddingTop);
+    composer.current?.scrollIntoView({ block: 'nearest' });
   }, [messages]);
 
   const availabilityText = {
@@ -169,6 +175,17 @@ export default function DarkX({ mode }) {
     setQuestion('');
   }
 
+  const suggestedQuestions = (
+    <div className="dx-suggestions">
+      {suggestions.map(suggestion => <button type="button" key={suggestion} onClick={() => {
+        input.current?.focus({ preventScroll: true });
+        submit(suggestion);
+      }}>
+        <span>{suggestion}</span><ArrowRight size={14} aria-hidden="true" />
+      </button>)}
+    </div>
+  );
+
   return (
     <main className={`dx-page${mode === 'experience' ? ' dx-page--experience' : ''}`}>
       <header className="dx-header">
@@ -179,14 +196,16 @@ export default function DarkX({ mode }) {
 
       <section className="dx-console" aria-label="DarkX conversation">
         <header className="dx-toolbar">
-          <p className="dx-mode"><span aria-hidden="true" />{latest ? modeNames[latest.mode] : 'Ready to search'}</p>
+          <p className="dx-mode"><span aria-hidden="true" />{latest ? modeNames[latest.mode] : 'New conversation'}</p>
           <button type="button" onClick={clear} disabled={!messages.length}><Trash2 size={15} aria-hidden="true" /> Clear conversation</button>
         </header>
         {!messages.length && <div className="dx-welcome">
           <h2>Ask about the portfolio</h2>
           <p>{availabilityText || 'Checking assistant availability…'}</p>
+          {showSuggestions && suggestedQuestions}
         </div>}
-        <div className="dx-transcript" role="log" aria-label="Messages" aria-live="polite">
+        <div className="dx-transcript" ref={transcript} role="log" aria-label="Messages" aria-live="polite"
+          tabIndex={messages.length ? 0 : undefined}>
           {messages.map((message, i) => <div className="dx-turn" key={message.id}>
             <p className="dx-question"><span className="dx-sr">Your question: </span>{message.question}</p>
             {message.result ? <Answer result={message.result} />
@@ -194,16 +213,10 @@ export default function DarkX({ mode }) {
                 {i === messages.length - 1 && <button type="button" disabled={pending} onClick={() => submit(message.question, true)}><RotateCcw size={14} aria-hidden="true" /> Retry</button>}
               </div> : <p className="dx-pending" role="status">{message.shared ? 'Preparing an AI response…' : 'Retrieving portfolio evidence…'}</p>}
           </div>)}
-          <div ref={turnEnd} aria-hidden="true" hidden={!messages.length} />
         </div>
-        {!pending && <div className="dx-suggestions" aria-label="Suggested questions">
-          {suggestions.map(suggestion => <button type="button" key={suggestion} onClick={() => { submit(suggestion); input.current?.focus(); }}>
-            <span>{suggestion}</span><ArrowRight size={15} aria-hidden="true" />
-          </button>)}
-        </div>}
         <form className="dx-form" onSubmit={event => { event.preventDefault(); submit(question); }}>
           <label htmlFor="darkx-question">Your question</label>
-          <div className="dx-composer">
+          <div className="dx-composer" ref={composer}>
             <textarea id="darkx-question" ref={input} value={question} rows={2} maxLength={questionLimit}
               placeholder={allowAi ? 'Ask about programming, engineering or the portfolio' : 'Ask about a portfolio project or skill'}
               onChange={event => setQuestion(event.target.value)}
@@ -216,6 +229,10 @@ export default function DarkX({ mode }) {
             {pending ? <button type="button" onClick={stop}><Square size={16} aria-hidden="true" /> Stop</button>
               : <button type="submit" disabled={!question.trim()}><Send size={16} aria-hidden="true" /> Send</button>}
           </div>
+          {!!messages.length && showSuggestions && <details className="dx-options" key={latest === messages.at(-1)?.result ? messages.at(-1)?.id : undefined}>
+            <summary>Follow-up ideas</summary>
+            {suggestedQuestions}
+          </details>}
           <details className="dx-options"><summary>Privacy and AI options</summary>
             <p>When enabled, DarkX sends your question and up to two earlier eligible exchanges from this visit to GroqCloud, along with public portfolio evidence when needed. Leave out credentials, personal information, and private source code. Graph Mode is available without sharing chat with GroqCloud. <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noreferrer">Groq data handling</a></p>
             <label><input type="checkbox" checked={allowAi} onChange={event => {
@@ -228,7 +245,6 @@ export default function DarkX({ mode }) {
           </details>
         </form>
       </section>
-      <a className="dx-jump" href="#darkx-question" onClick={event => { event.preventDefault(); input.current?.focus(); }}><ArrowDown size={14} aria-hidden="true" /> Go to question input</a>
     </main>
   );
 }
