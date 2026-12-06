@@ -55,13 +55,13 @@ export default function Contact({mode}) {
       {cv ? <div className="contact-links"><a href={cv}>View CV</a><a href={cv} download="Logachandran-Hirukshanan-CV.pdf">Download CV</a></div> : <button className="contact-cv" disabled><FileText size={16}/> CV · Coming soon</button>}
       <h2>Engineering interests</h2><ul>{profile.interests.map(i => <li key={i}>{i}</li>)}</ul>
     </section><form ref={form} onSubmit={submit} onReset={() => setStatus('')}><h2>Professional inquiry</h2>
-      <p>{online ? 'Send an inquiry directly from this page.' : 'Online delivery is unavailable. Prepare a message to copy or open in your email app.'}</p>
+      <p>{online ? 'Send an inquiry directly from this page.' : 'Write your inquiry here, then open it in your email app or copy the draft to paste into an email.'}</p>
       <fieldset disabled={busy}><div className="contact-pair"><label>Name<input name="name" required maxLength={80} autoComplete="name"/></label><label>Email<input type="email" name="email" required maxLength={254} autoComplete="email"/></label></div>
       <label>Inquiry category<select name="category">{categories.map(c => <option key={c}>{c}</option>)}</select></label>
       <label>Subject<input name="subject" required maxLength={160}/></label><label>Message<textarea name="message" required maxLength={3000} rows={4}/></label>
       <input hidden name="website" autoComplete="off" tabIndex={-1}/>
-      <small>Submitted information is used to reply to your inquiry and may be processed by the email provider.</small>
+      {online && <small>Submitted information is used to reply to your inquiry and may be processed by the email provider.</small>}
       <div className="contact-actions">{online ? <button type="submit">Send inquiry</button> : profile.social.email && <button type="button" onClick={() => { window.location.href = 'mailto:' + profile.social.email + '?subject=' + encodeURIComponent(form.current.elements.subject.value) + '&body=' + encodeURIComponent(draft()); }}>Open email draft</button>}
-      <button type="button" onClick={async () => {try {await navigator.clipboard.writeText(draft()); setStatus('Draft copied.');} catch {setStatus('Copy unavailable. Select and copy your message manually.');}}}>Copy draft</button><button type="reset">Clear</button></div></fieldset><p role="status">{status}</p>
+      <button type="button" onClick={async () => {try {await navigator.clipboard.writeText(draft()); setStatus('Draft copied to your clipboard. Paste it into your email app.');} catch {setStatus('Copy unavailable. Select and copy your message manually.');}}}>Copy draft</button><button type="reset">Clear</button></div></fieldset><p role="status">{status}</p>
     </form></div></main>;
 }

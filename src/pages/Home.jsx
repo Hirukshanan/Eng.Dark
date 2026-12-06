@@ -9,6 +9,15 @@ import {
 } from 'lucide-react';
 
 import profile from '../data/profile';
+import projects from '../data/projects';
+
+const selectedWork = {
+  riven: 'Backend APIs and retailer data isolation',
+  'taskflow-pro': 'Dockerization and team workspaces',
+  valluvam: 'Solo full-stack development for a nonprofit',
+};
+
+const selectedProjects = projects.filter(({ id }) => Object.hasOwn(selectedWork, id));
 
 function Home({ mode }) {
   const isExperience = mode === 'experience';
@@ -84,6 +93,23 @@ function Home({ mode }) {
               Contact Me
             </Link>
           </div>
+
+          {!isExperience && (
+            <section className="hero-selected-work" aria-labelledby="hero-selected-work-heading">
+              <h2 id="hero-selected-work-heading">Selected work</h2>
+              <ul>
+                {selectedProjects.map(({ id, title }) => (
+                  <li key={id}>
+                    <Link to={`/projects/${id}`}>
+                      <strong>{title}</strong>
+                      <span>{selectedWork[id]}</span>
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <div className="social-links">
             <a

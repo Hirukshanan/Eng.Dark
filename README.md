@@ -1,31 +1,43 @@
-# React + Vite
+# Eng.Dark
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Engineering portfolio of Logachandran Hirukshanan**
 
-Currently, two official plugins are available:
+Computer Engineering undergraduate at the University of Ruhuna, open to internship opportunities.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+I build backend systems, full-stack applications and interactive engineering demos. Eng.Dark collects eight projects with screenshots, design decisions and links to the work behind them.
 
-## React Compiler
+## Selected work
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Project | My work | Evidence |
+| --- | --- | --- |
+| **Riven** | Built backend APIs for a competitor price-monitoring platform, including session authentication, retailer-scoped data access and per-product scheduling settings. Four-member team, in development. | [Repository](https://github.com/st4rk-7/Riven) |
+| **TaskFlow Pro** | Containerized the frontend and backend and built repository analysis, workspace management and team invitations. Two-member team, in development. | [Dockerization commit](https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker/commit/669cbdbc4cb103298aa36821e4929fe22a586566) · [Team workspaces PR](https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker/pull/9) |
+| **Valluvam** | Built and delivered a bilingual website and content management system for a local nonprofit, free of charge. Solo full-stack project. | [Public website](https://valluvam.netlify.app/) · [Repository](https://github.com/Hirukshanan/Valluvam) |
 
-## Expanding the Oxlint configuration
+The Project Vault also includes Veil of Veyra, BidNet, Warrio, PriceWise and FPGA Pong. Each case study shows the project's current status and credits individual and team work where applicable.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## The portfolio itself
 
-## Static hosting
+- **Professional Mode** puts selected projects and technical skills up front. **Experience Mode** adds an interactive skill graph and engineering demos.
+- The **Skills Network** connects skills to project evidence. The React frontend ships with a static snapshot and can query a Jac knowledge graph when the backend is available. [Jac architecture](backend/jac/README.md)
+- **DarkX** answers portfolio questions from the same evidence. Its optional, consent-based AI mode also supports general technical questions. The DarkX 2.2 localhost test verified a complete C++ answer, Markdown rendering and code copying against GPT-OSS 120B. [Live test results](backend/jac/DARKX_22.md#live-acceptance)
 
-Run `npm ci` and `npm run build`. Publish the contents of `dist/` on a static file host. Leave `VITE_JAC_API_URL` unset for a static-only deployment.
+## Run locally
 
-- Root deployment uses `/#/projects/riven`.
-- Repository-subpath deployment uses `/Eng.Dark/#/projects/riven`. Serve the deployment directory with its trailing slash.
-- Direct links, refresh and browser history use the fragment. The server only receives the hosting path. A URL such as `/projects/riven` without the fragment depends on host-specific routing and is outside the supported static URL format.
-- Unknown portfolio fragments return to Home. Unknown project IDs display a project-not-found page. Awards and Gallery currently return to Home. Their visibility is controlled by `src/data/visibility.js`.
+```sh
+npm ci
+npm run dev
+```
 
-The relative Vite base lets one build resolve public images, icons, JavaScript and `skill-network.json` from either directory. Configure HTTPS and host security headers before publishing. Cache fingerprinted JavaScript and CSS as immutable, and revalidate HTML and the graph snapshot when releasing changes.
+Run `npm run lint` and `npm run build` before publishing. Use `npm run preview` to check the production build.
 
-The initial HTML includes site-wide search and social metadata. Page titles and descriptions update after React loads. Fragment routes share one initial HTML response, so social preview crawlers may show the site-wide metadata. Set canonical URLs, a sitemap and production social image URLs once the final domain and route strategy are selected.
+## Hosting
 
-For public Jac hosting, follow the private runtime and reverse-proxy requirements in [the Jac guide](backend/jac/README.md), [DarkX guide](backend/jac/DARKX.md) and [Contact guide](backend/jac/CONTACT.md).
+Publish `dist/` over HTTPS. Leave `VITE_JAC_API_URL` unset for a static launch. Skills and DarkX use the bundled snapshot, and Contact prepares email drafts.
+
+- At the domain root, project links look like `/#/projects/riven`. At a repository subpath, they look like `/Eng.Dark/#/projects/riven`. Keep the trailing slash on the hosting directory.
+- The relative base supports either location. Cache fingerprinted scripts and styles as immutable and revalidate HTML and the graph snapshot on release.
+- Once the public URL is set, add a canonical URL and an absolute social preview image. Hash routes share the initial HTML and link preview. Use crawlable project URLs if individual projects need distinct previews or sitemap entries.
+- Check desktop and mobile layouts, deep links, keyboard navigation, both modes, project media and the Contact email flow before sharing. Set `cvPath` in `src/data/profile.js` when the public CV PDF is ready.
+
+AI and SMTP are disabled by default. See the [Jac deployment guide](backend/jac/deploy/README.md) for the optional backend and the [Contact guide](backend/jac/CONTACT.md) for email delivery.
