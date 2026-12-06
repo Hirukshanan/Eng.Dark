@@ -31,13 +31,19 @@ npm run dev
 
 Run `npm run lint` and `npm run build` before publishing. Use `npm run preview` to check the production build.
 
-## Hosting
+## GitHub Pages
+
+The **Publish portfolio to GitHub Pages** workflow runs manually from `main`. It installs locked dependencies, runs lint, builds the frontend and publishes only `dist/`. In the repository's Pages settings, set the source to **GitHub Actions**, then run the workflow from the Actions tab.
+
+The default project URL is `https://hirukshanan.github.io/Eng.Dark/`. The site uses the bundled snapshot for Skills and DarkX, and Contact prepares email drafts. The launch works without the CV PDF.
+
+### Other static hosts
 
 Publish `dist/` over HTTPS. Leave `VITE_JAC_API_URL` unset for a static launch. Skills and DarkX use the bundled snapshot, and Contact prepares email drafts.
 
 - At the domain root, project links look like `/#/projects/riven`. At a repository subpath, they look like `/Eng.Dark/#/projects/riven`. Keep the trailing slash on the hosting directory.
 - The relative base supports either location. Cache fingerprinted scripts and styles as immutable and revalidate HTML and the graph snapshot on release.
-- Once the public URL is set, add a canonical URL and an absolute social preview image. Hash routes share the initial HTML and link preview. Use crawlable project URLs if individual projects need distinct previews or sitemap entries.
+- Update the canonical URL and absolute social preview image URL in `index.html` if the site moves to another domain. Hash routes share the initial HTML and link preview. Use crawlable project URLs if individual projects need distinct previews or sitemap entries.
 - Check desktop and mobile layouts, deep links, keyboard navigation, both modes, project media and the Contact email flow before sharing. Set `cvPath` in `src/data/profile.js` when the public CV PDF is ready.
 
 AI and SMTP are disabled by default. See the [Jac deployment guide](backend/jac/deploy/README.md) for the optional backend and the [Contact guide](backend/jac/CONTACT.md) for email delivery.
