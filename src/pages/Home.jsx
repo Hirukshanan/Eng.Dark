@@ -12,9 +12,9 @@ import profile from '../data/profile';
 import projects from '../data/projects';
 
 const selectedWork = {
-  riven: 'Backend APIs and retailer data isolation',
-  'taskflow-pro': 'Dockerization and team workspaces',
-  valluvam: 'Solo full-stack development for a nonprofit',
+  riven: { role: 'Backend Developer', highlight: 'Built APIs and isolated retailer data for a competitor price tracker.' },
+  'taskflow-pro': { role: 'Dockerization & Workspace Development', highlight: 'Containerized the app and built team workspaces and invitations.' },
+  valluvam: { role: 'Solo Full-Stack Developer', highlight: 'Built a bilingual website and CMS for a local nonprofit.' },
 };
 
 const selectedProjects = projects.filter(({ id }) => Object.hasOwn(selectedWork, id));
@@ -42,23 +42,38 @@ function Home({ mode }) {
     };
   }, [isExperience]);
 
+  const availability = profile.openToWork && (
+    <div className="availability">
+      <span className="status-dot" />
+      {profile.availabilityLabel}
+    </div>
+  );
+  const photo = (
+    <img
+      src={`${import.meta.env.BASE_URL}profile.jpg`}
+      alt={profile.name}
+      width={1254}
+      height={1254}
+      className="profile-image"
+    />
+  );
+
   return (
     <main className="home">
       <section className="hero">
+        {!isExperience && (
+          <div className="professional-portrait">
+            {photo}
+            {availability}
+          </div>
+        )}
 
         {/* Personal information */}
         <div className="hero-content">
 
-          {profile.openToWork && (
-            <div className="availability">
-              <span className="status-dot" />
-              {profile.availabilityLabel}
-            </div>
-          )}
+          {isExperience && availability}
 
-          <div className="mode-status">
-            {isExperience ? 'IDENTITY // 001' : 'HELLO, I AM'}
-          </div>
+          {isExperience && <div className="mode-status">IDENTITY // 001</div>}
 
           <h1 className="hero-name">
             Logachandran
@@ -71,16 +86,13 @@ function Home({ mode }) {
 
           <div className="hero-education">
             {profile.university}
-            <br />
-            {profile.degree}
+            {isExperience && <><br />{profile.degree}</>}
           </div>
 
-          <p className="hero-tagline">
-            {profile.tagline}
-          </p>
+          {isExperience && <p className="hero-tagline">{profile.tagline}</p>}
 
           <p className="hero-introduction">
-            {profile.introduction}
+            {isExperience ? profile.introduction : 'I build backend APIs and full-stack applications.'}
           </p>
 
           <div className="hero-actions">
@@ -93,23 +105,6 @@ function Home({ mode }) {
               Contact Me
             </Link>
           </div>
-
-          {!isExperience && (
-            <section className="hero-selected-work" aria-labelledby="hero-selected-work-heading">
-              <h2 id="hero-selected-work-heading">Selected work</h2>
-              <ul>
-                {selectedProjects.map(({ id, title }) => (
-                  <li key={id}>
-                    <Link to={`/projects/${id}`}>
-                      <strong>{title}</strong>
-                      <span>{selectedWork[id]}</span>
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
 
           <div className="social-links">
             <a
@@ -143,56 +138,60 @@ function Home({ mode }) {
 
         </div>
 
-        {/* Profile picture section */}
-        <div className="hero-visual" ref={portrait}>
-          <div className="portrait-frame">
+        {isExperience && (
+          <div className="hero-visual" ref={portrait}>
+            <div className="portrait-frame">
+              <div className="hud-corner top-left" />
+              <div className="hud-corner top-right" />
+              <div className="hud-corner bottom-left" />
+              <div className="hud-corner bottom-right" />
 
-            {isExperience && (
-              <>
-                <div className="hud-corner top-left" />
-                <div className="hud-corner top-right" />
-                <div className="hud-corner bottom-left" />
-                <div className="hud-corner bottom-right" />
+              <span className="hud-text hud-top-left">
+                IDENTITY // 001
+              </span>
 
-                <span className="hud-text hud-top-left">
-                  IDENTITY // 001
-                </span>
+              <span className="hud-text hud-top-right">
+                ● ONLINE
+              </span>
 
-                <span className="hud-text hud-top-right">
-                  ● ONLINE
-                </span>
+              <span className="hud-text hud-bottom-left">
+                AI / ML
+              </span>
 
-                <span className="hud-text hud-bottom-left">
-                  AI / ML
-                </span>
+              <span className="hud-text hud-bottom-right">
+                SYSTEM ACTIVE
+              </span>
 
-                <span className="hud-text hud-bottom-right">
-                  SYSTEM ACTIVE
-                </span>
-
-                <div className="scan-line" />
-              </>
-            )}
-
-            <div className="portrait-ring">
-              <img
-                src={`${import.meta.env.BASE_URL}profile.jpg`}
-                alt={profile.name}
-                width={1254}
-                height={1254}
-                className="profile-image"
-              />
-            </div>
-
-            {isExperience && (
+              <div className="scan-line" />
+              <div className="portrait-ring">{photo}</div>
               <div className="portrait-label">
                 ENG.DARK // IDENTITY
               </div>
-            )}
+            </div>
           </div>
-        </div>
+        )}
 
       </section>
+
+      {!isExperience && (
+        <section className="hero-selected-work" aria-labelledby="hero-selected-work-heading">
+          <h2 id="hero-selected-work-heading">Selected work</h2>
+          <ul>
+            {selectedProjects.map(({ id, title, artwork }) => (
+              <li key={id}>
+                <Link to={`/projects/${id}`} aria-labelledby={`selected-${id}`}>
+                  <img src={artwork.src} alt={artwork.alt} width={artwork.width} height={artwork.height} loading="lazy" />
+                  <div className="selected-work-copy">
+                    <h3 id={`selected-${id}`}>{title} <ArrowUpRight size={17} aria-hidden="true" /></h3>
+                    <p className="selected-work-role">{selectedWork[id].role}</p>
+                    <p>{selectedWork[id].highlight}</p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }
