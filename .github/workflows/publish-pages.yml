@@ -1,18 +1,22 @@
 name: Publish portfolio to GitHub Pages
 
 on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: github-pages
-  cancel-in-progress: false
+  group: github-pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    name: Check and build portfolio
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -27,16 +31,38 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - name: Check the published skill snapshot
+        run: node backend/jac/generate.mjs --check
       - run: npm run build
       - name: Upload the static site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
           path: dist
 
+  backend:
+    name: Test Jac, DarkX and Contact
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the portfolio
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Run DarkX and Contact unit tests
+        run: python3 -m unittest discover -s backend/jac -p 'verify_*.py'
+      - name: Test the ranker with synthetic provider responses
+        run: python3 backend/jac/deploy/rank/verify_ranker.py
+      - name: Build the Jac runtime
+        run: docker build -f backend/jac/deploy/Dockerfile -t eng-dark-jac-ci .
+      - name: Run the Jac graph tests
+        run: docker run --rm --network none eng-dark-jac-ci jac test main.jac
+
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: build
+    needs: [build, backend]
     permissions:
       pages: write
       id-token: write

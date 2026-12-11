@@ -35,7 +35,9 @@ Run `npm run lint` and `npm run build` before publishing. Use `npm run preview` 
 
 ## GitHub Pages
 
-The **Publish portfolio to GitHub Pages** workflow runs manually from `main`. It installs locked dependencies, runs lint, builds the frontend and publishes only `dist/`. In the repository's Pages settings, set the source to **GitHub Actions**, then run the workflow from the Actions tab.
+The **Publish portfolio to GitHub Pages** workflow checks pull requests targeting `main` and pushes to `main`. It runs lint, checks the published skill snapshot and builds the frontend. A second job runs synthetic DarkX and Contact tests, builds the Jac runtime image and runs its graph tests.
+
+After both jobs pass on `main`, the workflow publishes the tested `dist/` artifact to GitHub Pages. You can also run the workflow manually from the Actions tab. Select `main` to publish. Set the repository’s Pages source to **GitHub Actions**.
 
 The production site uses the `portfolio.hirukshanan.ninja` custom domain in GitHub Pages settings. The site uses the bundled snapshot for Skills and DarkX, and Contact prepares email drafts. The launch works without the CV PDF.
 
