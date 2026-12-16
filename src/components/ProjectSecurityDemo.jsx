@@ -153,7 +153,7 @@ export default function ProjectSecurityDemo({ demo }) {
           Protected routes resolve retailer identity from the verified session and apply it to product reads and writes.
           PostgreSQL composite foreign keys protect stored relationships by preventing references to another retailer’s product.
         </p>
-        <p>A successful schedule update illustrates saved settings. Automatic per-product collection workers remain incomplete.</p>
+        <p>This simulation checks who can change a product’s schedule. It does not run a collection job.</p>
         <div className="database-sources">
           {evidence.map(({ label, url }) => (
             <a key={url} className="case-link" href={url}>

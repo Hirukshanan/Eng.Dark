@@ -31,7 +31,7 @@ export default {
   architecture: {
     source: "https://github.com/st4rk-7/Riven/blob/bebbf10709932d5f37cf1302597f7412a896a506/docs/design.md#2-architecture",
     summary: "Architectural representation of one application with a modular Node.js backend. This diagram shows documented connections and has no live telemetry.",
-    note: "The product API saves per-product scheduling settings. Automatic per-product collection workers remain incomplete.",
+    note: "This diagram shows the original API design. I later added server-side scheduling and an endpoint for the extension to request due listings.",
     initialNode: "api",
     groups: [
       { label: "Client layer", left: 0.5, top: 0.5, width: 65.5, height: 18.7 },
@@ -197,10 +197,13 @@ export default {
       title: "Product scheduling",
       points: [
         "Per-product scheduling settings, database migration and API implementation.",
-        "Supported 6-, 12-, and 24-hour settings and pause, with ownership checks and input validation."
+        "Supported 6-, 12-, and 24-hour settings and pause, with ownership checks and input validation.",
+        "I added server-side scheduling for due product checks and an API that lets the browser extension request listings due for collection. End-to-end collection reliability still needs verification."
       ],
-      evidence: "Product scheduling commit",
-      url: "https://github.com/st4rk-7/Riven/commit/477b683525bef6ae0ddc4fa83c2ea1dd8070d6f5"
+      links: [
+        { label: "Scheduling settings and migration", url: "https://github.com/st4rk-7/Riven/commit/477b683525bef6ae0ddc4fa83c2ea1dd8070d6f5" },
+        { label: "Scheduled checks and due listings API", url: "https://github.com/st4rk-7/Riven/commit/0cebd3a1984fb76213372364546f64608aa9ce08" }
+      ]
     },
     {
       title: "Automated testing",
@@ -221,7 +224,7 @@ export default {
     Deployment: ["Docker", "Caddy", "GitHub Actions"]
   },
   limitations: [
-    "The API saves per-product scheduling settings. Automatic per-product background collection workers are still incomplete.",
+    "End-to-end collection reliability still needs verification. The server schedules product checks and exposes due listings to the extension.",
     "Shared cross-retailer listing readings, eBay collection, automated alerts, billing, and public registration remain pending.",
     "The screenshots show seeded demo observations. Live marketplace collection requires separate verification."
   ]

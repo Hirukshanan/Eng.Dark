@@ -2,6 +2,7 @@ import { pongCover, pongMain, pongRepository } from './projectMetadata';
 import BallEngineLab from '../components/BallEngineLab';
 
 const engineRevision = '9d308b735922d39262441852c4a18f970f2514f4';
+const integratedRevision = '0db94a78762620909aad4103ed0da6b6f0dbc77b';
 const rtl = `${pongRepository}/blob/${engineRevision}/rtl/ball_engine.v`;
 const asset = `${import.meta.env.BASE_URL}projects/fpga-pong/`;
 
@@ -60,23 +61,23 @@ export default {
     ]
   },
   plannedArchitecture: {
-    title: 'Planned integrated FPGA architecture',
-    summary: 'The board-level hierarchy is a design plan. The ball engine exists as standalone RTL, and its integration with display, controls and scoring is pending.',
-    note: 'Dashed arrows show intended connections. The solid ball-engine node marks the existing module.',
-    source: `${pongRepository}/blob/${pongMain}/docs/ARCHITECTURE.md`,
+    title: 'From the integration plan to top-level RTL',
+    summary: "The team's top-level RTL now connects the ball engine, paddle controls, game state, VGA timing and rendering. I worked on the ball engine. Physical board operation still needs separate verification.",
+    note: 'The diagram preserves the original plan at the time of my standalone simulation. The linked pong_top.v shows the later implementation.',
+    source: `${pongRepository}/blob/${integratedRevision}/rtl/pong_top.v`,
     showPlan: true,
     initialNode: 'ball',
     groups: [],
     nodes: [
       { id:'board', title:'Board clock and reset', label:'Clock and reset', x:150, y:62, planned:true, description:'The intended top level distributes the Nexys A7 100 MHz clock and the agreed reset convention.' },
-      { id:'buttons', title:'Onboard pushbuttons', label:'Pushbuttons', x:450, y:62, planned:true, description:'Directional inputs are proposed for paddles and a center control for game state. Physical binding is pending.' },
+      { id:'buttons', title:'Onboard pushbuttons', label:'Pushbuttons', x:450, y:62, planned:true, description:'The original plan assigned directional inputs to paddles and a center control to game state.' },
       { id:'vga', title:'VGA timing', label:'VGA timing', x:150, y:166, planned:true, description:'The intended block supplies pixel coordinates, active video and VGA sync for a 640 × 480 display.' },
       { id:'condition', title:'Button conditioning', label:'Button filtering', x:450, y:166, planned:true, description:'Synchronize and debounce asynchronous pushbuttons before using them in game logic.' },
       { id:'fsm', title:'Game-state FSM', label:'Game FSM', x:750, y:166, planned:true, description:'The proposed controller owns ready, playing, paused and game-over states.' },
       { id:'tick', title:'Frame-tick generation', label:'Frame tick', x:150, y:263, planned:true, description:'The VGA timing block is expected to emit a one-cycle pulse for frame-rate game updates.' },
       { id:'paddle', title:'Paddle controller', label:'Paddle control', x:450, y:263, planned:true, description:'The planned controller drives both paddle positions inside the active display.' },
-      { id:'ball', title:'Ball engine', label:'Ball engine RTL', x:750, y:263, description:'Standalone ball movement and collisions are implemented. Integrating this module into the top level remains pending.' },
-      { id:'scoring', title:'Scoring and serve reset', label:'Scoring and serve', x:750, y:360, planned:true, description:'Future logic must detect side exits, award points, expose scores and reset the serve.' },
+      { id:'ball', title:'Ball engine', label:'Ball engine RTL', x:750, y:263, description:'I tested motion and collisions in isolation before the team connected the engine to the top-level design.' },
+      { id:'scoring', title:'Scoring and serve reset', label:'Scoring and serve', x:750, y:360, planned:true, description:'The original design called for detecting side exits, awarding points, exposing scores and resetting the serve.' },
       { id:'renderer', title:'Pong renderer', label:'Renderer', x:450, y:360, planned:true, description:'The intended renderer uses pixel coordinates, paddle and ball positions, and scores to generate RGB.' },
       { id:'output', title:'VGA output', label:'VGA output', x:150, y:461, planned:true, description:'The intended VGA connector receives RGB and sync signals. No output from a physical board has been verified.' }
     ],
@@ -95,7 +96,7 @@ export default {
       ['paddle','renderer','Supplies paddle positions for rendering','M450 289 V331',true],
       ['ball','renderer','Supplies ball coordinates','M628 278 H605 V339 H576',true],
       ['ball','scoring','Supplies position for planned side-exit detection','M750 289 V331',true],
-      ['scoring','ball','Planned serve reset; interface pending','M872 360 H888 V263 H876',true],
+      ['scoring','ball','Planned serve reset after a point','M872 360 H888 V263 H876',true],
       ['scoring','renderer','Supplies planned score values','M628 368 H576',true],
       ['renderer','output','Supplies VGA RGB','M450 386 V408 H220 V432',true]
     ]
@@ -124,16 +125,15 @@ export default {
     links: [
       { label:'Pinned testbench', url:`${pongRepository}/blob/${engineRevision}/simulation/tb_ball_engine.v` },
       { label:'Pinned ball-engine revision', url:`${pongRepository}/tree/${engineRevision}` },
-      { label:'Open PR #6', url:`${pongRepository}/pull/6` },
+      { label:'Ball engine PR #6', url:`${pongRepository}/pull/6` },
+      { label:'Original architecture plan', url:`${pongRepository}/blob/${pongMain}/docs/ARCHITECTURE.md` },
       { label:'Member 3 responsibilities', url:`${pongRepository}/issues/3` },
       { label:'Team project plan', url:`${pongRepository}/blob/${pongMain}/docs/PROJECT_PLAN.md` }
     ]
   },
   InteractiveDemo: BallEngineLab,
   limitations: [
-    'PR #6 remains open at the audited revision. Review and merge into main are pending.',
-    'RTL side-exit detection, point awarding, score outputs and the post-score serve reset remain pending.',
-    'Top-level integration, VGA timing and rendering, paddle input integration and the game-state FSM remain planned.',
+    'The recorded waveforms verify the standalone ball engine. They do not cover scoring, serve resets or VGA output in the integrated design.',
     'Synthesis, timing closure and physical FPGA deployment remain unverified.'
   ]
 };

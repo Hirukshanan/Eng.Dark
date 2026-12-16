@@ -51,12 +51,13 @@ export default {
     note: 'Recognition and parsing are separate steps on the Android device. Registration keeps the reviewed record in memory.',
     source: `${main}/app/src/main/java/com/warrio/app/ui/WarrioApp.kt`
   },
-  contributionTitle: 'My OCR engineering contributions',
+  contributionTitle: 'My Android engineering contributions',
   contributions: [
     contribution('Receipt image input', 'Added the wallet entry point, Android Photo Picker and receipt preview.', [['Image input commit', 'commit/6f01291']]),
     contribution('Native OCR and text review', 'Integrated bundled ML Kit, bounded image loading and editable output. Handled loading, empty results, failure, retry and cancellation.', [['ML Kit integration', 'commit/e940edc'], ['Review and tests', 'commit/5c91aec'], ['Merged PR #7', 'pull/7']]),
     contribution('Receipt-to-wallet integration', 'Added labelled-field suggestions to the existing registration form, user confirmation, and tests for ambiguous inputs.', [['Receipt review commit', `commit/${reviewRevision}`], ['Merged PR #9', 'pull/9']]),
-    contribution('Android CI', 'Configured unit tests, lint and debug APK artifact generation.', [['CI commit', 'commit/d35bb7e'], ['Merged PR #5', 'pull/5']])
+    contribution('Android CI', 'Configured unit tests, lint and debug APK artifact generation.', [['CI commit', 'commit/d35bb7e'], ['Merged PR #5', 'pull/5']]),
+    contribution('Retailer access after reconnecting', 'I added automatic retries for failed retailer access checks when connectivity returns. I also added tests for reconnecting in the same session and cancelling a pending retry when the session ends.', [['Retry logic and session tests', 'commit/f18f6a9d626e7368f9dd5f8d1c5d92475df09746']])
   ],
   teamContributions: [
     contribution('Ilmam', 'Built the application foundation, dashboard, authentication UI, manual registration, product details, document functionality and local claim workflow.', [['Merged claim PR #10', 'pull/10']])
@@ -83,7 +84,7 @@ export default {
     ]
   },
   limitations: [
-    'The Android UI is in active development. Authentication uses a local fake repository and the audited wallet stores records for the current session only.',
+    'The Android UI is in active development. The build shown in the screenshots used a local authentication stub and stored wallet records for the current session only.',
     'Audited main has no in-app camera capture, durable storage, search, filtering, expiry tracking or scheduled reminders.',
     'Claims are local prototype records. Physical-device behavior and OCR accuracy metrics remain unverified.'
   ]

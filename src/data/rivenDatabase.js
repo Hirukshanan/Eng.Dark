@@ -9,7 +9,7 @@ export default {
     url: "https://github.com/st4rk-7/Riven/pull/14"
   },
   scheduling: {
-    description: "The migration allows 6-, 12-, and 24-hour intervals. Pausing through the API sets both schedule fields to NULL. Automatic per-product collection workers remain incomplete.",
+    description: "The original migration allows 6-, 12-, and 24-hour intervals. Pausing through the API sets both schedule fields to NULL.",
     url: "https://github.com/st4rk-7/Riven/commit/477b683525bef6ae0ddc4fa83c2ea1dd8070d6f5"
   },
   entities: [

@@ -200,6 +200,14 @@ const projects = [
         description: "Resolved Java warnings and frontend lint errors.",
         evidence: "PR #13",
         url: `${taskflowRepository}/pull/13`
+      },
+      {
+        title: "Terraform infrastructure",
+        description: "I wrote Terraform configurations for the local Docker environment and for an Azure Linux VM, networking and storage. A successful Azure deployment is still unverified.",
+        links: [
+          { label: "Local Docker configuration", url: `${taskflowRepository}/commit/12c47bf8a56e39a73a2842bdd07fd174bdacdf9b` },
+          { label: "Azure infrastructure configuration", url: `${taskflowRepository}/commit/f2ba510413e6f37530774aa6102a7af0f4e8ebb3` }
+        ]
       }
     ]
   },
@@ -320,8 +328,8 @@ const projects = [
     role: "Verilog RTL Developer — Member 3, Ball Engine",
     collaboration: "4-member team",
     status: "Early Development",
-    description: "A collaborative university digital systems project targeting classic Pong in Verilog HDL and VGA. Current milestone: ball engine verified in simulation.",
-    overview: "FPGA Pong is a four-member university project targeting a hardware implementation of classic Pong in Verilog HDL with VGA output. The verified milestone is my standalone ball engine and its simulation testbench. Board-level integration remains planned.",
+    description: "A four-member Verilog project with integrated game logic and VGA rendering. I verified the ball engine in simulation.",
+    overview: "I developed and simulated the ball engine for our four-member university project. The team has since connected it to the game controller, paddle controls and VGA renderer in Verilog.",
     repository: pongRepository,
     auditedRevision: pongMain,
     artwork: pongCover,

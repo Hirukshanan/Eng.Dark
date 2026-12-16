@@ -127,7 +127,7 @@ export default {
     Authentication: ["JWT authentication"],
     "Data access": ["Spring Data JPA for accounts", "JdbcTemplate for workspace data"],
     Integrations: ["GitHub metadata and source evidence", "Optional Ollama"],
-    DevOps: ["Docker", "Docker Compose", "Jenkins"]
+    DevOps: ["Docker", "Docker Compose", "Terraform", "Azure", "Jenkins"]
   },
   decisions: [
     { title: "Scope personal records to their workspace", description: "Resolve the personal workspace from the authenticated account before querying so private work stays separate even when IDs are supplied by the client." },
@@ -140,6 +140,6 @@ export default {
   limitations: [
     "Implemented scope includes workspace and task management, team collaboration, repository analysis, and Dockerization.",
     "Real Ollama responses, automated release execution, an end-to-end Jenkins run, Docker Hub publication, and actual deployment remain unverified.",
-    "Coverage measurement, CVE scanning, and cloud provisioning are outside the verified implementation. Deployment advisory and generated configurations support planning and static review."
+    "The Terraform files define the Azure resources. Provisioning, coverage measurement and CVE scanning remain unverified."
   ]
 };

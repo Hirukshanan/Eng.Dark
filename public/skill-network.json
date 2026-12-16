@@ -1,5 +1,5 @@
 {
-  "revision": 206655888573048,
+  "revision": 176492748704239,
   "nodes": [
     {
       "id": "languages",
@@ -90,7 +90,7 @@
       "architecture": "Architectural representation of one application with a modular Node.js backend. This diagram shows documented connections and has no live telemetry.",
       "verification": "",
       "limitations": [
-        "The API saves per-product scheduling settings. Automatic per-product background collection workers are still incomplete.",
+        "End-to-end collection reliability still needs verification. The server schedules product checks and exposes due listings to the extension.",
         "Shared cross-retailer listing readings, eBay collection, automated alerts, billing, and public registration remain pending.",
         "The screenshots show seeded demo observations. Live marketplace collection requires separate verification."
       ],
@@ -201,6 +201,8 @@
         "Optional Ollama",
         "Docker",
         "Docker Compose",
+        "Terraform",
+        "Azure",
         "Jenkins",
         "Next.js App Router",
         "Flyway",
@@ -214,7 +216,7 @@
       "limitations": [
         "Implemented scope includes workspace and task management, team collaboration, repository analysis, and Dockerization.",
         "Real Ollama responses, automated release execution, an end-to-end Jenkins run, Docker Hub publication, and actual deployment remain unverified.",
-        "Coverage measurement, CVE scanning, and cloud provisioning are outside the verified implementation. Deployment advisory and generated configurations support planning and static review."
+        "The Terraform files define the Azure resources. Provisioning, coverage measurement and CVE scanning remain unverified."
       ],
       "features": [
         {
@@ -362,7 +364,7 @@
       "architecture": "Recognition reads Latin-script text. Parsing suggests labelled fields. The user reviews the suggestions before registering a session record.",
       "verification": "The audited main revision passed 44 unit tests and the receipt-review revision passed 37. Both debug APK builds succeeded. Android lint was blocked by a missing offline dependency.",
       "limitations": [
-        "The Android UI is in active development. Authentication uses a local fake repository and the audited wallet stores records for the current session only.",
+        "The Android UI is in active development. The build shown in the screenshots used a local authentication stub and stored wallet records for the current session only.",
         "Audited main has no in-app camera capture, durable storage, search, filtering, expiry tracking or scheduled reminders.",
         "Claims are local prototype records. Physical-device behavior and OCR accuracy metrics remain unverified."
       ],
@@ -442,8 +444,8 @@
       "id": "fpga-pong",
       "kind": "project",
       "name": "FPGA Pong",
-      "description": "A collaborative university digital systems project targeting classic Pong in Verilog HDL and VGA. Current milestone: ball engine verified in simulation.",
-      "overview": "FPGA Pong is a four-member university project targeting a hardware implementation of classic Pong in Verilog HDL with VGA output. The verified milestone is my standalone ball engine and its simulation testbench. Board-level integration remains planned.",
+      "description": "A four-member Verilog project with integrated game logic and VGA rendering. I verified the ball engine in simulation.",
+      "overview": "I developed and simulated the ball engine for our four-member university project. The team has since connected it to the game controller, paddle controls and VGA renderer in Verilog.",
       "role": "Verilog RTL Developer — Member 3, Ball Engine",
       "technologies": [
         "Digilent Nexys A7",
@@ -461,9 +463,7 @@
       "architecture": "The ball_engine module is implemented and verified in RTL simulation at the pinned feature revision.",
       "verification": "The unchanged committed testbench passed in Icarus Verilog. Compiler and simulator both exited 0. The test ended at 10,570 ns of simulated time. The gallery comes from the recorded VCD.",
       "limitations": [
-        "PR #6 remains open at the audited revision. Review and merge into main are pending.",
-        "RTL side-exit detection, point awarding, score outputs and the post-score serve reset remain pending.",
-        "Top-level integration, VGA timing and rendering, paddle input integration and the game-state FSM remain planned.",
+        "The recorded waveforms verify the standalone ball engine. They do not cover scoring, serve resets or VGA output in the integrated design.",
         "Synthesis, timing closure and physical FPGA deployment remain unverified."
       ],
       "features": [
@@ -939,14 +939,21 @@
       "id": "riven-1",
       "kind": "contribution",
       "name": "Product scheduling",
-      "description": "Per-product scheduling settings, database migration and API implementation. Supported 6-, 12-, and 24-hour settings and pause, with ownership checks and input validation.",
+      "description": "Per-product scheduling settings, database migration and API implementation. Supported 6-, 12-, and 24-hour settings and pause, with ownership checks and input validation. I added server-side scheduling for due product checks and an API that lets the browser extension request listings due for collection. End-to-end collection reliability still needs verification.",
       "classification": "Personally implemented"
     },
     {
       "id": "riven-1-evidence-0",
       "kind": "evidence",
-      "name": "Product scheduling commit",
+      "name": "Scheduling settings and migration",
       "url": "https://github.com/st4rk-7/Riven/commit/477b683525bef6ae0ddc4fa83c2ea1dd8070d6f5",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "riven-1-evidence-1",
+      "kind": "evidence",
+      "name": "Scheduled checks and due listings API",
+      "url": "https://github.com/st4rk-7/Riven/commit/0cebd3a1984fb76213372364546f64608aa9ce08",
       "evidenceType": "commit"
     },
     {
@@ -1198,8 +1205,22 @@
       "id": "android",
       "kind": "skill",
       "name": "Android development",
-      "description": "Receipt workflows in Warrio and landscape Android game work.",
+      "description": "Receipt workflows and retailer access in Warrio and landscape Android game work.",
       "classification": ""
+    },
+    {
+      "id": "warrio-4",
+      "kind": "contribution",
+      "name": "Retailer access after reconnecting",
+      "description": "I added automatic retries for failed retailer access checks when connectivity returns. I also added tests for reconnecting in the same session and cancelling a pending retry when the session ends.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "warrio-4-evidence-0",
+      "kind": "evidence",
+      "name": "Retry logic and session tests",
+      "url": "https://github.com/Hirukshanan/warrio-mobile-app/commit/f18f6a9d626e7368f9dd5f8d1c5d92475df09746",
+      "evidenceType": "commit"
     },
     {
       "id": "veil-of-veyra-android",
@@ -1255,6 +1276,34 @@
       "kind": "evidence",
       "name": "Dockerization commit",
       "url": "https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker/commit/669cbdbc4cb103298aa36821e4929fe22a586566",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "terraform",
+      "kind": "skill",
+      "name": "Terraform",
+      "description": "Infrastructure as code for local Docker services and Azure resources.",
+      "classification": ""
+    },
+    {
+      "id": "taskflow-pro-6",
+      "kind": "contribution",
+      "name": "Terraform infrastructure",
+      "description": "I wrote Terraform configurations for the local Docker environment and for an Azure Linux VM, networking and storage. A successful Azure deployment is still unverified.",
+      "classification": "Personally implemented"
+    },
+    {
+      "id": "taskflow-pro-6-evidence-0",
+      "kind": "evidence",
+      "name": "Local Docker configuration",
+      "url": "https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker/commit/12c47bf8a56e39a73a2842bdd07fd174bdacdf9b",
+      "evidenceType": "commit"
+    },
+    {
+      "id": "taskflow-pro-6-evidence-1",
+      "kind": "evidence",
+      "name": "Azure infrastructure configuration",
+      "url": "https://github.com/taskflowpro-dev/taskflowpro-devops-workflow-tracker/commit/f2ba510413e6f37530774aa6102a7af0f4e8ebb3",
       "evidenceType": "commit"
     },
     {
@@ -2063,6 +2112,12 @@
       "classification": ""
     },
     {
+      "from": "riven-1",
+      "to": "riven-1-evidence-1",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
       "from": "rest",
       "to": "valluvam",
       "kind": "applied-in",
@@ -2555,6 +2610,24 @@
       "classification": ""
     },
     {
+      "from": "warrio",
+      "to": "warrio-4",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "android",
+      "to": "warrio-4",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "warrio-4",
+      "to": "warrio-4-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
       "from": "android",
       "to": "veil-of-veyra",
       "kind": "applied-in",
@@ -2671,6 +2744,42 @@
     {
       "from": "taskflow-pro-0",
       "to": "taskflow-pro-0-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "terraform",
+      "to": "devops",
+      "kind": "belongs-to",
+      "classification": ""
+    },
+    {
+      "from": "terraform",
+      "to": "taskflow-pro",
+      "kind": "applied-in",
+      "classification": "Personally implemented"
+    },
+    {
+      "from": "taskflow-pro",
+      "to": "taskflow-pro-6",
+      "kind": "has-contribution",
+      "classification": ""
+    },
+    {
+      "from": "terraform",
+      "to": "taskflow-pro-6",
+      "kind": "supported-by",
+      "classification": ""
+    },
+    {
+      "from": "taskflow-pro-6",
+      "to": "taskflow-pro-6-evidence-0",
+      "kind": "demonstrated-by",
+      "classification": ""
+    },
+    {
+      "from": "taskflow-pro-6",
+      "to": "taskflow-pro-6-evidence-1",
       "kind": "demonstrated-by",
       "classification": ""
     },

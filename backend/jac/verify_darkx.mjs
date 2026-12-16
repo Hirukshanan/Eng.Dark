@@ -30,7 +30,7 @@ assert.match(bidnet.answer, /Atomic auction engine and authoritative expiry/i);
 assert.match(bidnet.answer, /Team work/);
 const riven = await ask('What was your role in Riven?');
 const followup = await ask('And what are its limitations?', riven.topics);
-assert.match(followup.answer, /workers are still incomplete/);
+assert.match(followup.answer, /collection reliability still needs verification/);
 assert.deepEqual((await ask('Which Android project uses OCR?')).projects, ['warrio']);
 assert.equal((await ask('Which projects were developed individually?')).projects.length, 4);
 assert.match((await ask('Is the developer available for internships?')).answer, /Open to internships/);
